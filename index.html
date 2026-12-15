@@ -274,7 +274,7 @@ function block(key) {
     if (ci.fmt === 0) body = `<div class="bigword" id="mw">${esc(ci.word || WORDS[ci.mood - 1])}</div><input type="range" min="1" max="6" step="1" value="${ci.mood}" oninput="slide(this.value)" aria-label="Humeur">`;
     if (ci.fmt === 1) body = '<div class="chips">' + CLOUD.map(([w, v]) => `<button class="chip ${ci.word === w ? 'on' : ''}" onclick="pickWord(${J(w)},${v})">${esc(w)}</button>`).join('') + '</div>';
     if (ci.fmt === 2) body = '<div class="grid3">' + BARO.map(([w, v]) => `<button class="tile ${ci.word === w ? 'on' : ''}" onclick="pickWord(${J(w)},${v})">${esc(w)}</button>`).join('') + '</div>';
-    return `<div class="card"><div class="label"><span>Humeur</span><span>${FMT[ci.fmt]} · <button class="link" style="min-height:0;font-size:12px" onclick="otherFmt()">autre format</button></span></div>${body}</div>`;
+    return `<div class="card"><div class="label"><span>Humeur</span><span></span></div>${body}</div>`;
   }
   if (key === 'sleep') return `<div class="card"><div class="label"><span>Ta nuit</span><span></span></div>${chipsSingle('sleep', SLEEP)}</div>`;
   if (key === 'dream') return `<div class="card"><div class="label"><span>Rêves</span><span>facultatif</span></div>${chipsSingle('dream', DREAM)}</div>`;
@@ -291,7 +291,7 @@ function checkin() {
   const keys = KEYS[ci.kind]; const stepped = db.settings.mode === 'steps'; const last = keys.length - 1;
   const shown = stepped ? [keys[ci.step]] : keys;
   return `
-  <div class="top"><button class="link" onclick="ciBack()">Retour</button><button class="link" onclick="toggleMode()">${stepped ? 'Tout sur 1 écran' : 'Pas à pas'}</button></div>
+  <div class="top"><button class="link" onclick="ciBack()">Retour</button></div>
   <h2>${ci.kind === 'morning' ? 'Comment tu te réveilles ?' : 'Comment était ta journée ?'}</h2>
   ${stepped ? '<div class="dots">' + keys.map((k, i) => '<i class="' + (i <= ci.step ? 'on' : '') + '"></i>').join('') + '<span class="mute small" style="margin-left:6px">' + (ci.step + 1) + ' sur ' + keys.length + '</span></div>' : ''}
   ${shown.map(block).join('')}
@@ -306,6 +306,7 @@ function slide(v) { ci.mood = +v; ci.word = WORDS[v - 1]; document.getElementByI
 function otherFmt() { ci.fmt = (ci.fmt + 1) % 3; ci.word = ''; render(); }
 function coffee(d) { ci.coffee = Math.max(0, ci.coffee + d); render(); }
 function addKw() { const el = document.getElementById('kw'); const k = el.value.trim(); if (!k) return; if (!db.customTags.includes(k) && !TAGS.includes(k)) db.customTags.push(k); if (!ci.tags.includes(k)) ci.tags.push(k); save(); render(); }
+function setMode(m) { db.settings.mode = m; save(); render(); }
 function toggleMode() { db.settings.mode = db.settings.mode === 'steps' ? 'one' : 'steps'; ci.step = 0; save(); render(); }
 function ciNext() { ci.step = Math.min(KEYS[ci.kind].length - 1, ci.step + 1); render(); }
 function ciBack() { if (db.settings.mode === 'steps' && ci.step > 0) { ci.step--; render(); } else go('home'); }
@@ -390,12 +391,16 @@ function settings() {
     <div class="mute small">Cycle moyen : ${cycleLen()} jours. Débuts notés : ${db.periods.slice(-4).map((p) => parse(p).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })).join(', ') || 'aucun'}.</div>
   </div>
   <div class="card">
+    <div class="label"><span>Affichage des check-ins</span><span></span></div>
+    <div class="row"><button class="chip ${s.mode === 'steps' ? 'on' : ''}" onclick="setMode('steps')">Une question par écran</button><button class="chip ${s.mode !== 'steps' ? 'on' : ''}" onclick="setMode('one')">Tout sur 1 écran</button></div>
+  </div>
+  <div class="card">
     <div class="label"><span>Rappels matin et soir</span><span></span></div>
     <div class="small">Dans l'app <b>Raccourcis</b> d'iPhone : Automatisation, Nouvelle, <b>Heure de la journée</b> (ex. 8 h), « Exécuter immédiatement », action <b>Ouvrir l'app</b> ou <b>Ouvrir l'URL</b> de Mood. Refais pareil pour le soir (ex. 21 h 30).</div>
   </div>
   <div class="card">
     <div class="label"><span>Sauvegarde</span><span></span></div>
-    <div class="mute small">Tes données restent uniquement sur ce téléphone. Exporte-les de temps en temps.</div>
+    <div class="mute small">Tes données restent uniquement sur ce téléphone, dans l'app de l'écran d'accueil. Exporte-les de temps en temps.</div>
     <div class="row"><button class="btn" style="flex:1" onclick="exportData()">Exporter</button><label class="btn" style="flex:1;display:flex;align-items:center;justify-content:center">Importer<input type="file" accept="application/json" class="sr" onchange="importData(this)"></label></div>
   </div>`;
 }
