@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mood">
+<meta name="theme-color" content="#f7f3ec">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Mood</title>
+<style>
+:root{--bg:#f7f3ec;--card:#fff;--ink:#2b2540;--mute:#5f5a6e;--line:#e3ddd2;--acc:#7a68b3;--acc2:#e9e3f6;--ok:#2b2540}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,system-ui,sans-serif;font-size:16px;line-height:1.4;-webkit-tap-highlight-color:transparent}
+#app{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 28px);min-height:100vh;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:26px;line-height:1.2}
+h2{margin:0;font-size:22px;line-height:1.25}
+.mute{color:var(--mute);font-size:14px}
+.small{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.label{font-size:12px;font-weight:600;color:var(--mute);letter-spacing:.05em;text-transform:uppercase;display:flex;justify-content:space-between;gap:8px}
+.label span:last-child{text-transform:none;letter-spacing:0;font-weight:400}
+button{font:inherit;color:inherit;cursor:pointer}
+.big{min-height:64px;border-radius:16px;border:none;background:var(--acc);color:#fff;font-size:18px;font-weight:600;text-align:left;padding:0 18px;width:100%}
+.big.done{background:var(--acc2);color:var(--ink)}
+.btn{min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;font-size:15px}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600;min-height:56px;font-size:17px}
+.link{background:none;border:none;padding:0;min-height:44px;text-decoration:underline;color:var(--mute);font-size:14px;text-align:left}
+.row{display:flex;gap:8px;align-items:center}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.grid3 .btn{padding:0 6px;font-size:14px}
+.cap::first-letter{text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;min-width:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);font-size:15px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tile{min-height:64px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:14px}
+.tile.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=text],input[type=date],input[type=number]{font:inherit;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:#fff;color:var(--ink);width:100%}
+input.dash{border-style:dashed;border-radius:22px}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+.bigword{font-size:24px;font-weight:600;text-align:center;min-height:34px}
+.dots{display:flex;gap:6px;align-items:center}
+.dots i{width:28px;height:6px;border-radius:3px;background:var(--line);display:block}
+.dots i.on{background:var(--acc)}
+.cells{display:flex;gap:2px;align-items:flex-end;height:22px}
+.cells i{flex:1;height:14px;border-radius:2px;display:block;background:#fff;border:1px solid #d6d0c4}
+.cells i.n{background:var(--acc);border-color:var(--acc)}
+.cells i.m{background:repeating-linear-gradient(45deg,#cfc8bb 0 2px,#f1ece3 2px 4px);border-color:#cfc8bb}
+.cells i.t{height:22px;border:2px solid var(--ink)}
+.cells i.t.n{background:var(--acc)}
+.zones{display:flex;font-size:11px;color:var(--mute);gap:2px}
+.zones div{padding-top:2px}
+.perso{width:64px;height:64px;flex:none}
+.bounce{animation:b .9s ease 2}
+@keyframes b{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px) scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.bounce{animation:none}}
+.toast{background:var(--ink);color:#fff;border-radius:12px;padding:10px 14px;font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.list .day{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.list .day:last-child{border-bottom:none}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+'use strict';
+const KEY = 'mood.v1';
+const $app = document.getElementById('app');
+const J = (v) => esc(JSON.stringify(v));
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---------- Données ----------
+const DEFAULT = { settings: { city: '', lat: null, lon: null, cycleLen: 28, mode: 'steps' }, periods: [], entries: {}, customTags: [], customEvents: [], fmtCounter: 0, milestones: [] };
+let db;
+try { db = Object.assign(structuredClone(DEFAULT), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { db = structuredClone(DEFAULT); }
+const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+
+const pad = (n) => String(n).padStart(2, '0');
+const iso = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const parse = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const diffDays = (a, b) => Math.round((parse(a) - parse(b)) / 86400000);
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+
+// Avant 4 h du matin, on est encore « hier soir »
+function moment() {
+  const now = new Date(); const h = now.getHours();
+  if (h < 4) { const y = new Date(now); y.setDate(y.getDate() - 1); return { date: iso(y), kind: 'evening' }; }
+  return { date: iso(now), kind: h >= 15 ? 'evening' : 'morning' };
+}
+const entry = (date) => (db.entries[date] = db.entries[date] || { events: [] });
+
+function lastPeriod(onDate) { return db.periods.filter((p) => p <= onDate).sort().pop() || null; }
+function cycleDay(date) { const p = lastPeriod(date); return p ? diffDays(date, p) + 1 : null; }
+function cycleLen() {
+  const ps = [...db.periods].sort(); const lens = [];
+  for (let i = 1; i < ps.length; i++) { const l = diffDays(ps[i], ps[i - 1]); if (l >= 18 && l <= 45) lens.push(l); }
+  if (!lens.length) return db.settings.cycleLen || 28;
+  return Math.round(lens.slice(-6).reduce((a, b) => a + b, 0) / Math.min(6, lens.length));
+}
+function totalCheckins() { return Object.values(db.entries).reduce((n, e) => n + (e.morning ? 1 : 0) + (e.evening ? 1 : 0), 0); }
+
+// ---------- Lune ----------
+function moon(date) {
+  const syn = 29.530588853; const ref = Date.UTC(2000, 0, 6, 18, 14);
+  const d = parse(date); const t = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 12);
+  const age = (((t - ref) / 86400000) % syn + syn) % syn;
+  const names = ['nouvelle lune', 'premier croissant', 'premier quartier', 'gibbeuse croissante', 'pleine lune', 'gibbeuse décroissante', 'dernier quartier', 'dernier croissant'];
+  const name = names[Math.floor(((age / syn) * 8 + 0.5)) % 8];
+  let toFull = Math.round(((14.765 - age) % syn + syn) % syn);
+  return { age: Math.round(age * 10) / 10, name, toFull };
+}
+function moonText(date) {
+  const m = moon(date);
+  if (m.name === 'pleine lune') return 'Pleine lune';
+  return 'Lune : ' + m.name + (m.toFull <= 5 ? ', pleine lune dans ' + m.toFull + ' j' : '');
+}
+
+// ---------- Météo (Open-Meteo, sans clé) ----------
+const WMO = { 0: 'Grand soleil', 1: 'Plutôt ensoleillé', 2: 'Éclaircies', 3: 'Couvert', 45: 'Brouillard', 48: 'Brouillard givrant', 51: 'Bruine', 53: 'Bruine', 55: 'Bruine forte', 56: 'Bruine verglaçante', 57: 'Bruine verglaçante', 61: 'Pluie faible', 63: 'Pluie', 65: 'Grosse pluie', 66: 'Pluie verglaçante', 67: 'Pluie verglaçante', 71: 'Neige faible', 73: 'Neige', 75: 'Grosse neige', 77: 'Grésil', 80: 'Averses', 81: 'Averses', 82: 'Grosses averses', 85: 'Averses de neige', 86: 'Averses de neige', 95: 'Orage', 96: 'Orage et grêle', 99: 'Orage et grêle' };
+let weatherNow = null;
+async function fetchWeather() {
+  const s = db.settings; if (s.lat == null) return null;
+  try {
+    const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + s.lat + '&longitude=' + s.lon + '&current=temperature_2m,weather_code,cloud_cover,precipitation&daily=sunshine_duration,daylight_duration,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1';
+    const r = await fetch(u); const j = await r.json();
+    weatherNow = { code: j.current.weather_code, label: WMO[j.current.weather_code] || 'Météo', temp: Math.round(j.current.temperature_2m), clouds: j.current.cloud_cover, precip: j.current.precipitation, sunH: Math.round((j.daily.sunshine_duration[0] || 0) / 360) / 10, dayH: Math.round((j.daily.daylight_duration[0] || 0) / 360) / 10, tmax: j.daily.temperature_2m_max[0], tmin: j.daily.temperature_2m_min[0] };
+    const e = entry(moment().date); e.weather = weatherNow; save();
+    return weatherNow;
+  } catch (err) { return null; }
+}
+async function geocode(name) {
+  const r = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=fr&name=' + encodeURIComponent(name));
+  const j = await r.json(); return j.results && j.results[0];
+}
+
+// ---------- Contenu ----------
+const WORDS = ['en mode serpillière', 'pas dans mon assiette', 'bof bof', 'ça roule', 'bien dans mes baskets', 'au taquet'];
+const CLOUD = [['en mode serpillière', 1], ['sous ma couette mentale', 1], ['à fleur de peau', 2], ['à côté de mes pompes', 2], ['tendue', 2], ['vaseuse', 3], ['neutre', 3], ['calme', 4], ['sereine', 5], ['légère', 5], ['joyeuse', 6], ['au taquet', 6]];
+const BARO = [['Orage', 1], ['Pluie', 2], ['Nuages', 3], ['Éclaircies', 4], ['Soleil', 5], ['Grand soleil', 6]];
+const FMT = ['un mot et un curseur', 'nuage de mots', 'baromètre'];
+const SLEEP = [['nuit blanche', 1], ['très agitée', 2], ['hachée', 3], ['correcte', 4], ['bonne', 5], ['réparatrice', 6]];
+const DREAM = [['pas de souvenir', 'aucun'], ['beaux rêves', 'beaux'], ['rêves bizarres', 'bizarres'], ['cauchemars', 'cauchemars']];
+const TAGS = ['bonne nouvelle', 'fou rire', 'sport', 'temps pour moi', 'dispute', 'stress boulot', 'angoisse', 'larmes'];
+const FOOD = ['grignotage', 'sucre', 'repas sauté', 'bien mangé'];
+const EVENTS = ['dispute', 'bonne nouvelle', 'soirée', 'deadline', 'sport', 'rdv médical', 'voyage'];
+
+function coach(day, len) {
+  if (!day) return 'Note le premier jour de tes règles pour que je situe ton cycle.';
+  const tips = {
+    regles: ['Règles : vas-y doucement, ton énergie peut être basse.', 'Bouillotte, plaid et zéro culpabilité aujourd’hui.'],
+    calme: ['Phase plutôt stable en général. Bonne journée en perspective.', 'Souvent ta phase la plus légère : profites-en pour ce qui demande de l’élan.'],
+    spm: ['Zone SPM : tu risques de prendre à cœur des trucs insignifiants. Respire avant de répondre.', 'Zone SPM : thé, air frais et indulgence. Rangez les verres !', 'Zone SPM : prévois une vraie pause dehors aujourd’hui.']
+  };
+  const k = day <= 5 ? 'regles' : day > len - 8 ? 'spm' : 'calme';
+  const list = tips[k]; return list[day % list.length];
+}
+
+function persoSVG(mood, level, cls) {
+  const m = mood || 4; const curve = Math.max(-1.5, (m - 3.5) * 5); // sourire ou moue
+  const size = 56 + Math.min(level, 10) * 1;
+  const fill = m <= 2 ? '#b9b2cf' : m <= 4 ? '#9b8ac4' : '#8f7bd0';
+  return '<svg class="perso ' + (cls || '') + '" viewBox="0 0 80 80" aria-hidden="true"><ellipse cx="40" cy="44" rx="' + (size / 2) + '" ry="' + (size / 2 - 3) + '" fill="' + fill + '"/>' +
+    '<circle cx="31" cy="40" r="3.2" fill="#2b2540"/><circle cx="49" cy="40" r="3.2" fill="#2b2540"/>' +
+    '<path d="M31 53 Q40 ' + (53 + curve) + ' 49 53" stroke="#2b2540" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>';
+}
+function persoState(mood) { return !mood ? 'tout neuf' : mood <= 2 ? 'en mode cocon' : mood <= 4 ? 'tranquille' : 'pétillant'; }
+function lastMood() { const ds = Object.keys(db.entries).sort().reverse(); for (const d of ds) { const e = db.entries[d]; const v = (e.evening && e.evening.mood) || (e.morning && e.morning.mood); if (v) return v; } return null; }
+
+// ---------- État de l'écran ----------
+let ui = { screen: 'home', toast: '' };
+
+function render() {
+  const fns = { home, checkin, done, event, settings, journal, onboarding };
+  $app.innerHTML = fns[ui.screen]();
+  window.scrollTo(0, 0);
+}
+function go(screen, extra) { ui = Object.assign({ screen, toast: '' }, extra || {}); render(); }
+
+// ---------- Accueil ----------
+function home() {
+  if (!db.periods.length) return onboarding();
+  const mo = moment(); const day = cycleDay(mo.date); const len = cycleLen(); const e = db.entries[mo.date] || {};
+  const evening = mo.kind === 'evening';
+  const mainDone = evening ? !!e.evening : !!e.morning;
+  const otherDone = evening ? !!e.morning : !!e.evening;
+  const d = parse(mo.date);
+  const dateTxt = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const w = e.weather || weatherNow;
+  const wTxt = w ? w.label + ', ' + w.temp + ' °C · ' : (db.settings.lat == null ? '' : '');
+  // barre du cycle
+  const start = lastPeriod(mo.date); const n = Math.max(len, day);
+  let cells = '';
+  for (let i = 1; i <= n; i++) {
+    const ds = addDays(start, i - 1); const en = db.entries[ds]; const noted = en && (en.morning || en.evening);
+    let c = i === day ? 't' : ''; if (i < day) c += noted ? ' n' : ' m'; else if (i === day && noted) c += ' n';
+    cells += '<i class="' + c + '"></i>';
+  }
+  let notedDays = 0; for (let i = 0; i < day; i++) { const en = db.entries[addDays(start, i)]; if (en && (en.morning || en.evening)) notedDays++; }
+  const spm = Math.min(8, n - 5);
+  const level = Math.floor(totalCheckins() / 10) + 1;
+  return `
+  <div class="top"><div class="mute cap">${esc(dateTxt)}</div><button class="link" onclick="go('settings')">Réglages</button></div>
+  <h1>Jour ${day} du cycle</h1>
+  <div class="mute">${esc(wTxt)}${esc(moonText(mo.date))}${db.settings.lat == null ? ' · <button class="link" onclick="go(\'settings\')">ajouter ta ville pour la météo</button>' : ''}</div>
+  ${ui.toast ? '<div class="toast">' + esc(ui.toast) + '</div>' : ''}
+  <button class="big ${mainDone ? 'done' : ''}" onclick="startCheckin('${evening ? 'evening' : 'morning'}')">${evening ? 'Check-in du soir' : 'Check-in du matin'}${mainDone ? ' : fait, modifier' : ''}</button>
+  ${evening && !otherDone ? '<button class="link" onclick="startCheckin(\'morning\')">Rattraper le check-in du matin</button>' : ''}
+  <div class="card">
+    <div class="row" style="justify-content:space-between;font-size:15px"><b>Ce cycle : ${notedDays} jour${notedDays > 1 ? 's' : ''} noté${notedDays > 1 ? 's' : ''}</b><span class="mute">J${day} / ${len}</span></div>
+    <div class="cells" aria-label="Jours du cycle">${cells}</div>
+    <div class="zones"><div style="flex:5;border-top:2px solid #b0a8c8">Règles</div><div style="flex:${n - 5 - spm}"></div><div style="flex:${spm};border-top:2px dashed #b0a8c8;text-align:right">Zone SPM probable</div></div>
+  </div>
+  <div class="card" style="flex-direction:row;align-items:center;gap:12px">
+    ${persoSVG(lastMood(), level)}
+    <div><b>Ton perso est ${persoState(lastMood())}</b><div class="mute">${esc(coach(day, len))}</div></div>
+  </div>
+  ${e.events && e.events.length ? '<div class="mute">Aujourd’hui : ' + esc(e.events.join(', ')) + '</div>' : ''}
+  <div class="grid3">
+    <button class="btn" onclick="go('event',{draft:[]})">+ Événement</button>
+    <button class="btn" onclick="periodToday()">Règles</button>
+    <button class="btn" onclick="go('journal')">Journal</button>
+  </div>`;
+}
+
+function onboarding() {
+  return `
+  <h1>Bienvenue</h1>
+  <div class="mute">Deux questions et c'est parti. Tout reste sur ton téléphone.</div>
+  <div class="card">
+    <label class="label" for="ob-p">Premier jour de tes dernières règles</label>
+    <input type="date" id="ob-p" value="${iso(new Date())}" max="${iso(new Date())}">
+    <label class="label" for="ob-c">Ta ville, pour la météo</label>
+    <input type="text" id="ob-c" placeholder="ex. Lyon" autocomplete="address-level2">
+  </div>
+  <button class="btn primary" onclick="finishOnboarding()">C'est parti</button>`;
+}
+async function finishOnboarding() {
+  const p = document.getElementById('ob-p').value; const c = document.getElementById('ob-c').value.trim();
+  if (p) db.periods = [p];
+  if (c) { try { const g = await geocode(c); if (g) Object.assign(db.settings, { city: g.name, lat: g.latitude, lon: g.longitude }); } catch (e) {} }
+  save(); go('home'); fetchWeather().then(() => ui.screen === 'home' && render());
+}
+
+function periodToday() {
+  const d = moment().date;
+  if (db.periods.includes(d)) { db.periods = db.periods.filter((x) => x !== d); save(); go('home', { toast: 'Règles du jour retirées.' }); return; }
+  const prev = lastPeriod(d); db.periods.push(d); db.periods.sort(); save();
+  const len = prev ? diffDays(d, prev) : null;
+  go('home', { toast: 'Nouveau cycle : jour 1.' + (len ? ' Le précédent a duré ' + len + ' jours.' : '') + ' Touche encore pour annuler.' });
+}
+
+// ---------- Check-in pas à pas ----------
+let ci = null;
+function startCheckin(kind) {
+  const mo = moment(); const prevEntry = (db.entries[mo.date] || {})[kind];
+  db.fmtCounter = (db.fmtCounter || 0) + 1; save();
+  ci = Object.assign({ kind, date: mo.date, step: 0, fmt: db.fmtCounter % 3, mood: 4, word: '', sleep: 0, dream: '', energy: 0, tension: 0, tags: [], coffee: 0, food: [], kw: '' }, prevEntry ? structuredClone(prevEntry) : {});
+  ci.step = 0; ci.kind = kind; ci.date = mo.date;
+  go('checkin');
+}
+const KEYS = { morning: ['mood', 'sleep', 'dream', 'energy'], evening: ['mood', 'tension', 'tags', 'food'] };
+
+function chipsSingle(key, list) { return '<div class="chips">' + list.map(([l, v]) => `<button class="chip ${ci[key] === v ? 'on' : ''}" onclick="setSingle(${J(key)},${J(v)})">${esc(l)}</button>`).join('') + '</div>'; }
+function chipsMulti(key, list) { return '<div class="chips">' + list.map((l) => `<button class="chip ${ci[key].includes(l) ? 'on' : ''}" onclick="toggleMulti(${J(key)},${J(l)})">${esc(l)}</button>`).join('') + '</div>'; }
+function nums(key) { return chipsSingle(key, [1, 2, 3, 4, 5, 6].map((v) => [String(v), v])); }
+
+function block(key) {
+  if (key === 'mood') {
+    let body = '';
+    if (ci.fmt === 0) body = `<div class="bigword" id="mw">${esc(ci.word || WORDS[ci.mood - 1])}</div><input type="range" min="1" max="6" step="1" value="${ci.mood}" oninput="slide(this.value)" aria-label="Humeur">`;
+    if (ci.fmt === 1) body = '<div class="chips">' + CLOUD.map(([w, v]) => `<button class="chip ${ci.word === w ? 'on' : ''}" onclick="pickWord(${J(w)},${v})">${esc(w)}</button>`).join('') + '</div>';
+    if (ci.fmt === 2) body = '<div class="grid3">' + BARO.map(([w, v]) => `<button class="tile ${ci.word === w ? 'on' : ''}" onclick="pickWord(${J(w)},${v})">${esc(w)}</button>`).join('') + '</div>';
+    return `<div class="card"><div class="label"><span>Humeur</span><span>${FMT[ci.fmt]} · <button class="link" style="min-height:0;font-size:12px" onclick="otherFmt()">autre format</button></span></div>${body}</div>`;
+  }
+  if (key === 'sleep') return `<div class="card"><div class="label"><span>Ta nuit</span><span></span></div>${chipsSingle('sleep', SLEEP)}</div>`;
+  if (key === 'dream') return `<div class="card"><div class="label"><span>Rêves</span><span>facultatif</span></div>${chipsSingle('dream', DREAM)}</div>`;
+  if (key === 'energy') return `<div class="card"><div class="label"><span>Énergie</span><span>1 = batterie vide</span></div>${nums('energy')}</div>`;
+  if (key === 'tension') return `<div class="card"><div class="label"><span>Tension, angoisse</span><span>1 = zen</span></div>${nums('tension')}</div>`;
+  if (key === 'tags') return `<div class="card"><div class="label"><span>Hauts et bas du jour</span><span>plusieurs possibles</span></div>${chipsMulti('tags', [...TAGS, ...db.customTags])}
+    <div class="row"><label class="sr" for="kw">Autre mot-clé</label><input type="text" class="dash" id="kw" placeholder="+ Autre mot-clé…" enterkeyhint="done" onkeydown="if(event.key==='Enter')addKw()"><button class="chip" onclick="addKw()">Ajouter</button></div></div>`;
+  if (key === 'food') return `<div class="card"><div class="label"><span>Café et bouffe</span><span></span></div>
+    <div class="row"><span style="flex:1">Cafés</span><button class="chip" aria-label="Un café de moins" onclick="coffee(-1)">−</button><b style="min-width:24px;text-align:center;font-size:20px">${ci.coffee}</b><button class="chip" aria-label="Un café de plus" onclick="coffee(1)">+</button></div>
+    ${chipsMulti('food', FOOD)}</div>`;
+}
+
+function checkin() {
+  const keys = KEYS[ci.kind]; const stepped = db.settings.mode === 'steps'; const last = keys.length - 1;
+  const shown = stepped ? [keys[ci.step]] : keys;
+  return `
+  <div class="top"><button class="link" onclick="ciBack()">Retour</button><button class="link" onclick="toggleMode()">${stepped ? 'Tout sur 1 écran' : 'Pas à pas'}</button></div>
+  <h2>${ci.kind === 'morning' ? 'Comment tu te réveilles ?' : 'Comment était ta journée ?'}</h2>
+  ${stepped ? '<div class="dots">' + keys.map((k, i) => '<i class="' + (i <= ci.step ? 'on' : '') + '"></i>').join('') + '<span class="mute small" style="margin-left:6px">' + (ci.step + 1) + ' sur ' + keys.length + '</span></div>' : ''}
+  ${shown.map(block).join('')}
+  ${stepped && ci.step < last ? '<button class="btn" style="min-height:56px;font-weight:600" onclick="ciNext()">' + (keys[ci.step] === 'dream' ? 'Passer' : 'Suivant') + '</button>' : ''}
+  ${!stepped || ci.step === last ? '<button class="btn primary" onclick="ciFinish()">C’est noté</button>' : ''}`;
+}
+function advance() { if (db.settings.mode === 'steps' && ci.step < KEYS[ci.kind].length - 1) setTimeout(() => { ci.step++; render(); }, 220); }
+function setSingle(k, v) { ci[k] = ci[k] === v && k === 'dream' ? '' : v; render(); advance(); }
+function toggleMulti(k, v) { ci[k] = ci[k].includes(v) ? ci[k].filter((x) => x !== v) : [...ci[k], v]; render(); }
+function pickWord(w, v) { ci.word = w; ci.mood = v; render(); advance(); }
+function slide(v) { ci.mood = +v; ci.word = WORDS[v - 1]; document.getElementById('mw').textContent = ci.word; }
+function otherFmt() { ci.fmt = (ci.fmt + 1) % 3; ci.word = ''; render(); }
+function coffee(d) { ci.coffee = Math.max(0, ci.coffee + d); render(); }
+function addKw() { const el = document.getElementById('kw'); const k = el.value.trim(); if (!k) return; if (!db.customTags.includes(k) && !TAGS.includes(k)) db.customTags.push(k); if (!ci.tags.includes(k)) ci.tags.push(k); save(); render(); }
+function toggleMode() { db.settings.mode = db.settings.mode === 'steps' ? 'one' : 'steps'; ci.step = 0; save(); render(); }
+function ciNext() { ci.step = Math.min(KEYS[ci.kind].length - 1, ci.step + 1); render(); }
+function ciBack() { if (db.settings.mode === 'steps' && ci.step > 0) { ci.step--; render(); } else go('home'); }
+function ciFinish() {
+  const before = totalCheckins(); const e = entry(ci.date); const kind = ci.kind;
+  const rec = { t: new Date().toISOString(), fmt: ci.fmt, mood: ci.mood, word: ci.word || WORDS[ci.mood - 1] };
+  if (kind === 'morning') Object.assign(rec, { sleep: ci.sleep || null, dream: ci.dream || null, energy: ci.energy || null });
+  else Object.assign(rec, { tension: ci.tension || null, tags: ci.tags, coffee: ci.coffee, food: ci.food });
+  if (weatherNow && !e.weather) e.weather = weatherNow;
+  e.moon = moon(ci.date);
+  e[kind] = rec; save();
+  const after = totalCheckins(); let milestone = '';
+  const daysNoted = Object.values(db.entries).filter((x) => x.morning || x.evening).length;
+  const cycles = db.periods.length - 1;
+  const M = [[daysNoted >= 7, '7jours', '7 jours notés !'], [cycles >= 1 && daysNoted >= 20, '1cycle', 'Premier cycle complet : ton premier aperçu arrive bientôt.'], [cycles >= 2 && daysNoted >= 45, '2cycles', 'Deux cycles : de quoi voir de vraies tendances.'], [after >= 100, '100', '100 check-ins !']];
+  for (const [ok, id, txt] of M) if (ok && !db.milestones.includes(id)) { db.milestones.push(id); milestone = txt; save(); break; }
+  go('done', { kind, mood: ci.mood, milestone, first: before === 0 });
+}
+
+function done() {
+  const level = Math.floor(totalCheckins() / 10) + 1;
+  const msgsLow = ['Merci de l’avoir noté, même un jour comme ça.', 'C’est noté. Les jours gris comptent autant que les autres.'];
+  const msgsHigh = ['Noté ! Garde un peu de cette énergie pour demain.', 'C’est noté, profite !'];
+  const pool = ui.mood <= 2 ? msgsLow : msgsHigh;
+  return `
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding-top:40px">
+    <div style="width:130px;height:130px">${persoSVG(ui.mood, level, 'bounce').replace('class="perso', 'style="width:130px;height:130px" class="perso')}</div>
+    <h1>${ui.kind === 'morning' ? 'Bonne journée !' : 'Bonne nuit !'}</h1>
+    <div class="mute" style="font-size:16px">${esc(pool[totalCheckins() % pool.length])}</div>
+    ${ui.milestone ? '<div class="card" style="align-items:center"><b>' + esc(ui.milestone) + '</b></div>' : ''}
+    <button class="btn" style="min-width:220px;min-height:52px" onclick="go('home')">Retour à l’accueil</button>
+  </div>`;
+}
+
+// ---------- Événement ----------
+function event() {
+  const all = [...EVENTS, ...db.customEvents];
+  return `
+  <div class="top"><button class="link" onclick="go('home')">Retour</button></div>
+  <h2>Un événement aujourd'hui ?</h2>
+  <div class="chips">${all.map((l) => `<button class="chip ${ui.draft.includes(l) ? 'on' : ''}" onclick="toggleEv(${J(l)})">${esc(l)}</button>`).join('')}</div>
+  <div class="row"><label class="sr" for="evkw">Autre événement</label><input type="text" class="dash" id="evkw" placeholder="+ Autre événement…" onkeydown="if(event.key==='Enter')addEv()"><button class="chip" onclick="addEv()">Ajouter</button></div>
+  <button class="btn primary" onclick="saveEv()">Enregistrer</button>`;
+}
+function toggleEv(l) { ui.draft = ui.draft.includes(l) ? ui.draft.filter((x) => x !== l) : [...ui.draft, l]; render(); }
+function addEv() { const k = document.getElementById('evkw').value.trim(); if (!k) return; if (!db.customEvents.includes(k) && !EVENTS.includes(k)) db.customEvents.push(k); save(); ui.draft = [...ui.draft, k]; render(); }
+function saveEv() { const e = entry(moment().date); for (const x of ui.draft) if (!e.events.includes(x)) e.events.push(x); save(); go('home', { toast: ui.draft.length ? 'Événement ajouté.' : '' }); }
+
+// ---------- Journal ----------
+function journal() {
+  const ds = Object.keys(db.entries).sort().reverse().slice(0, 30);
+  const rows = ds.map((d) => {
+    const e = db.entries[d]; const cd = cycleDay(d);
+    const parts = [];
+    if (e.morning) parts.push('matin : ' + e.morning.word);
+    if (e.evening) parts.push('soir : ' + e.evening.word);
+    if (e.events && e.events.length) parts.push(e.events.join(', '));
+    if (!parts.length) return '';
+    return `<div class="day"><div><b>${parse(d).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })}</b>${cd ? ' <span class="mute">J' + cd + '</span>' : ''}<div class="mute">${esc(parts.join(' · '))}</div></div><div class="mute small" style="text-align:right">${e.weather ? esc(e.weather.label) + '<br>' + e.weather.temp + ' °C' : ''}</div></div>`;
+  }).join('');
+  return `
+  <div class="top"><button class="link" onclick="go('home')">Retour</button></div>
+  <h2>Journal</h2>
+  <div class="mute">Les stats arrivent après ton premier cycle complet.</div>
+  <div class="card list">${rows || '<div class="mute">Rien encore. Ton premier check-in apparaîtra ici.</div>'}</div>`;
+}
+
+// ---------- Réglages ----------
+function settings() {
+  const s = db.settings;
+  return `
+  <div class="top"><button class="link" onclick="go('home')">Retour</button></div>
+  <h2>Réglages</h2>
+  <div class="card">
+    <label class="label" for="st-c">Ville pour la météo</label>
+    <div class="row"><input type="text" id="st-c" value="${esc(s.city || '')}" placeholder="ex. Lyon"><button class="chip" onclick="saveCity()">OK</button></div>
+    <div class="mute small">${s.lat != null ? 'Météo de ' + esc(s.city) + ' activée.' : 'Pas encore de ville.'}</div>
+  </div>
+  <div class="card">
+    <label class="label" for="st-p">Ajouter un début de règles passé</label>
+    <div class="row"><input type="date" id="st-p" max="${iso(new Date())}"><button class="chip" onclick="addPeriod()">Ajouter</button></div>
+    <div class="mute small">Cycle moyen : ${cycleLen()} jours. Débuts notés : ${db.periods.slice(-4).map((p) => parse(p).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })).join(', ') || 'aucun'}.</div>
+  </div>
+  <div class="card">
+    <div class="label"><span>Rappels matin et soir</span><span></span></div>
+    <div class="small">Dans l'app <b>Raccourcis</b> d'iPhone : Automatisation, Nouvelle, <b>Heure de la journée</b> (ex. 8 h), « Exécuter immédiatement », action <b>Ouvrir l'app</b> ou <b>Ouvrir l'URL</b> de Mood. Refais pareil pour le soir (ex. 21 h 30).</div>
+  </div>
+  <div class="card">
+    <div class="label"><span>Sauvegarde</span><span></span></div>
+    <div class="mute small">Tes données restent uniquement sur ce téléphone. Exporte-les de temps en temps.</div>
+    <div class="row"><button class="btn" style="flex:1" onclick="exportData()">Exporter</button><label class="btn" style="flex:1;display:flex;align-items:center;justify-content:center">Importer<input type="file" accept="application/json" class="sr" onchange="importData(this)"></label></div>
+  </div>`;
+}
+async function saveCity() {
+  const c = document.getElementById('st-c').value.trim(); if (!c) return;
+  try { const g = await geocode(c); if (!g) { alertMsg('Ville introuvable.'); return; } Object.assign(db.settings, { city: g.name, lat: g.latitude, lon: g.longitude }); save(); await fetchWeather(); go('home', { toast: 'Météo de ' + g.name + ' activée.' }); }
+  catch (e) { alertMsg('Pas de connexion, réessaie plus tard.'); }
+}
+function addPeriod() { const p = document.getElementById('st-p').value; if (!p || db.periods.includes(p)) return; db.periods.push(p); db.periods.sort(); save(); render(); }
+function exportData() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mood-' + iso(new Date()) + '.json'; a.click();
+}
+function importData(input) {
+  const f = input.files[0]; if (!f) return;
+  f.text().then((t) => { const j = JSON.parse(t); if (!j.entries) throw new Error(); db = Object.assign(structuredClone(DEFAULT), j); save(); go('home', { toast: 'Données importées.' }); }).catch(() => alertMsg('Fichier non reconnu.'));
+}
+function alertMsg(t) { ui.toast = t; go('home', { toast: t }); }
+
+// ---------- Démarrage ----------
+render();
+fetchWeather().then((w) => { if (w && ui.screen === 'home') render(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ui.screen === 'home') render(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
