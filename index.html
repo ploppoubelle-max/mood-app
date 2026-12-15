@@ -219,6 +219,7 @@ function home() {
     <div><b>Ton perso est ${persoState(lastMood())}</b><div class="mute">${esc(coach(day, len))}</div></div>
   </div>
   ${e.events && e.events.length ? '<div class="mute">Aujourd’hui : ' + esc(e.events.join(', ')) + '</div>' : ''}
+  ${backupAge() >= 14 ? '<button class="link" onclick="exportData()">Pense à sauvegarder tes données (2 secondes)</button>' : ''}
   <div class="grid3">
     <button class="btn" onclick="go('event',{draft:[]})">+ Événement</button>
     <button class="btn" onclick="periodToday()">Règles</button>
@@ -400,8 +401,8 @@ function settings() {
   </div>
   <div class="card">
     <div class="label"><span>Sauvegarde</span><span></span></div>
-    <div class="mute small">Tes données restent uniquement sur ce téléphone, dans l'app de l'écran d'accueil. Exporte-les de temps en temps.</div>
-    <div class="row"><button class="btn" style="flex:1" onclick="exportData()">Exporter</button><label class="btn" style="flex:1;display:flex;align-items:center;justify-content:center">Importer<input type="file" accept="application/json" class="sr" onchange="importData(this)"></label></div>
+    <div class="mute small">Tes données restent uniquement sur ce téléphone. « Sauvegarder » ouvre le menu de partage : choisis « Enregistrer dans Fichiers » puis iCloud Drive. Pour restaurer, « Importer » et choisis ce fichier.${db.lastBackup ? ' Dernière sauvegarde : ' + parse(db.lastBackup).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) + '.' : ''}</div>
+    <div class="row"><button class="btn" style="flex:1" onclick="exportData()">Sauvegarder</button><label class="btn" style="flex:1;display:flex;align-items:center;justify-content:center">Importer<input type="file" accept="application/json" class="sr" onchange="importData(this)"></label></div>
   </div>`;
 }
 async function saveCity() {
@@ -410,10 +411,17 @@ async function saveCity() {
   catch (e) { alertMsg('Pas de connexion, réessaie plus tard.'); }
 }
 function addPeriod() { const p = document.getElementById('st-p').value; if (!p || db.periods.includes(p)) return; db.periods.push(p); db.periods.sort(); save(); render(); }
-function exportData() {
+async function exportData() {
+  const name = 'mood-' + iso(new Date()) + '.json';
   const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mood-' + iso(new Date()) + '.json'; a.click();
+  db.lastBackup = iso(new Date()); save();
+  try {
+    const file = new File([blob], name, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Sauvegarde Mood' }); render(); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); render();
 }
+function backupAge() { if (!db.lastBackup) return totalCheckins() >= 10 ? 99 : 0; return diffDays(iso(new Date()), db.lastBackup); }
 function importData(input) {
   const f = input.files[0]; if (!f) return;
   f.text().then((t) => { const j = JSON.parse(t); if (!j.entries) throw new Error(); db = Object.assign(structuredClone(DEFAULT), j); save(); go('home', { toast: 'Données importées.' }); }).catch(() => alertMsg('Fichier non reconnu.'));
