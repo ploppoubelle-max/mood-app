@@ -432,6 +432,7 @@ function alertMsg(t) { ui.toast = t; go('home', { toast: t }); }
 render();
 fetchWeather().then((w) => { if (w && ui.screen === 'home') render(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && ui.screen === 'home') render(); });
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
