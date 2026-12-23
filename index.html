@@ -137,6 +137,12 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .seg button{border:none;background:none;min-height:36px;padding:0 14px;border-radius:9px;font-size:14px}
 .seg button.on{background:#fff;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .week{display:flex;flex-direction:column}
+.infob{background:none;border:0;padding:4px;margin:-4px -4px -4px 0;color:#8b6cf6;display:inline-flex;cursor:pointer}
+.infopop{position:fixed;z-index:60;max-width:min(280px,calc(100vw - 24px));padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 10px 30px rgba(43,37,64,.18);font-size:15px;line-height:1.4;color:#2b2540;transform-origin:calc(100% - var(--ax,16px)) 0;animation:popin .22s cubic-bezier(.3,.7,.2,1)}
+.infopop::before{content:'';position:absolute;top:-6px;right:calc(var(--ax,16px) - 7px);width:14px;height:14px;background:inherit;transform:rotate(45deg);border-radius:3px 0 0 0}
+.infopop.leave{animation:popout .18s ease forwards}
+@keyframes popin{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+@keyframes popout{to{opacity:0;transform:scale(.9)}}
 .wk{display:grid;grid-template-columns:58px 1fr 14px;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line)}
 .wk:last-child{border-bottom:none}.wk.today{background:#f6f2fb;border-radius:10px}
 .wk-d{display:flex;flex-direction:column;font-size:14px;text-transform:capitalize}
@@ -224,7 +230,7 @@ button.wk:active{background:#f7ede4}
 <script src="lottie.min.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'V0.48'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.49'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -532,7 +538,7 @@ function lastMood() { const ds = Object.keys(db.entries).sort().reverse(); for (
 let ui = { screen: 'home', toast: '' };
 
 let lastView = '';
-function render() {
+function render() { INFO_TXT.length = 0;
   const fns = { home, checkin, done, event, settings, journal, onboarding, day: dayScreen, cycles: cyclesScreen };
   const key0 = ui.screen + (ui.screen === 'checkin' && ci ? ':' + ci.step : '');
   // transition « pousser » : on garde une copie de l'écran qui s'en va
@@ -587,7 +593,19 @@ function closeSheet() {
   els.forEach((el) => { el.classList.remove('enter'); el.classList.add('leave'); });
   setTimeout(() => { ui.sheet = false; ui.avsheet = false; ui.daysheet = null; render(); }, els.length ? 230 : 0);
 }
-function go(screen, extra) { ui = Object.assign({ screen, toast: '' }, extra || {}); render(); }
+// ---------- bouton info (popover façon iOS) ----------
+const INFO_TXT = [];
+function infoBtn(txt) { INFO_TXT.push(txt); return '<button class="infob" aria-label="Infos" onclick="showInfo(this,' + (INFO_TXT.length - 1) + ')"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="7.8" r="1.2" fill="currentColor"/><path d="M12 11v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>'; }
+function closeInfo() { const p = document.querySelector('.infopop'); if (!p) return; p.classList.add('leave'); setTimeout(() => p.remove(), 180); document.removeEventListener('pointerdown', infoOut, true); }
+function infoOut(ev) { if (!ev.target.closest('.infopop')) { ev.stopPropagation(); ev.preventDefault(); closeInfo(); } }
+function showInfo(btn, i) {
+  closeInfo(); const r = btn.getBoundingClientRect(); const p = document.createElement('div');
+  p.className = 'infopop'; p.setAttribute('role', 'dialog'); p.textContent = INFO_TXT[i];
+  p.style.top = (r.bottom + 8) + 'px'; p.style.right = Math.max(12, innerWidth - r.right - 6) + 'px';
+  p.style.setProperty('--ax', (innerWidth - r.right + r.width / 2 - Math.max(12, innerWidth - r.right - 6)) + 'px');
+  document.body.appendChild(p); setTimeout(() => document.addEventListener('pointerdown', infoOut, true), 0);
+}
+function go(screen, extra) { closeInfo();  ui = Object.assign({ screen, toast: '' }, extra || {}); render(); }
 
 // ---------- Accueil ----------
 function moonMark(date) {
@@ -642,7 +660,7 @@ function weekView(today) {
     const inner = `<span class="wt-d">${parse(ds).toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')}</span><b class="wt-n">${parse(ds).getDate()}</b><span class="wt-j">${cd ? 'J' + cd : ''}</span><span class="wt-i">${isPeriod(ds) ? DROP : ''}${MOON_ICON[moonMark(ds)] || ''}${missing && (e.morning || e.evening) ? '<i class="wt-half"></i>' : ''}</span>`;
     tiles += future ? `<div class="${cls}">${inner}</div>` : `<button class="${cls}" style="${bg}" aria-label="${esc(parse(ds).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric' }))}" onclick="ui.daysheet='${ds}';render()">${inner}</button>`;
   }
-  return '<div class="wtiles">' + tiles + '</div><div class="mute small">Touche un jour pour voir le détail ou le rattraper.</div>';
+  return '<div class="wtiles">' + tiles + '</div>';
 }
 
 // ---------- Mes cycles : tous les cycles empilés, alignés sur le jour 1 ----------
@@ -729,14 +747,14 @@ function cyclesScreen() {
   const maxLen = Math.max(28, ...cycles.map((c) => c.len));
   return `
   <div class="top"><button class="link" onclick="navBack=true;go('home')">Retour</button></div>
-  <h2>Mes cycles</h2>
+  <div class="row" style="justify-content:space-between;align-items:center"><h2>Mes cycles</h2>${infoBtn('Touche un jour pour voir son détail. Pour ajouter un ancien cycle : Réglages, « Ajouter un début de règles passé ».')}</div>
   <div class="mute">Chaque ligne est un cycle, aligné sur son jour 1. Lis de haut en bas pour repérer ce qui revient aux mêmes jours.</div>
   <div class="card">
     ${axisRow(maxLen)}
     ${cycles.map((c, i) => cycleRow(Object.assign({ num: cycles[0] && cycles[0].current ? i : i + 1 }, c), maxLen, today, true)).join('') || '<div class="mute">Ton premier cycle apparaîtra ici.</div>'}
     <div class="legend small mute"><span><i class="sw v1"></i>dur</span><span><i class="sw v3"></i>neutre</span><span><i class="sw v6"></i>bien</span><span>${DROP} règles</span><span>${MOON_ICON.full} pleine lune</span><span><i class="czl"></i>zone SPM</span></div>
   </div>
-  <div class="mute small">Touche un jour pour voir son détail. Pour ajouter un ancien cycle : Réglages, « Ajouter un début de règles passé ».</div>`;
+  `;
 }
 
 // ---------- Icônes météo et lune ----------
@@ -833,11 +851,11 @@ function home() {
   </div>
   ${ui.toast ? '<div class="toast">' + esc(ui.toast) + '</div>' : ''}
   ${(evening && !otherDone) || missed.length ? '<div class="chips">' +
-    (evening && !otherDone ? '<button class="chip" onclick="startCheckin(\'morning\')">Rattraper ce matin</button>' : '') +
-    missed.map((d) => `<button class="chip" onclick="startCheckin('evening','${d}')">Rattraper ${d === addDays(mo.date, -1) ? 'hier' : parse(d).toLocaleDateString('fr-FR', { weekday: 'long' })}</button>`).join('') + '</div>' : ''}
+    (evening && !otherDone ? '<button class="chip" onclick="startCheckin(\'morning\')">Compléter ce matin</button>' : '') +
+    missed.map((d) => `<button class="chip" onclick="startCheckin('evening','${d}')">Compléter ${d === addDays(mo.date, -1) ? 'hier' : parse(d).toLocaleDateString('fr-FR', { weekday: 'long' })}</button>`).join('') + '</div>' : ''}
   <div class="card">
     <div class="row" style="justify-content:space-between">
-      <b>Cette semaine</b>
+      <b>Cette semaine</b>${infoBtn('Touche un jour pour voir son détail, le modifier ou y ajouter des données.')}
 
     </div>
     ${weekView(mo.date)}
