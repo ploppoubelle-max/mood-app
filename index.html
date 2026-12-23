@@ -147,7 +147,7 @@ button.wk:active{background:#f1ece3}
 <main id="app"></main>
 <script>
 'use strict';
-const APP_VERSION = 'V0.21'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.22'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -436,7 +436,7 @@ function cycleRow(c, maxLen, today, header) {
   const painCol = (p) => ['#f3dfe3', '#e9a3b0', '#d9465f', '#9e2338'][Math.round(p)];
   const dot = (col) => '<i class="sw" style="background:' + col + ';margin:0 0 0 2px"></i>';
   const daysSoFar = diffDays(today, c.start) + 1;
-  const head = header ? `<div class="cy-h"><b>Cycle ${c.num}</b>
+  const head = header ? `<div class="cy-h"><b>${c.current ? 'Cycle en cours' : 'Cycle ' + c.num}</b>
       <span class="mute small">${c.current ? daysSoFar + ' j · ' + fmt(c.start) + ' · en cours' : c.len + ' j · ' + fmt(c.start) + ' au ' + fmt(addDays(c.start, c.len - 1))}${moy ? ' · humeur ' + dot(moodColor(moy)) : ''}${pain != null ? ' · douleur ' + dot(painCol(pain)) : ''}</span></div>` : '';
   const spmFrom = Math.max(0, c.len - 7);
   return `<div class="cy">${head}
@@ -475,7 +475,7 @@ function cyclesScreen() {
   <div class="mute">Chaque ligne est un cycle, aligné sur son jour 1. Lis de haut en bas pour repérer ce qui revient aux mêmes jours.</div>
   <div class="card">
     ${axisRow(maxLen)}
-    ${cycles.map((c, i) => cycleRow(Object.assign({ num: i + 1 }, c), maxLen, today, true)).join('') || '<div class="mute">Ton premier cycle apparaîtra ici.</div>'}
+    ${cycles.map((c, i) => cycleRow(Object.assign({ num: cycles[0] && cycles[0].current ? i : i + 1 }, c), maxLen, today, true)).join('') || '<div class="mute">Ton premier cycle apparaîtra ici.</div>'}
     <div class="legend small mute"><span><i class="sw v1"></i>dur</span><span><i class="sw v3"></i>neutre</span><span><i class="sw v6"></i>bien</span><span>${DROP} règles</span><span>${MOON_ICON.full} pleine lune</span><span><i class="czl"></i>zone SPM</span></div>
   </div>
   <div class="mute small">Touche un jour pour voir son détail. Pour ajouter un ancien cycle : Réglages, « Ajouter un début de règles passé ».</div>`;
