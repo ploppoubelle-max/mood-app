@@ -32,7 +32,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btn.primary{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600;min-height:56px;font-size:17px}
 .link{background:none;border:none;padding:0;min-height:44px;text-decoration:underline;color:var(--mute);font-size:14px;text-align:left}
 .row{display:flex;gap:8px;align-items:center}
-.avatar{display:block;flex:none;border-radius:50%}
+.avatar{display:block;flex:none;border-radius:50%;overflow:hidden;background:#FD6F6F}
+.avatar svg{display:block}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;justify-content:center;gap:20px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 55%,rgba(247,243,236,0))}
 .tabpill{display:flex;height:68px;border-radius:34px;background:rgba(255,227,213,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 4px 18px rgba(120,70,50,.10);padding:0 10px}
 .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:84px;padding:0 8px;background:none;border:none;font:inherit;font-size:11px;color:#6b6b6b}
@@ -157,7 +158,7 @@ button.wk:active{background:#f1ece3}
 <main id="app"></main>
 <script>
 'use strict';
-const APP_VERSION = 'V0.25'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.26'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -357,10 +358,19 @@ function avatarMood() {
   }
   return 5;
 }
+// Les SVG sont insérés directement dans la page (et non en <img>) pour que l'animation se joue aussi sur iPhone
+const AV_SVG = {};
+function loadAvatar(path) {
+  if (AV_SVG[path] !== undefined) return; AV_SVG[path] = null;
+  fetch(path).then((r) => r.ok ? r.text() : Promise.reject()).then((txt) => {
+    AV_SVG[path] = txt.replace(/<svg /, '<svg width="100%" height="100%" aria-hidden="true" ');
+    document.querySelectorAll('[data-av="' + path + '"]').forEach((el) => { el.innerHTML = AV_SVG[path]; });
+  }).catch(() => { delete AV_SVG[path]; });
+}
 function avatarHTML(size, id) {
-  // animations SVG en boucle (une par expression), qui respectent « réduire les animations »
-  const k = avatarMood();
-  return `<img class="avatar" src="avatars/${id || db.settings.avatar || 'star'}/${k}.svg" width="${size}" height="${size}" alt="${esc(avatarName())}">`;
+  const path = 'avatars/' + (id || db.settings.avatar || 'star') + '/' + avatarMood() + '.svg';
+  loadAvatar(path);
+  return `<span class="avatar" data-av="${path}" role="img" aria-label="${esc(avatarName())}" style="width:${size}px;height:${size}px">${AV_SVG[path] || ''}</span>`;
 }
 function persoState(mood) { return !mood ? 'tout neuf' : mood <= 2 ? 'en mode cocon' : mood <= 4 ? 'tranquille' : 'pétillant'; }
 function lastMood() { const ds = Object.keys(db.entries).sort().reverse(); for (const d of ds) { const e = db.entries[d]; const v = (e.evening && e.evening.mood) || (e.morning && e.morning.mood); if (v) return Math.round(v); } return null; }
