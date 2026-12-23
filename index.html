@@ -318,7 +318,7 @@ button.wk:active{background:#f7ede4}
 <script src="lottie.min.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'V0.64'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.65'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -582,7 +582,7 @@ function persoSVG(mood, level, cls) {
     '<path d="M31 53 Q40 ' + (53 + curve) + ' 49 53" stroke="#2b2540" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>';
 }
 // ---------- Avatar : planche de 9 expressions (3 x 3) ----------
-const AVATARS = [{ id: 'star', name: 'L’étoile', ready: true, n: 18, bg: '#D9C9F4', fit: '--avs:1;--avx:0%;--avy:1%' }, { id: 'loutre', name: 'La loutre', ready: true, n: 9, bg: '#D9C9F4' }, { id: 'bulle', name: 'La bulle', ready: true, n: 9, bg: '#D9C9F4' }];
+const AVATARS = [{ id: 'star', name: 'L’étoile', ready: true, n: 18, bg: '#D9C9F4', fit: '--avs:1;--avx:0%;--avy:1%' }, { id: 'loutre', name: 'La loutre', ready: true, n: 18, bg: '#D9C9F4' }, { id: 'bulle', name: 'La bulle', ready: true, n: 18, bg: '#D9C9F4' }];
 function avatarName() { const a = AVATARS.find((x) => x.id === (db.settings.avatar || 'star')); return a ? a.name : 'Ton avatar'; }
 // 9 surprise, 10 anxieuse, 11 perplexe, 12 dégoûtée, 13 amoureuse, 14 gênée, 15 submergée, 16 soulagée, 17 taquine (n = nombre d'expressions disponibles)
 const AV_NEAR = { 9: 8, 10: 1, 11: 3, 12: 1, 13: 7, 14: 3, 15: 0, 16: 6, 17: 5 }; // la plus proche parmi les 9 premières
