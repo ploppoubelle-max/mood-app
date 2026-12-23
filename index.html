@@ -14,6 +14,8 @@
 <style>
 :root{--bg:#f7f3ec;--card:#fff;--ink:#2b2540;--mute:#5f5a6e;--line:#e3ddd2;--acc:#7a68b3;--acc2:#e9e3f6;--ok:#2b2540}
 *{box-sizing:border-box}
+html{touch-action:manipulation}
+button,input,label{touch-action:manipulation}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,system-ui,sans-serif;font-size:16px;line-height:1.4;-webkit-tap-highlight-color:transparent}
 #app{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 28px);min-height:100vh;display:flex;flex-direction:column;gap:14px}
 h1{margin:0;font-size:26px;line-height:1.2}
@@ -66,6 +68,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .wk-dots{display:flex;gap:4px}
 .dot{width:12px;height:12px;border-radius:6px;background:var(--c,#fff);border:1px solid var(--c,#d6d0c4)}
 .dot.m{background:repeating-linear-gradient(45deg,#cfc8bb 0 2px,#f1ece3 2px 4px);border-color:#cfc8bb}
+.stack{display:flex;flex-direction:column;gap:8px}.stack .chip{text-align:left;padding:0 16px}
+.skip{background:none;border:none;min-height:44px;color:var(--mute);font-size:15px;align-self:center;padding:0 16px}
 .duel{display:flex;align-items:center;gap:8px}.duel .chip{flex:1}
 .nums{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.nums .chip{padding:0}
 .ends{display:flex;justify-content:space-between;gap:8px}
@@ -165,7 +169,7 @@ const WORDS = ['en mode serpillière', 'pas dans mon assiette', 'bof bof', 'ça 
 const EMOTIONS = [
   ['joyeuse', 6], ['pétillante', 6], ['fière', 5], ['reconnaissante', 5], ['sereine', 5], ['motivée', 5], ['légère', 5], ['amoureuse', 6],
   ['neutre', 4], ['calme', 4], ['pensive', 3], ['nostalgique', 3], ['ailleurs', 3], ['fatiguée', 3],
-  ['tendue', 2], ['irritable', 2], ['anxieuse', 2], ['à fleur de peau', 2], ['débordée', 2], ['frustrée', 2], ['seule', 2], ['triste', 1], ['en mode serpillière', 1], ['sous ma couette mentale', 1]
+  ['tendue', 2], ['stressée', 2], ['irritable', 2], ['anxieuse', 2], ['à fleur de peau', 2], ['débordée', 2], ['frustrée', 2], ['seule', 2], ['triste', 1], ['en mode serpillière', 1], ['sous ma couette mentale', 1]
 ];
 const BARO = [['Orage', 1], ['Pluie', 2], ['Nuages', 3], ['Éclaircies', 4], ['Soleil', 5], ['Grand soleil', 6]];
 // Grille « météo intérieure » : lignes = énergie (haute, moyenne, basse), colonnes = ressenti (désagréable, neutre, agréable)
@@ -179,8 +183,9 @@ const MOOD_FMTS = ['slider', 'cloud', 'baro', 'grid', 'faces', 'duel'];
 const FMT_NAMES = { slider: 'un mot et un curseur', cloud: 'tes humeurs du moment', baro: 'ta météo intérieure', grid: 'énergie et ressenti', faces: 'la tête du jour', duel: 'plutôt ceci ou cela' };
 const SCALE_STYLES = ['chips', 'slider', 'tiles'];
 const LEVELS = ['pas du tout', 'un peu', 'moyen', 'assez', 'beaucoup', 'à fond'];
-const SLEEP = [['nuit blanche', 1], ['très agitée', 2], ['hachée', 3], ['correcte', 4], ['bonne', 5], ['réparatrice', 6]];
-const DREAM = [['pas de souvenir', 'aucun'], ['beaux rêves', 'beaux'], ['rêves bizarres', 'bizarres'], ['cauchemars', 'cauchemars']];
+const SLEEP = [['nuit blanche', 1], ['très agitée', 2], ['courte', 3], ['hachée', 3.5], ['correcte', 4], ['bonne', 5], ['réparatrice', 6]];
+const DREAM = [['pas de rêve', 'aucun'], ['rêves mais pas de souvenir', 'oublies'], ['beaux rêves', 'beaux'], ['rêves bizarres', 'bizarres'], ['cauchemars', 'cauchemars']];
+const ENERGY = ['à plat', 'la journée va être dure', 'ce qu\u2019il faut pour finir ma journée', 'pas mal', 'en pleine forme', 'pile électrique'];
 const BODY = ['rien de spécial', 'ballonnée', 'seins sensibles', 'crampes', 'mal de dos', 'mal de tête', 'fringales', 'peau qui tire', 'jambes lourdes'];
 const TAGS = ['bonne nouvelle', 'fou rire', 'sport', 'temps pour moi', 'vu des amis', 'dispute', 'stress boulot', 'angoisse', 'larmes', 'conflit'];
 const FOOD = ['grignotage', 'sucre', 'repas sauté', 'bien mangé', 'alcool'];
@@ -233,10 +238,14 @@ function lastMood() { const ds = Object.keys(db.entries).sort().reverse(); for (
 // ---------- État de l'écran ----------
 let ui = { screen: 'home', toast: '' };
 
+let lastView = '';
 function render() {
   const fns = { home, checkin, done, event, settings, journal, onboarding };
   $app.innerHTML = fns[ui.screen]();
-  window.scrollTo(0, 0);
+  // On ne remonte en haut que si l'écran ou l'étape change, pas quand on touche un choix
+  const key = ui.screen + (ui.screen === 'checkin' && ci ? ':' + ci.step : '');
+  if (key !== lastView) window.scrollTo(0, 0);
+  lastView = key;
 }
 function go(screen, extra) { ui = Object.assign({ screen, toast: '' }, extra || {}); render(); }
 
@@ -409,7 +418,13 @@ function addInput(id, ph) { return `<div class="row"><label class="sr" for="in-$
 function stepBlock(s) {
   if (s === 'mood') return moodBlock();
   if (s === 'night') return `<div class="card"><div class="label"><span>Ta nuit</span><span></span></div>${single('sleep', SLEEP)}</div><div class="card"><div class="label"><span>Rêves</span><span>facultatif</span></div>${single('dream', DREAM)}</div>`;
-  if (s === 'energy') return scale('energy', 'Ton énergie', 'batterie vide', 'batterie pleine');
+  if (s === 'energy') {
+    const v = ci.energy; let body;
+    if (ci.scaleStyle === 'slider') body = `<div class="bigword" id="sw-energy" style="font-size:20px">${v ? esc(ENERGY[v - 1]) : 'Glisse le curseur'}</div><input type="range" min="1" max="6" step="1" value="${v || 3}" oninput="slideScale('energy',this.value)" aria-label="Ton énergie"><div class="ends small mute"><span>à plat</span><span>pile électrique</span></div>`;
+    else if (ci.scaleStyle === 'tiles') body = '<div class="grid3">' + ENERGY.map((l, i) => `<button class="tile${onCls(v === i + 1)}" onclick="setScale('energy',${i + 1})">${esc(l)}</button>`).join('') + '</div>';
+    else body = '<div class="stack">' + ENERGY.map((l, i) => i).reverse().map((i) => `<button class="chip${onCls(v === i + 1)}" onclick="setScale('energy',${i + 1})">${esc(ENERGY[i])}</button>`).join('') + '</div>';
+    return `<div class="card"><div class="label"><span>Ton énergie</span><span></span></div>${body}</div>`;
+  }
   if (s === 'emotions') return '<div class="card"><div class="label"><span>Les humeurs de ta journée</span><span>plusieurs possibles</span></div><div class="chips">' +
     [...EMOTIONS, ...db.customTags.filter((t) => t.startsWith('~')).map((t) => [t.slice(1), 3])].map(([w, v]) => `<button class="chip${onCls(ci.emotions.includes(w))}" onclick="toggleEmotion(${J(w)})">${vdot(v)}${esc(w)}</button>`).join('') + '</div>' + addInput('emo', '+ Autre humeur…') + '</div>';
   if (s === 'tension') return scale('tension', 'Tension, angoisse', 'zen', 'au bord de l\u2019explosion') + scale('irrit', 'Irritabilité', 'patience d\u2019ange', 'tout m\u2019agace');
@@ -434,7 +449,7 @@ function checkin() {
   <h2>${esc(title).replace(' ?', '\u00a0?')}</h2>
   ${stepped ? '<div class="dots">' + ss.map((k, i) => '<i class="' + (i <= ci.step ? 'on' : '') + '"></i>').join('') + '<span class="mute small" style="margin-left:6px">' + (ci.step + 1) + ' sur ' + ss.length + '</span></div>' : ''}
   ${shown.map(stepBlock).join('')}
-  ${stepped && ci.step < last ? '<button class="btn" style="min-height:56px;font-weight:600" onclick="ciNext()">' + (optional ? 'Suivant ou passer' : 'Suivant') + '</button>' : ''}
+  ${stepped && ci.step < last ? '<button class="btn primary" onclick="ciNext()">Suivant</button>' + (optional ? '<button class="skip" onclick="ciNext()">Passer</button>' : '') : ''}
   ${!stepped || ci.step === last ? '<button class="btn primary" onclick="ciFinish()">C\u2019est noté</button>' : ''}`;
 }
 
@@ -457,7 +472,7 @@ function pickDuel(i, val) {
   after();
 }
 function slideMood(v) { ci.mood = +v; ci.word = WORDS[v - 1]; document.getElementById('mw').textContent = ci.word; }
-function slideScale(k, v) { ci[k] = +v; const el = document.getElementById('sw-' + k); if (el) el.textContent = LEVELS[v - 1]; }
+function slideScale(k, v) { ci[k] = +v; const el = document.getElementById('sw-' + k); if (el) el.textContent = (k === 'energy' ? ENERGY : LEVELS)[v - 1]; }
 function setScale(k, v) { ci[k] = v; after(); }
 function setSingle(k, v) { ci[k] = ci[k] === v && k === 'dream' ? '' : v; after(); }
 function toggleMulti(k, v) {
