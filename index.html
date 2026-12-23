@@ -190,7 +190,7 @@ button.wk:active{background:#f7ede4}
 <script src="lottie.min.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'V0.35'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.36'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -374,7 +374,7 @@ function persoSVG(mood, level, cls) {
     '<path d="M31 53 Q40 ' + (53 + curve) + ' 49 53" stroke="#2b2540" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>';
 }
 // ---------- Avatar : planche de 9 expressions (3 x 3) ----------
-const AVATARS = [{ id: 'star', name: 'L’étoile', ready: true }, { id: 'loutre', name: 'La loutre', ready: true }, { id: 'bulle', name: 'La bulle', ready: true }];
+const AVATARS = [{ id: 'star', name: 'L’étoile', ready: true, bg: '#FD6F6F' }, { id: 'loutre', name: 'La loutre', ready: true, bg: '#D9C9F4' }, { id: 'bulle', name: 'La bulle', ready: true, bg: '#FC7472' }];
 function avatarName() { const a = AVATARS.find((x) => x.id === (db.settings.avatar || 'star')); return a ? a.name : 'Ton avatar'; }
 // 0 larmes, 1 agacée, 2 fatiguée, 3 bof, 4 neutre, 5 sourire, 6 sereine, 7 joie, 8 pleine d'énergie
 function avatarMood() {
@@ -393,8 +393,9 @@ function avatarMood() {
 // Avatars animés en Lottie (lecture en JavaScript, fiable sur iPhone)
 const AV_JSON = {}; let avAnims = [];
 function avatarHTML(size, id) {
-  const path = 'avatars/' + (id || db.settings.avatar || 'star') + '/' + avatarMood() + '.json';
-  return `<span class="avatar" data-av="${path}" role="img" aria-label="${esc(avatarName())}" style="width:${size}px;height:${size}px"></span>`;
+  const aid = id || db.settings.avatar || 'star'; const av = AVATARS.find((a) => a.id === aid) || AVATARS[0];
+  const path = 'avatars/' + aid + '/' + avatarMood() + '.json';
+  return `<span class="avatar" data-av="${path}" role="img" aria-label="${esc(av.name)}" style="width:${size}px;height:${size}px;background:${av.bg}"></span>`;
 }
 function mountAvatars() {
   avAnims.forEach((a) => a.destroy()); avAnims = [];
@@ -407,7 +408,7 @@ function mountAvatars() {
   });
 }
 // « Vous » = toi et ton avatar
-function vousEtes(mood) { return !mood ? 'Vous faites connaissance' : mood <= 2 ? 'Vous êtes en mode cocon' : mood <= 4 ? 'Vous êtes tranquilles' : 'Vous êtes pétillants'; }
+function vousEtes(mood) { return !mood ? 'Vous faites connaissance' : mood <= 2 ? 'Vous êtes en mode cocon' : mood <= 4 ? 'Vous êtes tranquille' : 'Vous êtes pétillante'; }
 function persoState(mood) { return !mood ? 'tout neuf' : mood <= 2 ? 'en mode cocon' : mood <= 4 ? 'tranquille' : 'pétillant'; }
 function lastMood() { const ds = Object.keys(db.entries).sort().reverse(); for (const d of ds) { const e = db.entries[d]; const v = (e.evening && e.evening.mood) || (e.morning && e.morning.mood); if (v) return Math.round(v); } return null; }
 
