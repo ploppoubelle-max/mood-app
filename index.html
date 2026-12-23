@@ -62,10 +62,12 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .seg button{border:none;background:none;min-height:36px;padding:0 14px;border-radius:9px;font-size:14px}
 .seg button.on{background:#fff;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .week{display:flex;flex-direction:column}
-.wk{display:grid;grid-template-columns:62px 14px 30px 1fr;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line)}
+.wk{display:grid;grid-template-columns:62px 14px 44px 1fr;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line)}
 .wk:last-child{border-bottom:none}.wk.today{background:#f6f2fb;border-radius:10px}
 .wk-d{display:flex;flex-direction:column;font-size:14px;text-transform:capitalize}
-.wk-dots{display:flex;gap:4px}
+.wk-dots{display:flex;gap:0}
+.dotb{background:none;border:none;padding:0;width:22px;height:40px;display:flex;align-items:center;justify-content:center}
+.catch{display:block;background:none;border:1.5px solid var(--line);border-radius:16px;min-height:32px;padding:0 12px;font-size:13px;margin-top:2px}
 .dot{width:12px;height:12px;border-radius:6px;background:var(--c,#fff);border:1px solid var(--c,#d6d0c4)}
 .dot.m{background:repeating-linear-gradient(45deg,#cfc8bb 0 2px,#f1ece3 2px 4px);border-color:#cfc8bb}
 .stack{display:flex;flex-direction:column;gap:8px}.stack .chip{text-align:left;padding:0 16px}
@@ -283,17 +285,23 @@ function weekView(today) {
   let rows = '';
   for (let i = 0; i < 7; i++) {
     const ds = addDays(monday, i); const e = db.entries[ds] || {}; const cd = cycleDay(ds); const future = ds > today;
-    const dot = (r) => '<span class="dot ' + (r ? moodClass(r.mood) : future || ds === today ? '' : 'm') + '" title="' + (r ? esc(r.word || '') : '') + '"></span>';
+    const dot = (r, kind) => {
+      const cls = 'dot ' + (r ? moodClass(r.mood) : future || ds === today ? '' : 'm');
+      if (future) return '<span class="dotb"><span class="' + cls + '"></span></span>';
+      const lbl = (r ? 'Modifier' : 'Rattraper') + ' le ' + (kind === 'morning' ? 'matin' : 'soir') + ' du ' + parse(ds).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric' });
+      return '<button class="dotb" aria-label="' + esc(lbl) + '" onclick="startCheckin(\'' + kind + '\',\'' + ds + '\')"><span class="' + cls + '"></span></button>';
+    };
+    const missingEve = !future && ds < today && !e.evening;
     const words = [e.morning && e.morning.word, e.evening && e.evening.word].filter(Boolean).join(' → ');
     const mk = moonMark(ds);
     rows += `<div class="wk ${ds === today ? 'today' : ''}">
       <div class="wk-d"><b>${parse(ds).toLocaleDateString('fr-FR', { weekday: 'short' })} ${parse(ds).getDate()}</b><span class="mute small">${cd ? 'J' + cd : ''}</span></div>
       <div class="wk-m">${MOON_ICON[mk] || ''}</div>
-      <div class="wk-dots">${dot(e.morning)}${dot(e.evening)}</div>
-      <div class="wk-w small">${esc(words) || (future || ds === today ? '' : '<span class="mute">rien de noté</span>')}${e.weather ? '<div class="mute">' + esc(e.weather.label) + ', ' + e.weather.temp + ' °C</div>' : ''}</div>
+      <div class="wk-dots">${dot(e.morning, 'morning')}${dot(e.evening, 'evening')}</div>
+      <div class="wk-w small">${esc(words)}${missingEve ? `<button class="catch" onclick="startCheckin('evening','${ds}')">Rattraper</button>` : ''}${e.weather ? '<div class="mute">' + esc(e.weather.label) + ', ' + e.weather.temp + ' °C</div>' : ''}</div>
     </div>`;
   }
-  return '<div class="week">' + rows + '</div><div class="mute small">Point de gauche : matin. Point de droite : soir.</div>';
+  return '<div class="week">' + rows + '</div><div class="mute small">Point de gauche : matin, de droite : soir. Touche un point pour le remplir ou le modifier.</div>';
 }
 
 function home() {
