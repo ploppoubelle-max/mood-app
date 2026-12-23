@@ -224,7 +224,7 @@ button.wk:active{background:#f7ede4}
 <script src="lottie.min.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'V0.43'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.44'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -385,25 +385,35 @@ function dayMood(e) { if (!e) return null; const vs = [e.morning && e.morning.mo
 // ---------- Conseil du jour : cycle + météo + lune (tendances générales, pas une règle) ----------
 function dayAdvice(date, w) {
   const day = cycleDay(date), len = cycleLen(); const per = isPeriod(date);
-  const f = [], tips = []; let score = 0;
   if (!day) return 'Note tes règles pour que je situe ton cycle.';
-  if (per && day <= 2) { f.push('règles J' + day); score -= 2; tips.push('chaleur sur le ventre'); }
-  else if (per || day <= 5) { f.push('fin des règles'); score += 0; tips.push('reprends doucement'); }
-  else if (day <= 12) { f.push('phase folliculaire'); score += 2; tips.push('lance ce qui demande de l’élan'); }
-  else if (day <= 16) { f.push('ovulation'); score += 2; tips.push('profite de ton pic d’énergie'); }
-  else if (day <= len - 7) { f.push('phase lutéale'); score -= 1; tips.push('garde des moments calmes'); }
-  else { f.push('SPM'); score -= 2; tips.push('respire avant de répondre'); }
+  // facteurs du jour : [nom naturel, effet (-2..+2), conseils possibles]
+  const neg = [], pos = [], tips = []; const seed = [...date].reduce((a, c) => a + c.charCodeAt(0), 0); const pick = (arr) => arr[seed % arr.length]; const tip = (...a) => tips.push(pick(a));
+  if (per && day <= 2) { neg.push(day === 1 ? 'le premier jour des règles' : 'les règles'); tip('une bouillotte sur le ventre', 'un programme allégé', 'des aliments riches en fer'); }
+  else if (per || day <= 5) { tip('ce qui te fait du bien'); }
+  else if (day <= 12) { pos.push('la phase folliculaire'); tip('les projets qui demandent de l’élan', 'un moment entre amis'); }
+  else if (day <= 16) { pos.push('l’ovulation'); tip('ce qui te tient à cœur', 'une séance de sport'); }
+  else if (day <= len - 7) { neg.push('la phase lutéale'); tip('des moments calmes', 'un vrai repas plutôt que du grignotage'); }
+  else { neg.push('le SPM'); tip('une grande respiration avant de répondre', 'un thé sous un plaid', 'zéro grande discussion'); }
   if (w) {
-    const rain = w.code >= 51 && w.code <= 82; const grey = rain || w.code === 3 || w.code === 45 || w.code === 48 || w.code >= 95 || (w.sunH != null && w.sunH < 2);
-    if (grey) { f.push(rain ? 'pluie' : 'ciel gris'); score -= 1; tips.push('va chercher 20 min de lumière'); }
-    else if (w.code === 0 || w.code === 1) { f.push('soleil'); score += 1; tips.push('sors profiter du soleil'); }
-    if (w.tmax != null && w.tmax >= 28) { f.push('chaleur'); tips.push('hydrate-toi'); }
+    const rain = (w.code >= 51 && w.code <= 82) || w.code >= 95; const grey = rain || w.code === 3 || w.code === 45 || w.code === 48 || (w.sunH != null && w.sunH < 2);
+    if (grey) { neg.push(rain ? 'la pluie' : 'le ciel gris'); tip('20 minutes de lumière dehors'); }
+    else if (w.code === 0 || w.code === 1) { pos.push('le soleil'); tip('une balade au soleil'); }
+    if (w.tmax != null && w.tmax >= 28) { neg.push('la chaleur'); tip('beaucoup d’eau'); }
   }
   const age = moon(date).age;
-  if (Math.abs(age - 14.77) <= 1.5) { f.push('pleine lune'); score -= 0.5; tips.push('couche-toi tôt'); }
-  const mood = score <= -2 ? 'journée sensible, sois indulgente avec toi' : score < 0 ? 'humeur plutôt fragile' : score === 0 ? 'journée plutôt neutre' : 'bonne énergie en vue';
+  if (Math.abs(age - 14.77) <= 1.5) { neg.push(age < 14.77 ? 'l’arrivée de la pleine lune' : 'la pleine lune'); tip('un coucher plus tôt'); }
+  const list = (a) => a.length < 2 ? a[0] || '' : a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1];
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-  return cap(f.join(' + ')) + ' : ' + mood + '. ' + cap(tips.slice(0, 3).join(', ')) + '.';
+  let intro;
+  if (neg.length >= 3) intro = pick(['Aujourd’hui, sacré combo : ', 'Triple dose aujourd’hui : ', 'Le cocktail du jour est corsé : ']) + list(neg) + '. ' + pick(['Sois indulgente avec toi.', 'Si tout te semble plus lourd, c’est normal.', 'Journée à prendre avec douceur.']);
+  else if (neg.length === 2 && !pos.length) intro = pick(['Petit duo pas évident aujourd’hui : ', 'Double peine aujourd’hui : ']) + list(neg) + '. ' + pick(['Ton moral peut tanguer un peu.', 'Ménage-toi.']);
+  else if (neg.length && pos.length) intro = cap(list(pos)) + ' devrai' + (pos.length > 1 ? 'ent' : 't') + ' compenser un peu ' + list(neg) + '.';
+  else if (neg.length === 1) intro = cap(neg[0]) + pick([' risque de peser un peu sur ton moral.', ' peut te rendre plus sensible aujourd’hui.']);
+  else if (pos.length > 1) intro = pick(['Belle combinaison : ', 'Tout est aligné : ']) + list(pos) + ', l’énergie est de ton côté.';
+  else if (pos.length) intro = cap(pos[0]) + ' joue en ta faveur, l’énergie est de ton côté.';
+  else intro = 'Rien de particulier aujourd’hui, écoute simplement ton corps.';
+  const tt = tips.length ? ' Au programme : ' + list(tips) + '.' : '';
+  return intro + tt;
 }
 function coach(day, len) {
   if (!day) return 'Note le premier jour de tes règles pour que je situe ton cycle.';
