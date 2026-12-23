@@ -32,6 +32,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btn.primary{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600;min-height:56px;font-size:17px}
 .link{background:none;border:none;padding:0;min-height:44px;text-decoration:underline;color:var(--mute);font-size:14px;text-align:left}
 .row{display:flex;gap:8px;align-items:center}
+.fabbar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;justify-content:center;align-items:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 60%,rgba(247,243,236,0));z-index:20}
+.fabmain{flex:1;max-width:360px;min-height:56px;border-radius:28px;border:none;background:var(--acc);color:#fff;font-size:17px;font-weight:600;box-shadow:0 6px 18px rgba(80,60,140,.28)}
+.fabmain.done{background:var(--acc2);color:var(--ink)}
+.fab{width:56px;height:56px;flex:none;border-radius:50%;border:none;background:var(--ink);color:#fff;font-size:30px;line-height:1;box-shadow:0 6px 18px rgba(40,30,60,.3)}
+.backdrop{position:fixed;inset:0;background:rgba(30,25,45,.35);z-index:30}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;background:var(--card);border-radius:22px 22px 0 0;padding:10px 18px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-width:520px;margin:0 auto}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);align-self:center;margin-bottom:6px}
+.sheetopt{display:flex;align-items:center;gap:14px;text-align:left;min-height:64px;padding:10px 14px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);font:inherit;color:var(--ink)}
+.sheetopt.on{border-color:#d9465f;background:#fdf0f2}
+.sheetopt .ico{width:36px;height:36px;border-radius:50%;background:var(--acc2);color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .grid3 .btn{padding:0 6px;font-size:14px}
 .cap::first-letter{text-transform:uppercase}
@@ -126,7 +136,7 @@ button.wk:active{background:#f1ece3}
 <main id="app"></main>
 <script>
 'use strict';
-const APP_VERSION = 'V0.16'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.17'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -491,7 +501,6 @@ function home() {
     </div>
   </div>
   ${ui.toast ? '<div class="toast">' + esc(ui.toast) + '</div>' : ''}
-  <button class="big ${mainDone ? 'done' : ''}" onclick="startCheckin('${evening ? 'evening' : 'morning'}')">${evening ? 'Check-in du soir' : 'Check-in du matin'}${mainDone ? ' : fait, modifier' : ''}</button>
   ${(evening && !otherDone) || missed.length ? '<div class="chips">' +
     (evening && !otherDone ? '<button class="chip" onclick="startCheckin(\'morning\')">Rattraper ce matin</button>' : '') +
     missed.map((d) => `<button class="chip" onclick="startCheckin('evening','${d}')">Rattraper ${d === addDays(mo.date, -1) ? 'hier' : parse(d).toLocaleDateString('fr-FR', { weekday: 'long' })}</button>`).join('') + '</div>' : ''}
@@ -509,12 +518,20 @@ function home() {
   </div>
   ${backupAge() >= 14 ? '<button class="link" onclick="exportData()">Pense à sauvegarder tes données (2 secondes)</button>' : ''}
   ${e.events && e.events.length ? '<div class="mute">Aujourd\u2019hui : ' + esc(e.events.join(', ')) + '</div>' : ''}
-  <div class="grid3">
-    <button class="btn" onclick="go('event',{draft:[]})">+ Événement</button>
-    <button class="btn${isPeriod(mo.date) ? ' period' : ''}" onclick="periodToday()">${isPeriod(mo.date) ? DROP + ' Règles' : 'Règles'}</button>
-    <button class="btn" onclick="go('journal')">Journal</button>
+  <div class="mute small" style="text-align:center">Mood ${APP_VERSION}</div>
+  <div style="height:84px"></div>
+  <div class="fabbar">
+    <button class="fabmain ${mainDone ? 'done' : ''}" onclick="startCheckin('${evening ? 'evening' : 'morning'}')">${evening ? 'Check-in du soir' : 'Check-in du matin'}${mainDone ? ' ✓' : ''}</button>
+    <button class="fab" aria-label="Ajouter un événement ou les règles" onclick="ui.sheet=true;render()">+</button>
   </div>
-  <div class="mute small" style="text-align:center">Mood ${APP_VERSION}</div>`;
+  ${ui.sheet ? `<div class="backdrop" onclick="ui.sheet=false;render()"></div>
+  <div class="sheet" role="dialog" aria-label="Ajouter">
+    <div class="grab"></div>
+    <b>Ajouter pour aujourd’hui</b>
+    <button class="sheetopt" onclick="go('event',{draft:[]})"><span class="ico">✦</span><span><b>Événement</b><br><span class="mute small">Ce qui a marqué ta journée</span></span></button>
+    <button class="sheetopt${isPeriod(mo.date) ? ' on' : ''}" onclick="periodToday()"><span class="ico">${DROP_LINE(isPeriod(mo.date))}</span><span><b>${isPeriod(mo.date) ? 'Règles notées aujourd’hui' : 'Règles'}</b><br><span class="mute small">${isPeriod(mo.date) ? 'Touche pour retirer' : 'Noter qu’elles sont là aujourd’hui'}</span></span></button>
+    <button class="skip" onclick="ui.sheet=false;render()">Fermer</button>
+  </div>` : ''}`;
 }
 function setView(v) { db.settings.view = v; save(); render(); }
 
