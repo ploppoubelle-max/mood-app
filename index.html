@@ -46,21 +46,23 @@ button{font:inherit;color:inherit;cursor:pointer}
 .link{background:none;border:none;padding:0;min-height:44px;text-decoration:underline;color:var(--mute);font-size:14px;text-align:left}
 .row{display:flex;gap:8px;align-items:center}
 :root{--coussin:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 0C62 0 70 1.5 76 4C87 8 94 15 96 23C98.5 32 100 41 100 50C100 59 98.5 68 96 77C94 85 87 92 76 96C70 98.5 62 100 50 100C38 100 30 98.5 24 96C13 92 6 85 4 77C1.5 68 0 59 0 50C0 41 1.5 32 4 23C6 15 13 8 24 4C30 1.5 38 0 50 0Z'/%3E%3C/svg%3E")}
-.coussin,.avatar,.wt,.tabpill{-webkit-mask:var(--coussin) center/100% 100% no-repeat;mask:var(--coussin) center/100% 100% no-repeat}
+.coussin,.avatar,.wt{-webkit-mask:var(--coussin) center/100% 100% no-repeat;mask:var(--coussin) center/100% 100% no-repeat}
 .avatar{display:block;flex:none;overflow:hidden;background:#FD6F6F}
 .avatar svg{display:block;transform:scale(1.16)}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;justify-content:center;gap:20px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:none}
-.tabpill{display:flex;height:72px;border-radius:0;padding:0 18px !important;background:rgba(255,236,226,.6);border:1px solid rgba(255,255,255,.85);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 4px 18px rgba(120,70,50,.10);padding:0 10px}
+.tabpill{display:flex;height:68px;border-radius:34px;background:rgba(255,236,226,.6);border:1px solid rgba(255,255,255,.85);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 4px 18px rgba(120,70,50,.10);padding:0 10px}
 .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:84px;padding:0 8px;background:none;border:none;font:inherit;font-size:11px;color:#6b6b6b}
 .tab.done span{color:#9a9a9a}
 .avcard{display:flex;padding:4px 2px;cursor:pointer}
-.wtiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.wt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:4px 0;border:none;background:#f6efe7;font:inherit;color:var(--ink);aspect-ratio:1/1.22;position:relative;min-width:0}
-.wt-d{font-size:11px;text-transform:capitalize;opacity:.8}
-.wt-n{font-size:17px;line-height:1.1}
-.wt-j{font-size:10px;opacity:.75}
+.wtiles{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 3 * 8px) / 4);gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -12px;padding:0 12px;scroll-padding:0 12px}
+.wtiles::-webkit-scrollbar{display:none}
+.wt{scroll-snap-align:start}
+.wt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:4px 0;border:none;background:#f6efe7;font:inherit;color:var(--ink);aspect-ratio:1/1;position:relative;min-width:0}
+.wt-d{font-size:13px;text-transform:capitalize;opacity:.8}
+.wt-n{font-size:24px;line-height:1.15}
+.wt-j{font-size:12px;opacity:.75}
 .wt-i{display:flex;gap:2px;align-items:center;height:9px;margin-top:1px}
-.wt-i svg{width:8px;height:10px}
+.wt-i svg{width:10px;height:12px}
 .wt.dark{color:#fff}
 .wt.miss{background:repeating-linear-gradient(45deg,#f1e4d8 0 3px,#fffaf5 3px 7px)}
 .wt.fut{background:rgba(255,255,255,.5);color:var(--mute)}
@@ -188,7 +190,7 @@ button.wk:active{background:#f7ede4}
 <script src="lottie.min.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'V0.34'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.35'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -417,6 +419,7 @@ function render() {
   const fns = { home, checkin, done, event, settings, journal, onboarding, day: dayScreen, cycles: cyclesScreen };
   $app.innerHTML = fns[ui.screen]();
   mountAvatars();
+  const wt = document.querySelector('.wtiles'), td = wt && wt.querySelector('.today'); if (wt && td && !wt.dataset.s) { wt.scrollLeft = Math.max(0, td.offsetLeft - wt.offsetLeft - wt.clientWidth / 2 + td.offsetWidth / 2); wt.dataset.s = 1; }
   // On ne remonte en haut que si l'écran ou l'étape change, pas quand on touche un choix
   const key = ui.screen + (ui.screen === 'checkin' && ci ? ':' + ci.step : '');
   if (key !== lastView) window.scrollTo(0, 0);
