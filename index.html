@@ -290,6 +290,7 @@ button.wk:active{background:#f7ede4}
 /* le rond dépasse toujours de la barre : 42 px sur une barre de 26 px */
 .sl-stoic input{--t:rgba(255,255,255,.9);--p:calc(21px + var(--f,.4) * (100% - 42px));--fill:linear-gradient(90deg,var(--ink) var(--p),var(--t) 0)}
 .sl-stoic.grad input{--t:#f8f3ee;--fill:linear-gradient(90deg,transparent var(--p),var(--t) 0),linear-gradient(90deg,var(--c0),var(--cm),var(--c1))}
+.sl-stoic.tone input{--fill:linear-gradient(90deg,transparent var(--p),var(--t) 0),linear-gradient(90deg,rgba(255,255,255,.5),rgba(255,255,255,0) var(--p)),linear-gradient(var(--k),var(--k))}
 .sl-stoic input::-webkit-slider-runnable-track{height:26px;border-radius:13px;background:var(--fill)}
 .sl-stoic input::-moz-range-track{height:26px;border-radius:13px;background:var(--fill)}
 .sl-stoic input::-webkit-slider-thumb{-webkit-appearance:none;width:42px;height:42px;margin-top:-8px;border:0;border-radius:50%;background:#fff;box-shadow:0 3px 10px rgba(43,37,64,.22)}
@@ -318,7 +319,7 @@ button.wk:active{background:#f7ede4}
 <script src="lottie.min.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'V0.65'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.66'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -1093,7 +1094,7 @@ function vdot(v) { return '<i class="sw ' + moodClass(v) + '"></i>'; }
 
 function moodBlock() {
   const f = ci.fmt; let body = '';
-  if (f === 'slider') body = `<div class="sl-stoic"><input type="range" min="1" max="6" step="1" value="${ci.mood || 3}" style="--f:${((ci.mood || 3) - 1) / 5}" oninput="slideMood(this.value);this.style.setProperty('--f',(this.value-1)/5)" aria-label="Humeur"><div class="ends small mute"><span>Pas top</span><span>Au top</span></div></div>`;
+  if (f === 'slider') body = gradBar(ci.mood && Math.round(ci.mood), ci.mood ? moodColor(ci.mood) : '', 'Humeur', ['Pas top', 'Au top'], 'slideMood(this.value)', 'moodColor(+this.value)', true);
   if (f === 'cloud') { const extra = ci.emotions.filter((w) => !ci.cloud.some((c) => c[0] === w)).map((w) => [w, emoValence(w)]); let drop = extra.length; const base = [...ci.cloud].reverse().filter((c) => ci.emotions.includes(c[0]) || drop-- <= 0); /* jamais plus de 9 cases : un mot perso prend la place d'un mot non choisi */ body = ci.addEmo ? catPrompt('emo') || addInput('emo', 'Ton mot…') : '<div class="ptiles">' + [...base, ...extra].sort((a, b) => b[1] - a[1]).map(([w, v]) => `<button class="ptile coussin sq${onCls(ci.emotions.includes(w))}" onclick="toggleEmotion(${J(w)})"><i class="emodot" style="background:${moodColor(v)}"></i><span>${esc(w)}</span></button>`).join('') + '</div>'; }
   if (f === 'baro') body = '<div class="ptiles">' + BARO.map(([w, v]) => `<button class="ptile coussin sq${onCls(ci.word === w)}" onclick="pickMood(${J(w)},${v})">${WX_ICO[w] || ''}<span>${esc(w)}</span></button>`).join('') + '</div>';
   if (f === 'grid') body = '<div class="ptiles">' + GRID.map((row) => row.map(([w, v, en]) => `<button class="ptile coussin sq${onCls(ci.word === w)}" onclick="pickGrid(${J(w)},${v},${en})">${GRID_ICO[w] || ''}<span>${esc(w)}</span></button>`).join('')).join('') + '</div>';
@@ -1300,9 +1301,9 @@ function askSet(s, v) {
   const t = document.getElementById('g-t'); if (t) t.textContent = askWord(a, v); ciLive();
 }
 // la barre en dégradé, menthe → corail : la même pour la charge, la tension et l'irritabilité
-function gradBar(v, col, label, ends, set, colJs) {
+function gradBar(v, col, label, ends, set, colJs, up) { // up (humeur) : toute la barre prend la couleur de la position, vert = au top
   const n = v || 3;
-  return `<div class="sl-stoic grad"><input type="range" min="1" max="6" step="1" value="${n}" style="--f:${(n - 1) / 5};--k:${col || '#d9d2ea'};--c0:${pastel(moodColor(6), 0.2)};--cm:${pastel(moodColor(3.5), 0.1)};--c1:${pastel(moodColor(1), 0.2)}" onpointerup="this.oninput()" oninput="${set};this.style.setProperty('--f',(this.value-1)/5);this.style.setProperty('--k',${colJs})" aria-label="${esc(label)}"><div class="ends small mute"><span>${ends[0]}</span><span>${ends[1]}</span></div></div>`;
+  return `<div class="sl-stoic grad${up ? ' tone' : ''}"><input type="range" min="1" max="6" step="1" value="${n}" style="--f:${(n - 1) / 5};--k:${col || '#d9d2ea'};--c0:${pastel(moodColor(6), 0.2)};--cm:${pastel(moodColor(3.5), 0.1)};--c1:${pastel(moodColor(1), 0.2)}" onpointerup="this.oninput()" oninput="${set};this.style.setProperty('--f',(this.value-1)/5);this.style.setProperty('--k',${colJs})" aria-label="${esc(label)}"><div class="ends small mute"><span>${ends[0]}</span><span>${ends[1]}</span></div></div>`;
 }
 function askBar(s) {
   const a = askOf(s), v = ci[a.key];
