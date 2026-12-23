@@ -224,7 +224,7 @@ button.wk:active{background:#f7ede4}
 <script src="lottie.min.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'V0.45'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.46'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -375,7 +375,7 @@ const PAIN = [['aucune', 0], ['légères', 1], ['fortes', 2], ['très fortes', 3
 const PERIOD_SYM = ['crampes', 'mal de dos', 'fatigue', 'nausées', 'migraine', 'transit perturbé', 'besoin de chaud'];
 const BODY = ['rien de spécial', 'ballonnée', 'seins sensibles', 'crampes', 'mal de dos', 'mal de tête', 'fringales', 'peau qui tire', 'jambes lourdes'];
 const TAGS = ['bonne nouvelle', 'fou rire', 'sport', 'balade', 'temps pour moi', 'vu des amis', 'dispute', 'stress boulot', 'angoisse', 'larmes', 'conflit'];
-const FOOD = ['bien mangé', 'léger', 'grignotage', 'sucre', 'gras', 'salé', 'resto', 'alcool', 'repas sauté'];
+const FOOD = ['bien mangé', 'léger', 'grignotage', 'sucre', 'gras', 'salé', 'resto', 'dîner lourd', 'alcool', 'repas sauté'];
 const EVENTS = ['dispute', 'bonne nouvelle', 'soirée', 'deadline', 'sport', 'rdv médical', 'voyage'];
 // Questions qui tournent (une par soir) : [clé, question, bas, haut]
 const ROTATING = [
@@ -428,6 +428,8 @@ function dayAdvice(date, w) {
   if (m.sleep && m.sleep <= 3) F.push([3, 'ta nuit courte', 'tout peut paraître plus dur et plus douloureux, c’est physiologique', 'une sieste de 20 minutes ou un coucher plus tôt']);
   const junk = ['sucre', 'grignotage', 'gras', 'resto'].filter((x) => yf.includes(x));
   if (junk.length) F.push([1 + junk.length / 2, (junk.includes('resto') ? 'le resto' : junk.includes('sucre') ? 'le sucre' : junk.includes('gras') ? 'le gras' : 'le grignotage') + ' d’hier', 'un petit coup de mou ou un ventre plus lourd est possible', 'des repas simples et réguliers aujourd’hui']);
+  if (yf.includes('dîner lourd') || (yf.includes('gras') && m.sleep && m.sleep <= 3)) F.push([2.2, yf.includes('dîner lourd') ? 'le dîner lourd d’hier soir' : 'le gras d’hier soir', 'la digestion a pu alléger ton sommeil profond', 'un dîner léger ce soir, 3 h avant le coucher (viande rouge et fromage plutôt le midi)']);
+  else if (!yf.includes('léger') && neg.includes('le SPM')) tip(1, 'un dîner léger et pas trop tard (garde viande rouge et fromage pour le midi)');
   if (yf.includes('salé')) F.push([1.5, 'le salé d’hier', 'tu peux te sentir plus gonflée', 'de l’eau et moins de sel aujourd’hui']);
   if (yf.includes('repas sauté')) F.push([1.5, 'le repas sauté d’hier', 'la fatigue peut se faire sentir', 'ne pas sauter de repas aujourd’hui']);
   if (ye.coffee >= 4) F.push([2, 'tes ' + ye.coffee + ' cafés d’hier', 'tension, nervosité et ventre sensible sont possibles', 'le dernier café avant 14 h']);
