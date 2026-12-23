@@ -137,6 +137,44 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .seg button{border:none;background:none;min-height:36px;padding:0 14px;border-radius:9px;font-size:14px}
 .seg button.on{background:#fff;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .week{display:flex;flex-direction:column}
+#tint{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;background-color:#ffe29a;transition:opacity .7s ease,background-color .7s ease;-webkit-mask-image:radial-gradient(120% 75% at 50% 28%,#000 0%,rgba(0,0,0,.35) 55%,transparent 85%);mask-image:radial-gradient(120% 75% at 50% 28%,#000 0%,rgba(0,0,0,.35) 55%,transparent 85%)}
+#tint.on{opacity:.55}
+.ci{display:flex;flex-direction:column;gap:12px;min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 44px)}
+.ci-top{display:flex;align-items:center;gap:14px;min-height:44px}
+.ci-ic{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.65);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:grid;place-items:center;color:var(--ink);cursor:pointer}
+.pbar{flex:1;height:6px;border-radius:3px;background:rgba(139,108,246,.16);overflow:hidden}
+.pbar i{display:block;height:100%;border-radius:3px;background:#a58cf8;transition:width .7s cubic-bezier(.3,.7,.2,1)}
+.ci-eye{text-align:center;font-size:13px;font-weight:600;color:var(--mute);letter-spacing:.08em;text-transform:uppercase;margin-top:8px}
+.ci h2.ci-q{text-align:center;font-size:28px;line-height:1.15;margin:0 8px}
+.ci-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:150px}
+.ci-av{display:flex;animation:avpop .45s cubic-bezier(.3,1.4,.5,1)}
+@keyframes avpop{from{transform:scale(.86);opacity:.4}to{transform:none;opacity:1}}
+.ci-pill{padding:8px 18px;border-radius:999px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-weight:600;font-size:17px;text-align:center;max-width:90%}
+.ci-pill.hint{background:none;font-weight:400;color:var(--mute);font-size:15px}
+.ci-ctl{display:flex;flex-direction:column;gap:12px}
+.ci-ctl .card{background:rgba(255,255,255,.5)}
+.ci-bot{display:flex;align-items:center;justify-content:space-between;min-height:64px;margin-top:4px}
+.ci-go{width:60px;height:60px;border-radius:50%;border:0;background:var(--ink);color:#fff;display:grid;place-items:center;box-shadow:0 10px 24px rgba(43,37,64,.25);cursor:pointer;transition:transform .15s}
+.ci-go:active{transform:scale(.92)}
+.ci-go.wide{width:auto;padding:0 26px;border-radius:30px;font-weight:600;font-size:17px;display:flex;gap:8px;align-items:center}
+.cpills{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.cpill{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:rgba(255,255,255,.75);font-size:16px;color:var(--ink);cursor:pointer;transition:background .25s,color .25s,transform .15s}
+.cpill:active,.ptile:active{transform:scale(.95)}
+.cpill.on{background:var(--ink);color:#fff}
+.ptiles{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:8px}
+.ptile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:82px;padding:8px 4px;border-radius:20px;border:0;background:rgba(255,255,255,.75);color:var(--ink);font-size:14px;line-height:1.15;cursor:pointer;transition:background .25s,color .25s,transform .15s}
+.ptile svg{color:#8b6cf6;transition:color .25s}
+.ptile.on{background:var(--ink);color:#fff}.ptile.on svg{color:#fff}
+.ci-sub{font-size:13px;font-weight:600;color:var(--mute);text-align:center;margin-top:4px}
+.gauge{position:relative;width:250px;height:230px;touch-action:none;cursor:pointer}
+.gauge svg{position:absolute;inset:0}
+.gauge .gav{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.recap3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;width:100%}
+.recap3>div{padding:6px 8px;display:flex;flex-direction:column;gap:4px}
+.recap3>div+div{border-left:1px solid rgba(43,37,64,.12)}
+.recap3 span{font-size:13px;color:var(--mute)}.recap3 b{font-size:15px;line-height:1.2;font-weight:600}
+.ci-day{text-align:center;font-size:17px;line-height:1.4;padding:14px 16px;border-radius:20px;background:rgba(255,255,255,.6)}
+#hap{position:fixed;left:-200px;top:0;opacity:0;pointer-events:none}
 .infob{background:none;border:0;padding:4px;margin:-4px -4px -4px 0;color:#8b6cf6;display:inline-flex;cursor:pointer}
 .infopop{position:fixed;z-index:60;max-width:min(280px,calc(100vw - 24px));padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 10px 30px rgba(43,37,64,.18);font-size:15px;line-height:1.4;color:#2b2540;transform-origin:calc(100% - var(--ax,16px)) 0;animation:popin .22s cubic-bezier(.3,.7,.2,1)}
 .infopop::before{content:'';position:absolute;top:-6px;right:calc(var(--ax,16px) - 7px);width:14px;height:14px;background:inherit;transform:rotate(45deg);border-radius:3px 0 0 0}
@@ -231,7 +269,7 @@ button.wk:active{background:#f7ede4}
 <script src="lottie.min.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'V0.50'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.51'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -523,12 +561,16 @@ function avatarHTML(size, id, mood) {
 function mountAvatars() {
   avAnims.forEach((a) => a.destroy()); avAnims = [];
   if (!window.lottie) return;
-  document.querySelectorAll('.avatar[data-av]').forEach((el) => {
+  document.querySelectorAll('.avatar[data-av]').forEach(mountOne);
+}
+function mountOne(el) {
+  if (!window.lottie || !el) return;
+  {
     const path = el.dataset.av;
     const play = (txt) => { if (!el.isConnected) return; avAnims.push(lottie.loadAnimation({ container: el, renderer: 'svg', loop: true, autoplay: true, animationData: JSON.parse(txt), rendererSettings: { preserveAspectRatio: 'xMidYMid meet' } })); };
     if (AV_JSON[path]) play(AV_JSON[path]);
     else fetch(path).then((r) => r.ok ? r.text() : Promise.reject()).then((txt) => { AV_JSON[path] = txt; play(txt); }).catch(() => {});
-  });
+  }
 }
 // « Vous » = toi et ton avatar
 function vousEtes(mood) { return !mood ? 'Vous faites connaissance' : mood <= 2 ? 'Vous êtes en mode cocon' : mood <= 4 ? 'Vous êtes tranquille' : 'Vous êtes pétillante'; }
@@ -562,6 +604,9 @@ function render() { INFO_TXT.length = 0;
     navBack = false;
   }
   mountAvatars();
+  if (!document.getElementById('tint')) { const t = document.createElement('div'); t.id = 'tint'; document.body.prepend(t); const h = document.createElement('label'); h.id = 'hap'; h.setAttribute('aria-hidden', 'true'); h.innerHTML = '<input type="checkbox" switch tabindex="-1">'; document.body.appendChild(h); }
+  if (ui.screen === 'checkin' && db.settings.mode === 'steps') ciLive(); else if (ui.screen === 'done') setTint(moodColor(ui.mood || 4)); else { setTint(null); ui.pbar = null; }
+  const pb = document.querySelector('.pbar i[data-w]'); if (pb) requestAnimationFrame(() => requestAnimationFrame(() => { pb.style.width = pb.dataset.w + '%'; }));
   const wt = document.querySelector('.wtiles'), td = wt && wt.querySelector('.today'); if (wt && td && !wt.dataset.s) { wt.scrollLeft = Math.max(0, td.offsetLeft - wt.offsetLeft - wt.clientWidth / 2 + td.offsetWidth / 2); wt.dataset.s = 1; }
   // On ne remonte en haut que si l'écran ou l'étape change, pas quand on touche un choix
   const key = ui.screen + (ui.screen === 'checkin' && ci ? ':' + ci.step : '');
@@ -929,7 +974,7 @@ function periodToday() {
 
 // ---------- Check-in pas à pas ----------
 let ci = null;
-const STEPS = { morning: ['mood', 'night', 'energy'], evening: ['mood', 'period', 'emotions', 'tension', 'body', 'rotating', 'day'] };
+const STEPS = { morning: ['mood', 'night', 'energy', 'recap'], evening: ['mood', 'period', 'emotions', 'tension', 'body', 'rotating', 'day'] };
 // On parle des règles si elles sont notées, attendues (fin de cycle) ou en cours (début de cycle)
 function periodRelevant() {
   if (ci.kind !== 'evening') return false;
@@ -937,7 +982,7 @@ function periodRelevant() {
   const cd = cycleDay(ci.date); const len = cycleLen();
   return (cd && cd >= len - 3) || (cd && cd <= 7 && isPeriod(addDays(ci.date, -1)));
 }
-function steps() { return STEPS[ci.kind].filter((s) => !(s === 'emotions' && ci.fmt === 'cloud') && !(s === 'period' && !ci.showPeriod)); }
+function steps() { return STEPS[ci.kind].filter((s) => !(s === 'emotions' && ci.fmt === 'cloud') && !(s === 'period' && !ci.showPeriod) && !(s === 'recap' && db.settings.mode !== 'steps')); }
 
 function startCheckin(kind, date) {
   const mo = moment(); const d = date || mo.date;
@@ -960,14 +1005,16 @@ function startCheckin(kind, date) {
 const onCls = (on) => (on ? ' on' : '');
 function vdot(v) { return '<i class="sw ' + moodClass(v) + '"></i>'; }
 
-function moodBlock() {
+function moodBlock(bare) {
   const f = ci.fmt; let body = '';
-  if (f === 'slider') body = `<div class="bigword" id="mw">${esc(ci.mood ? WORDS[Math.round(ci.mood) - 1] : 'Glisse le curseur')}</div><input type="range" min="1" max="6" step="1" value="${ci.mood || 4}" oninput="slideMood(this.value)" aria-label="Humeur">`;
+  if (f === 'slider' && bare) body = `<input type="range" min="1" max="6" step="1" value="${ci.mood || 4}" oninput="slideMood(this.value)" aria-label="Humeur"><div class="ends small mute"><span>pas top</span><span>au top</span></div>`;
+  else if (f === 'slider') body = `<div class="bigword" id="mw">${esc(ci.mood ? WORDS[Math.round(ci.mood) - 1] : 'Glisse le curseur')}</div><input type="range" min="1" max="6" step="1" value="${ci.mood || 4}" oninput="slideMood(this.value)" aria-label="Humeur">`;
   if (f === 'cloud') body = '<div class="mute small">Touche tous les mots qui te parlent.</div><div class="chips">' + [...ci.cloud, ...db.customTags.filter((t) => t.startsWith('~')).map((t) => [t.slice(1), db.tagMeta[t.slice(1)] || 3])].map(([w, v]) => `<button class="chip${onCls(ci.emotions.includes(w))}" onclick="toggleEmotion(${J(w)})">${vdot(v)}${esc(w)}</button>`).join('') + '</div>' + addInput('emo', '+ Autre humeur…') + catPrompt('emo');
-  if (f === 'baro') body = '<div class="grid3">' + BARO.map(([w, v]) => `<button class="tile${onCls(ci.word === w)}" onclick="pickMood(${J(w)},${v})">${esc(w)}</button>`).join('') + '</div>';
+  if (f === 'baro') body = '<div class="ptiles">' + BARO.map(([w, v]) => `<button class="ptile${onCls(ci.word === w)}" onclick="pickMood(${J(w)},${v})">${WX_ICO[w] || ''}<span>${esc(w)}</span></button>`).join('') + '</div>';
   if (f === 'grid') body = '<div class="gridlbl small mute"><span>désagréable</span><span>agréable</span></div><div class="grid3">' + GRID.map((row) => row.map(([w, v, en]) => `<button class="tile${onCls(ci.word === w)}" onclick="pickGrid(${J(w)},${v},${en})">${esc(w)}</button>`).join('')).join('') + '</div><div class="mute small">En haut : pleine d\u2019énergie. En bas : à plat.</div>';
-  if (f === 'faces') body = '<div class="avfaces">' + [[1, 0], [2, 3], [4, 4], [5, 6], [6, 7]].map(([v, a]) => `<button class="avface${onCls(ci.mood === v)}" aria-label="${esc(WORDS[v - 1])}" onclick="pickMood(${J(WORDS[v - 1])},${v})">${avatarHTML(56, null, a)}</button>`).join('') + '</div><div class="bigword" style="font-size:18px;margin-top:10px">' + (ci.mood ? esc(WORDS[ci.mood - 1]) : 'Touche celui qui te ressemble') + '</div>';
+  if (f === 'faces') body = '<div class="avfaces">' + [[1, 0], [2, 3], [4, 4], [5, 6], [6, 7]].map(([v, a]) => `<button class="avface${onCls(ci.mood === v)}" aria-label="${esc(WORDS[v - 1])}" onclick="pickMood(${J(WORDS[v - 1])},${v})">${avatarHTML(56, null, a)}</button>`).join('') + '</div>' + (bare ? '' : '<div class="bigword" style="font-size:18px;margin-top:10px">' + (ci.mood ? esc(WORDS[ci.mood - 1]) : 'Touche celui qui te ressemble') + '</div>');
   if (f === 'duel') body = '<div class="mute small">Place-toi entre les deux, plus ou moins près de chaque mot.</div>' + DUELS.map(([a, b], i) => `<div class="nuance"><span class="nl">${esc(a)}</span><div class="nd">${[0, 1, 2, 3, 4].map((k) => `<button class="nk n${k}${ci.duel[i] === k ? ' on' : ''}" aria-label="${esc(duelTxt(a, b, k))}" onclick="pickDuel(${i},${k})"></button>`).join('')}</div><span class="nr">${esc(b)}</span></div><div class="nsel small">${ci.duel[i] != null ? esc(duelTxt(a, b, ci.duel[i])) : '&nbsp;'}</div>`).join('');
+  if (bare) return body.replace(/<div class="(?:mute small|gridlbl small mute)">(?:(?!<\/div>).)*<\/div>/g, (m) => m.includes('gridlbl') ? m : '');
   return `<div class="card"><div class="label"><span>${ci.kind === 'morning' ? 'Ton humeur au réveil' : 'Ton humeur globale'}</span><span>${FMT_NAMES[f]}</span></div>${body}</div>`;
 }
 
@@ -1024,6 +1071,7 @@ function stepBlock(s) {
 function checkin() {
   const ss = steps(); const stepped = db.settings.mode === 'steps'; const last = ss.length - 1;
   if (ci.step > last) ci.step = last;
+  if (stepped) return checkinStep(ss, last);
   const shown = stepped ? [ss[ci.step]] : ss;
   const today = moment().date;
   const dayName = ci.date === today ? '' : ci.date === addDays(today, -1) ? ' d\u2019hier' : ' de ' + parse(ci.date).toLocaleDateString('fr-FR', { weekday: 'long' });
@@ -1038,13 +1086,137 @@ function checkin() {
   ${!stepped || ci.step === last ? '<button class="btn primary" onclick="ciFinish()">C\u2019est noté</button>' : ''}`;
 }
 
+// ---------- Check-in pas à pas : un écran centré, un héros qui réagit, l'action sous le pouce ----------
+const ICO = (d, w) => '<svg viewBox="0 0 24 24" width="' + (w || 26) + '" height="' + (w || 26) + '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+const CLOUD = 'M7 18h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.1 9.1 4.5 4.5 0 0 0 7 18z';
+const WX_ICO = {
+  'Orage': ICO('<path d="' + CLOUD + '" transform="translate(0 -3)"/><path d="M12.5 15.5l-2 3.5h3l-2 3.5"/>'),
+  'Pluie': ICO('<path d="' + CLOUD + '" transform="translate(0 -3)"/><path d="M8.5 18.5l-1 2.5M12.5 18.5l-1 2.5M16.5 18.5l-1 2.5"/>'),
+  'Nuages': ICO('<path d="' + CLOUD + '"/>'),
+  'Éclaircies': ICO('<circle cx="8" cy="8" r="3"/><path d="M8 2.5v1M2.5 8h1M4.1 4.1l.7.7M11.9 4.1l-.7.7"/><path d="M9 20h8a3.5 3.5 0 0 0 .5-6.96A4.8 4.8 0 0 0 9.2 12.2 3.9 3.9 0 0 0 9 20z"/>'),
+  'Soleil': ICO('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>'),
+  'Grand soleil': ICO('<circle cx="12" cy="12" r="5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>')
+};
+const DREAM_ICO = {
+  aucun: ICO('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'),
+  oublies: ICO('<path d="' + CLOUD + '"/><path d="M10.5 11a1.6 1.6 0 1 1 2.2 1.5c-.5.2-.7.6-.7 1v.3M12 16h.01"/>'),
+  beaux: ICO('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/>'),
+  bizarres: ICO('<path d="M12 12a1.5 1.5 0 1 1 1.5 1.5A3 3 0 1 1 15 9a4.5 4.5 0 1 1-4.5-1.5A6 6 0 1 1 6 12"/>'),
+  cauchemars: ICO('<path d="M13 2L5 13h6l-1 9 8-11h-6z"/>')
+};
+const animOfMood = (v) => v == null ? 4 : [0, 0, 3, 4, 5, 6, 7][Math.max(1, Math.min(6, Math.round(v)))];
+const animOfSleep = (v) => v == null ? 4 : v <= 2 ? 2 : v <= 3.5 ? 3 : v <= 4 ? 4 : v <= 5 ? 6 : 7;
+const animOfEnergy = (p) => p == null ? 4 : p < 0.2 ? 2 : p < 0.45 ? 3 : p < 0.65 ? 4 : p < 0.85 ? 5 : 8;
+function sleepLabel(v) { const x = SLEEP.find((s) => s[1] === v); return x ? x[0] : ''; }
+function heroAv(size, idx) { return '<span class="ci-av" id="ci-av" data-i="' + idx + '">' + avatarHTML(size, null, idx) + '</span>'; }
+// état « vivant » de l'étape : couleur du fond, expression de l'avatar, mot qualifiant
+function ciState() {
+  const s = steps()[ci.step];
+  if (s === 'night') return { col: ci.sleep != null ? moodColor(ci.sleep) : null, av: animOfSleep(ci.sleep), pill: ci.sleep != null ? sleepLabel(ci.sleep) : '' };
+  if (s === 'energy') return { col: ci.energyPct != null ? energyColor(ci.energyPct) : null, av: animOfEnergy(ci.energyPct), pill: ci.energy ? ENERGY[ci.energy - 1] : '' };
+  if (s === 'recap') { const t = recapTone(); return { col: moodColor(t), av: animOfMood(t), pill: '' }; }
+  return { col: ci.mood != null ? moodColor(ci.mood) : null, av: animOfMood(ci.mood), pill: ci.mood != null ? (ci.word && ci.fmt !== 'cloud' && ci.fmt !== 'duel' ? ci.word : WORDS[Math.max(1, Math.min(6, Math.round(ci.mood))) - 1]) : '' };
+}
+function setTint(col) { const t = document.getElementById('tint'); if (!t) return; if (col) { t.style.backgroundColor = col; t.classList.add('on'); } else t.classList.remove('on'); }
+function ciLive() {
+  if (ui.screen !== 'checkin' || db.settings.mode !== 'steps') return;
+  const st = ciState(); setTint(st.col);
+  const p = document.getElementById('ci-pill'); if (p && st.pill !== undefined) { p.textContent = st.pill || p.dataset.hint || ''; p.classList.toggle('hint', !st.pill); }
+  const a = document.getElementById('ci-av');
+  if (a && +a.dataset.i !== st.av) { const sz = parseInt(a.firstElementChild.style.width, 10); const n = document.createElement('span'); n.innerHTML = heroAv(sz, st.av); const el = n.firstElementChild; a.replaceWith(el); mountOne(el.querySelector('.avatar')); }
+}
+function recapTone() { const v = [ci.mood, ci.sleep, ci.energy].filter((x) => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 4; }
+function recapDay() {
+  if (ci.energy != null && ci.energy <= 2) return 'Batterie basse : garde de la marge aujourd’hui, pas de marathon.';
+  if (ci.sleep != null && ci.sleep <= 3) return 'La nuit a été courte : une vraie pause au calme te fera du bien.';
+  if (ci.mood != null && ci.mood <= 2.5) return 'Sois douce avec toi, la journée peut démarrer lentement.';
+  if (recapTone() >= 4.8) return 'Profite de l’élan pour ce qui te tient à cœur.';
+  return 'Avance à ton rythme, une chose après l’autre.';
+}
+function gaugeSVG(p) {
+  const r = 100, C = 2 * Math.PI * r, L = 0.75 * C, col = p == null ? '#c9bff5' : energyColor(p), q = p == null ? 0 : p;
+  const th = (135 + 270 * q) * Math.PI / 180, kx = 125 + r * Math.cos(th), ky = 115 + r * Math.sin(th);
+  let dots = ''; for (let i = 0; i <= 5; i++) { const a = (135 + 54 * i) * Math.PI / 180; dots += `<circle cx="${(125 + r * Math.cos(a)).toFixed(1)}" cy="${(115 + r * Math.sin(a)).toFixed(1)}" r="2.2" fill="#fff" opacity=".9"/>`; }
+  return `<svg id="dial" viewBox="0 0 250 230" width="250" height="230" role="slider" tabindex="0" aria-label="Ton énergie" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(q * 100)}">
+    <circle cx="125" cy="115" r="${r}" fill="none" stroke="rgba(43,37,64,.08)" stroke-width="18" stroke-linecap="round" stroke-dasharray="${L.toFixed(1)} ${C.toFixed(1)}" transform="rotate(135 125 115)"/>
+    <circle id="dial-arc" cx="125" cy="115" r="${r}" fill="none" stroke="${col}" stroke-width="18" stroke-linecap="round" stroke-dasharray="${(L * q).toFixed(1)} ${C.toFixed(1)}" transform="rotate(135 125 115)" opacity="${p == null ? 0 : 1}"/>
+    ${dots}<circle id="dial-knob" cx="${kx.toFixed(1)}" cy="${ky.toFixed(1)}" r="13" fill="#fff" stroke="${col}" stroke-width="4"/></svg>`;
+}
+function checkinStep(ss, last) {
+  const s = ss[ci.step]; const today = moment().date; const st = ciState();
+  const dayName = ci.date === today ? '' : ci.date === addDays(today, -1) ? 'hier' : parse(ci.date).toLocaleDateString('fr-FR', { weekday: 'long' });
+  const pct = Math.round((ci.step + 1) / ss.length * 100), prevPct = ui.pbar != null ? ui.pbar : pct; ui.pbar = pct;
+  let eye = '', q = '', hero = '', hint = '', ctl = '';
+  const M = ci.kind === 'morning';
+  if (s === 'mood') {
+    eye = M ? 'Réveil' + (dayName ? ' · ' + dayName : '') : 'Ta journée' + (dayName ? ' · ' + dayName : '');
+    q = M ? 'Comment tu te réveilles ?' : 'Comment était ta journée ?';
+    hero = heroAv(ci.fmt === 'cloud' || ci.fmt === 'grid' || ci.fmt === 'duel' ? 104 : 140, st.av);
+    hint = { slider: 'Glisse pour te situer', faces: 'Touche celle qui te ressemble', baro: 'Ta météo intérieure', cloud: 'Touche tous les mots qui te parlent', grid: 'En haut, pleine d’énergie ; en bas, à plat', duel: 'Place-toi entre les deux' }[ci.fmt] || '';
+    ctl = moodBlock(true);
+  } else if (s === 'night') {
+    eye = 'Nuit'; q = 'Et ta nuit, alors ?'; hero = heroAv(130, st.av); hint = 'Comment tu as dormi ?';
+    ctl = '<div class="cpills">' + SLEEP.map(([l, v]) => `<button class="cpill${onCls(ci.sleep === v)}" onclick="setSingle('sleep',${v})">${esc(l)}</button>`).join('') + '</div>' +
+      '<div class="ci-sub">Des rêves ? (facultatif)</div><div class="ptiles" style="--n:5">' + DREAM.map(([l, v]) => `<button class="ptile${onCls(ci.dream === v)}" style="min-height:76px;font-size:12px" onclick="setSingle('dream',${J(v)})">${DREAM_ICO[v] || ''}<span>${esc(l.replace('rêves mais pas de souvenir', 'oubliés').replace('pas de rêve', 'aucun').replace('beaux rêves', 'beaux').replace('rêves bizarres', 'bizarres'))}</span></button>`).join('') + '</div>';
+  } else if (s === 'energy') {
+    eye = 'Énergie'; q = M ? 'Ta batterie ce matin ?' : 'Ta batterie ce soir ?'; hint = 'Fais glisser le long de la jauge';
+    hero = `<div class="gauge dialw" onpointerdown="dialStart(event)" onpointermove="dialMove(event)" onpointerup="dialEnd(event)" onpointercancel="dialEnd(event)" onkeydown="dialKey(event)">${gaugeSVG(ci.energyPct)}<span class="gav">${heroAv(112, st.av)}</span></div>`;
+  } else if (s === 'recap') {
+    const t = recapTone();
+    eye = 'Ce matin'; q = t <= 2.3 ? 'Un réveil tout en douceur' : t <= 3.6 ? 'Un matin à ton rythme' : t <= 4.8 ? 'Un bon petit matin' : 'Un réveil plein d’élan';
+    hero = heroAv(140, st.av);
+    const mw = ci.mood != null ? (ci.fmt === 'cloud' || ci.fmt === 'duel' ? WORDS[Math.round(ci.mood) - 1] : ci.word || WORDS[Math.round(ci.mood) - 1]) : '–';
+    ctl = `<div class="recap3"><div><span>Humeur</span><b>${esc(mw)}</b></div><div><span>Nuit</span><b>${esc(ci.sleep != null ? sleepLabel(ci.sleep) : '–')}</b></div><div><span>Énergie</span><b>${esc(ci.energy ? ENERGY[ci.energy - 1] : '–')}</b></div></div><div class="ci-day">${esc(recapDay())}</div>`;
+  } else {
+    eye = 'Ta journée' + (dayName ? ' · ' + dayName : ''); q = '';
+    hero = heroAv(84, st.av); ctl = stepBlock(s);
+  }
+  const optional = ['emotions', 'day', 'body'].includes(s);
+  const showPill = ['mood', 'night', 'energy'].includes(s);
+  const chev = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
+  const cross = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const arrow = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  return `<div class="ci">
+  <div class="ci-top"><button class="ci-ic" aria-label="Retour" onclick="navBack=true;ciBack()">${chev}</button><div class="pbar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i data-w="${pct}" style="width:${prevPct}%"></i></div><button class="ci-ic" aria-label="Fermer" onclick="navBack=true;go('home')">${cross}</button></div>
+  ${eye ? '<div class="ci-eye">' + esc(eye) + '</div>' : ''}${q ? '<h2 class="ci-q">' + esc(q).replace(' ?', '\u00a0?') + '</h2>' : ''}
+  <div class="ci-hero">${hero}${showPill ? `<div class="ci-pill${st.pill ? '' : ' hint'}" id="ci-pill" data-hint="${esc(hint)}">${esc(st.pill || hint)}</div>` : ''}</div>
+  ${ctl ? '<div class="ci-ctl">' + ctl + '</div>' : ''}
+  <div class="ci-bot">${optional ? '<button class="skip" onclick="ciNext()">Passer</button>' : '<span></span>'}${ci.step === last ? `<button class="ci-go wide" onclick="ciFinish()">C’est noté ${ICO('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 22).replace('stroke-width="1.6"', 'stroke-width="2.2"')}</button>` : `<button class="ci-go" aria-label="Suivant" onclick="ciNext()">${arrow}</button>`}</div>
+  </div>`;
+}
+
+// ---------- Vibrations (iPhone : astuce du interrupteur) et petits sons ASMR, très discrets ----------
+const fx = { ctx: null };
+function haptic() {
+  if (db.settings.haptics === false) return;
+  if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} return; }
+  const l = document.getElementById('hap'); if (l) l.click();
+}
+function snd(kind) {
+  if (db.settings.sounds === false) return;
+  try {
+    const c = fx.ctx || (fx.ctx = new (window.AudioContext || window.webkitAudioContext)()); if (c.state === 'suspended') c.resume();
+    const N = { tick: [[1800, 1300, 0.03, 0.025, 0]], pick: [[620, 840, 0.11, 0.04, 0]], done: [[523, 523, 0.5, 0.035, 0], [659, 659, 0.5, 0.03, 0.09], [784, 784, 0.6, 0.03, 0.18]] }[kind] || [];
+    N.forEach(([f0, f1, d, v, dl]) => {
+      const t = c.currentTime + dl, o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.03);
+    });
+  } catch (e) {}
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b || b.closest('#hap')) return;
+  haptic(); snd(ui.screen === 'checkin' && !b.classList.contains('ci-go') && !b.classList.contains('ci-ic') && !b.classList.contains('skip') ? 'pick' : 'tick');
+}, true);
+
 // Passe tout seul à l'écran suivant quand l'étape est complète
 function stepComplete() {
   const s = steps()[ci.step];
   if (s === 'mood') return ci.fmt !== 'cloud' && ci.fmt !== 'slider' && ci.mood != null && (ci.fmt !== 'duel' || Object.keys(ci.duel).length === DUELS.length);
   if (s === 'night') return ci.sleep != null && ci.dream !== '';
   if (s === 'period') return ci.periodAns === false;
-  if (s === 'energy') return ci.scaleStyle !== 'slider' && ci.energy != null;
+  if (s === 'energy') return false;
   if (s === 'tension') return ci.scaleStyle !== 'slider' && ci.tension != null && ci.irrit != null;
   if (s === 'rotating') return ci.scaleStyle !== 'slider' && ci.rotVal != null;
   return false;
@@ -1056,11 +1228,25 @@ function energyColor(p) {
   return 'rgb(76,201,138)';
 }
 let dialOn = false;
-function dialPct(ev) { const r = document.getElementById('dial').getBoundingClientRect(); const x = ev.clientX - r.left - r.width / 2, y = ev.clientY - r.top - r.height / 2; let a = Math.atan2(x, -y) / (2 * Math.PI); if (a < 0) a += 1; return a; }
+function dialPct(ev) {
+  const r = document.getElementById('dial').getBoundingClientRect(); const sc = r.width / 250;
+  const x = ev.clientX - r.left - 125 * sc, y = ev.clientY - r.top - 115 * sc;
+  if (db.settings.mode !== 'steps') { let a = Math.atan2(x, -y) / (2 * Math.PI); if (a < 0) a += 1; return a; }
+  let a = Math.atan2(y, x) * 180 / Math.PI; a = (a - 135 + 720) % 360;
+  if (a > 270) a = a < 315 ? 270 : 0; return a / 270;
+}
 function dialSet(p) {
   const prev = ci.energyPct == null ? 0 : ci.energyPct;
   if (Math.abs(p - prev) > 0.5) p = prev > 0.5 ? 1 : 0; // pas de saut de 100 % à 0 % en passant par le haut
-  ci.energyPct = Math.max(0, Math.min(1, p)); ci.energy = 1 + Math.round(ci.energyPct * 5);
+  const was = ci.energy; ci.energyPct = Math.max(0, Math.min(1, p)); ci.energy = 1 + Math.round(ci.energyPct * 5);
+  if (was !== ci.energy) { haptic(); snd('tick'); }
+  if (db.settings.mode === 'steps') {
+    const r = 100, C = 2 * Math.PI * r, L = 0.75 * C, q = ci.energyPct, col = energyColor(q), th = (135 + 270 * q) * Math.PI / 180;
+    const arc = document.getElementById('dial-arc'), k = document.getElementById('dial-knob');
+    if (arc) { arc.setAttribute('stroke-dasharray', (L * q).toFixed(1) + ' ' + C.toFixed(1)); arc.setAttribute('stroke', col); arc.setAttribute('opacity', 1); }
+    if (k) { k.setAttribute('cx', (125 + r * Math.cos(th)).toFixed(1)); k.setAttribute('cy', (115 + r * Math.sin(th)).toFixed(1)); k.setAttribute('stroke', col); }
+    document.getElementById('dial').setAttribute('aria-valuenow', Math.round(q * 100)); ciLive(); return;
+  }
   const C = 2 * Math.PI * 88, col = energyColor(ci.energyPct);
   const arc = document.getElementById('dial-arc'); arc.setAttribute('stroke-dashoffset', (C * (1 - ci.energyPct)).toFixed(1)); arc.setAttribute('stroke', col);
   document.getElementById('dial-bolt').setAttribute('fill', col);
@@ -1068,7 +1254,7 @@ function dialSet(p) {
   document.getElementById('dial-txt').textContent = ENERGY[ci.energy - 1];
   document.getElementById('dial').setAttribute('aria-valuenow', Math.round(ci.energyPct * 100));
 }
-function dialStart(ev) { dialOn = true; try { document.getElementById('dial').setPointerCapture(ev.pointerId); } catch (e) {} if (ci.energyPct == null) ci.energyPct = 0; dialSet(dialPct(ev)); }
+function dialStart(ev) { dialOn = true; try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (e) {} if (ci.energyPct == null) ci.energyPct = 0; dialSet(dialPct(ev)); }
 function dialMove(ev) { if (dialOn) dialSet(dialPct(ev)); }
 function dialEnd() { if (!dialOn) return; dialOn = false; after(); }
 function dialKey(ev) { const d = ev.key === 'ArrowRight' || ev.key === 'ArrowUp' ? 0.2 : ev.key === 'ArrowLeft' || ev.key === 'ArrowDown' ? -0.2 : 0; if (!d) return; ev.preventDefault(); if (ci.energyPct == null) ci.energyPct = 0; dialSet(ci.energyPct + d); }
@@ -1086,7 +1272,7 @@ function pickDuel(i, val) {
   }
   after();
 }
-function slideMood(v) { ci.mood = +v; ci.word = WORDS[v - 1]; document.getElementById('mw').textContent = ci.word; }
+function slideMood(v) { const ch = ci.mood !== +v; ci.mood = +v; ci.word = WORDS[v - 1]; const w = document.getElementById('mw'); if (w) w.textContent = ci.word; if (ch) { haptic(); snd('tick'); } ciLive(); }
 function slideScale(k, v) { ci[k] = +v; const el = document.getElementById('sw-' + k); if (el) el.textContent = (k === 'energy' ? ENERGY : LEVELS)[v - 1]; }
 function setScale(k, v) { ci[k] = v; after(); }
 function setSingle(k, v) { ci[k] = ci[k] === v && k === 'dream' ? '' : v; after(); }
@@ -1136,6 +1322,7 @@ function ciFinish() {
   const cycles = db.periods.length - 1;
   const M = [[daysNoted >= 7, '7jours', '7 jours notés !'], [cycles >= 1 && daysNoted >= 20, '1cycle', 'Premier cycle complet : ton premier aperçu arrive bientôt.'], [cycles >= 2 && daysNoted >= 45, '2cycles', 'Deux cycles : de quoi voir de vraies tendances.'], [total >= 100, '100', '100 check-ins !']];
   for (const [ok, id, txt] of M) if (ok && !db.milestones.includes(id)) { db.milestones.push(id); milestone = txt; save(); break; }
+  snd('done'); haptic();
   go('done', { kind, mood: Math.round(ci.mood || 4), milestone, late: ci.date !== today });
 }
 
@@ -1146,11 +1333,11 @@ function done() {
   const pool = ui.mood <= 2 ? msgsLow : msgsHigh;
   return `
   <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding-top:40px">
-    <div style="width:130px;height:130px">${persoSVG(ui.mood, level, 'bounce').replace('class="perso', 'style="width:130px;height:130px" class="perso')}</div>
-    <h1>${ui.late ? 'Rattrapé !' : ui.kind === 'morning' ? 'Bonne journée !' : 'Bonne nuit !'}</h1>
+    <span class="ci-av">${avatarHTML(170, null, animOfMood(ui.mood))}</span>
+    <h1>${ui.late ? 'Merci, c’est complété !' : ui.kind === 'morning' ? 'Merci, belle journée !' : 'Merci, bonne nuit !'}</h1>
     <div class="mute" style="font-size:16px">${esc(pool[totalCheckins() % pool.length])}</div>
     ${ui.milestone ? '<div class="card" style="align-items:center"><b>' + esc(ui.milestone) + '</b></div>' : ''}
-    <button class="btn" style="min-width:220px;min-height:52px" onclick="go('home')">Retour à l\u2019accueil</button>
+    <button class="ci-go wide" style="margin-top:12px" onclick="navBack=true;go('home')">Retour à l\u2019accueil</button>
   </div>`;
 }
 
@@ -1206,6 +1393,7 @@ function settings() {
   <div class="card">
     <div class="label"><span>Affichage des check-ins</span><span></span></div>
     <div class="row"><button class="chip ${s.mode === 'steps' ? 'on' : ''}" onclick="setMode('steps')">Une question par écran</button><button class="chip ${s.mode !== 'steps' ? 'on' : ''}" onclick="setMode('one')">Tout sur 1 écran</button></div>
+    <div class="row"><button class="chip ${s.sounds !== false ? 'on' : ''}" onclick="db.settings.sounds=${'${s.sounds === false}'};save();render()">Petits sons</button><button class="chip ${s.haptics !== false ? 'on' : ''}" onclick="db.settings.haptics=${'${s.haptics === false}'};save();render()">Vibrations</button></div>
   </div>
   <div class="card">
     <div class="label"><span>Rappels matin et soir</span><span></span></div>
