@@ -69,6 +69,20 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .catch{display:inline-block;background:var(--acc2);color:var(--ink);border-radius:12px;padding:3px 10px;font-size:13px;font-weight:600;margin-top:2px}
 button.wk{width:100%;background:none;border:none;border-bottom:1px solid var(--line);text-align:left;font:inherit;color:inherit;min-height:56px}
 button.wk:active{background:#f1ece3}
+.cy{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-bottom:1px solid var(--line)}
+.cy:last-of-type{border-bottom:none}
+.cy-h{display:flex;flex-direction:column;font-size:14px}
+.cg{display:grid;gap:1px;align-items:center}
+.cg i{display:flex;justify-content:center;height:12px}
+.cg i svg{width:8px;height:8px}
+.axis span{text-align:left;font-size:10px;white-space:nowrap}
+.cells2 button,.cells2 i{height:22px;border-radius:2px;border:1px solid var(--c,#d6d0c4);background:var(--c,#fff);padding:0;display:block}
+.cells2 .m{background:repeating-linear-gradient(45deg,#cfc8bb 0 2px,#f1ece3 2px 4px);border-color:#cfc8bb}
+.cells2 .f{background:#fff;border:1px dashed #d6d0c4}
+.cells2 .out{border:none;background:none}
+.cells2 .t{outline:2px solid var(--ink);outline-offset:1px}
+.cz{border-top:2px dashed #b0a8c8;height:4px}
+.czl{display:inline-block;width:16px;border-top:2px dashed #b0a8c8}
 .wk.fut{min-height:44px}
 .wk-c{display:flex;flex-direction:column;gap:3px;min-width:0}
 .wl{display:grid;grid-template-columns:40px 14px 1fr;align-items:center;gap:6px;font-size:14px}
@@ -107,7 +121,7 @@ button.wk:active{background:#f1ece3}
 <main id="app"></main>
 <script>
 'use strict';
-const APP_VERSION = 'V0.12'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.13'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -274,7 +288,7 @@ let ui = { screen: 'home', toast: '' };
 
 let lastView = '';
 function render() {
-  const fns = { home, checkin, done, event, settings, journal, onboarding, day: dayScreen };
+  const fns = { home, checkin, done, event, settings, journal, onboarding, day: dayScreen, cycles: cyclesScreen };
   $app.innerHTML = fns[ui.screen]();
   // On ne remonte en haut que si l'écran ou l'étape change, pas quand on touche un choix
   const key = ui.screen + (ui.screen === 'checkin' && ci ? ':' + ci.step : '');
@@ -342,6 +356,44 @@ function weekView(today) {
   return '<div class="week">' + rows + '</div><div class="mute small">Touche un jour pour voir le détail ou le rattraper.</div>';
 }
 
+// ---------- Mes cycles : tous les cycles empilés, alignés sur le jour 1 ----------
+function cyclesScreen() {
+  const today = moment().date; const starts = [...db.periods].sort(); const avg = cycleLen();
+  const cycles = starts.map((s, i) => { const next = starts[i + 1]; const len = next ? diffDays(next, s) : Math.max(avg, diffDays(today, s) + 1); return { start: s, len, current: !next }; }).filter((c) => c.start <= today).reverse();
+  const maxLen = Math.max(28, ...cycles.map((c) => c.len));
+  const axis = Array.from({ length: maxLen }, (_, i) => '<span>' + ((i + 1) === 1 || (i + 1) % 7 === 0 ? (i + 1) : '') + '</span>').join('');
+  const rows = cycles.map((c) => {
+    let icons = '', cells = '', noted = 0, sum = 0, cnt = 0;
+    for (let i = 0; i < maxLen; i++) {
+      const ds = addDays(c.start, i); const inCycle = i < c.len; const e = db.entries[ds]; const v = dayMood(e);
+      if (v) { noted++; sum += v; cnt++; }
+      icons += '<i>' + (inCycle ? (isPeriod(ds) ? DROP : MOON_ICON[moonMark(ds)] || '') : '') + '</i>';
+      if (!inCycle) { cells += '<i class="out"></i>'; continue; }
+      const cls = (ds === today ? 't ' : '') + (ds > today ? 'f' : v ? moodClass(v) : 'm');
+      cells += ds > today ? '<i class="' + cls + '"></i>' : `<button class="${cls}" aria-label="Jour ${i + 1}, ${esc(parse(ds).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }))}" onclick="go('day',{date:'${ds}',from:'cycles'})"></button>`;
+    }
+    const spm = `<div class="cz" style="grid-column:${Math.max(1, c.len - 6)} / ${c.len + 1}"></div>`;
+    const moy = cnt ? sum / cnt : null;
+    return `<div class="cy">
+      <div class="cy-h"><b>${c.current ? 'Cycle en cours' : 'Cycle du ' + esc(parse(c.start).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }))}</b>
+      <span class="mute small">${c.current ? 'depuis le ' + esc(parse(c.start).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })) + ' · J' + (diffDays(today, c.start) + 1) + ' sur ~' + c.len + ' · ' : c.len + ' j · '}${noted} notés${moy ? ' · humeur moyenne <i class="sw ' + moodClass(moy) + '"></i>' : ''}</span></div>
+      <div class="cg" style="grid-template-columns:repeat(${maxLen},minmax(0,1fr))">${icons}</div>
+      <div class="cg cells2" style="grid-template-columns:repeat(${maxLen},minmax(0,1fr))">${cells}</div>
+      <div class="cg" style="grid-template-columns:repeat(${maxLen},minmax(0,1fr))">${spm}</div>
+    </div>`;
+  }).join('');
+  return `
+  <div class="top"><button class="link" onclick="go('home')">Retour</button></div>
+  <h2>Mes cycles</h2>
+  <div class="mute">Chaque ligne est un cycle, aligné sur son jour 1. Lis de haut en bas pour repérer ce qui revient aux mêmes jours.</div>
+  <div class="card">
+    <div class="cg axis small mute" style="grid-template-columns:repeat(${maxLen},minmax(0,1fr))">${axis}</div>
+    ${rows || '<div class="mute">Ton premier cycle apparaîtra ici.</div>'}
+    <div class="legend small mute"><span><i class="sw v1"></i>dur</span><span><i class="sw v3"></i>neutre</span><span><i class="sw v6"></i>bien</span><span>${DROP} règles</span><span>${MOON_ICON.full} pleine lune</span><span><i class="czl"></i>zone SPM</span></div>
+  </div>
+  <div class="mute small">Touche un jour pour voir son détail. Pour ajouter un ancien cycle : Réglages, « Ajouter un début de règles passé ».</div>`;
+}
+
 // ---------- Fiche d'un jour ----------
 function lbl(list, v) { const f = list.find((x) => x[1] === v); return f ? f[0] : ''; }
 function dayScreen() {
@@ -362,7 +414,7 @@ function dayScreen() {
     ${rec ? body : '<div class="mute">Rien de noté.</div>'}
     <button class="btn ${rec ? '' : 'primary'}" onclick="startCheckin('${kind}','${ds}')">${rec ? 'Modifier' : (ds === today ? 'Remplir' : 'Rattraper')} le ${kind === 'morning' ? 'matin' : 'soir'}</button></div>`;
   return `
-  <div class="top"><button class="link" onclick="go('home')">Retour</button></div>
+  <div class="top"><button class="link" onclick="go(ui.from || 'home')">Retour</button></div>
   <h2 class="cap">${esc(parse(ds).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))}</h2>
   <div class="mute">${cd ? 'Jour ' + cd + ' du cycle · ' : ''}${esc(moonText(ds))}${e.weather ? ' · ' + esc(e.weather.label) + ', ' + e.weather.temp + ' °C' : ''}</div>
   <button class="btn${isPeriod(ds) ? ' period' : ''}" onclick="setPeriod('${ds}', ${!isPeriod(ds)}); render()">${isPeriod(ds) ? DROP + ' Règles ce jour-là (toucher pour retirer)' : 'Marquer des règles ce jour-là'}</button>
@@ -384,7 +436,6 @@ function home() {
   let notedDays = 0; for (let i = 0; i < day; i++) { const en = db.entries[addDays(start, i)]; if (en && (en.morning || en.evening)) notedDays++; }
   const level = Math.floor(totalCheckins() / 10) + 1;
   const missed = missedDays(mo.date);
-  const view = db.settings.view || 'cycle';
   return `
   <div class="top"><div class="mute cap">${esc(dateTxt)}</div><button class="link" onclick="go('settings')">Réglages</button></div>
   <h1>Jour ${day} du cycle</h1>
@@ -396,10 +447,11 @@ function home() {
     missed.map((d) => `<button class="chip" onclick="startCheckin('evening','${d}')">Rattraper ${d === addDays(mo.date, -1) ? 'hier' : parse(d).toLocaleDateString('fr-FR', { weekday: 'long' })}</button>`).join('') + '</div>' : ''}
   <div class="card">
     <div class="row" style="justify-content:space-between">
-      <div class="seg" role="tablist"><button role="tab" aria-selected="${view === 'cycle'}" class="${view === 'cycle' ? 'on' : ''}" onclick="setView('cycle')">Cycle</button><button role="tab" aria-selected="${view === 'week'}" class="${view === 'week' ? 'on' : ''}" onclick="setView('week')">Semaine</button></div>
-      <span class="mute small">${notedDays} j notés · J${day}/${len}</span>
+      <b>Cette semaine</b>
+      <span class="mute small">J${day}/${len} · ${notedDays} j notés</span>
     </div>
-    ${view === 'cycle' ? cycleView(start, day, len, mo.date) : weekView(mo.date)}
+    ${weekView(mo.date)}
+    <button class="btn" onclick="go('cycles')">Voir mes cycles et les comparer ›</button>
     <div class="legend small mute"><span><i class="sw v1"></i>dur</span><span><i class="sw v3"></i>neutre</span><span><i class="sw v6"></i>bien</span><span>${MOON_ICON.full} pleine lune</span><span>${DROP} règles</span></div>
   </div>
   <div class="card" style="flex-direction:row;align-items:center;gap:12px">
