@@ -76,8 +76,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes sheetOut{to{transform:translateY(100%)}}
 @keyframes fadeIn{from{opacity:0}}
 @keyframes fadeOut{to{opacity:0}}
-#app.screen-in{animation:screenIn .28s ease-out}
-@keyframes screenIn{from{opacity:0;transform:translateY(8px)}}
+#app.screen-in{animation:.34s cubic-bezier(.2,.8,.25,1) both}
+#app.from-right{animation-name:fromRight}
+#app.from-left{animation-name:fromLeft}
+@keyframes fromRight{from{opacity:0;transform:translateX(40px)}}
+@keyframes fromLeft{from{opacity:0;transform:translateX(-40px)}}
+html,body{overflow-x:hidden}
 .wt,.btn,.chip,.sheetopt,.tab,.avcard,.mycycle{transition:transform .15s ease}
 .wt:active,.btn:active,.chip:active,.sheetopt:active,.tab:active,.avcard:active,.mycycle:active{transform:scale(.96)}
 .daysheet{max-height:85vh;overflow:auto;align-items:stretch}
@@ -213,7 +217,7 @@ button.wk:active{background:#f7ede4}
 <script src="lottie.min.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'V0.39'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.40'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -397,7 +401,7 @@ function persoSVG(mood, level, cls) {
     '<path d="M31 53 Q40 ' + (53 + curve) + ' 49 53" stroke="#2b2540" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>';
 }
 // ---------- Avatar : planche de 9 expressions (3 x 3) ----------
-const AVATARS = [{ id: 'star', name: 'L’étoile', ready: true, bg: '#FD6F6F' }, { id: 'loutre', name: 'La loutre', ready: true, bg: '#D9C9F4' }, { id: 'bulle', name: 'La bulle', ready: true, bg: '#FC7472' }];
+const AVATARS = [{ id: 'star', name: 'L’étoile', ready: true, bg: '#D9C9F4' }, { id: 'loutre', name: 'La loutre', ready: true, bg: '#D9C9F4' }, { id: 'bulle', name: 'La bulle', ready: true, bg: '#D9C9F4' }];
 function avatarName() { const a = AVATARS.find((x) => x.id === (db.settings.avatar || 'star')); return a ? a.name : 'Ton avatar'; }
 // 0 larmes, 1 agacée, 2 fatiguée, 3 bof, 4 neutre, 5 sourire, 6 sereine, 7 joie, 8 pleine d'énergie
 function avatarMood() {
@@ -446,14 +450,14 @@ function render() {
   const wt = document.querySelector('.wtiles'), td = wt && wt.querySelector('.today'); if (wt && td && !wt.dataset.s) { wt.scrollLeft = Math.max(0, td.offsetLeft - wt.offsetLeft - wt.clientWidth / 2 + td.offsetWidth / 2); wt.dataset.s = 1; }
   // On ne remonte en haut que si l'écran ou l'étape change, pas quand on touche un choix
   const key = ui.screen + (ui.screen === 'checkin' && ci ? ':' + ci.step : '');
-  if (key !== lastView) { window.scrollTo(0, 0); if (lastView) { $app.classList.remove('screen-in'); void $app.offsetWidth; $app.classList.add('screen-in'); } }
+  if (key !== lastView) { window.scrollTo(0, 0); if (lastView) { const back = navBack || ui.screen === 'home'; $app.classList.remove('screen-in', 'from-left', 'from-right'); void $app.offsetWidth; $app.classList.add('screen-in', back ? 'from-left' : 'from-right'); navBack = false; } }
   lastView = key;
   // fenêtres du bas : on n'anime qu'à l'ouverture, pas à chaque mise à jour
   const sk = ui.sheet ? 'add' : ui.avsheet ? 'av' : ui.daysheet ? 'day' + ui.daysheet : '';
   if (sk && sk !== lastSheet) document.querySelectorAll('.sheet,.backdrop').forEach((el) => el.classList.add('enter'));
   lastSheet = sk;
 }
-let lastSheet = '';
+let lastSheet = '', navBack = false;
 function closeSheet() {
   const els = document.querySelectorAll('.sheet,.backdrop');
   els.forEach((el) => { el.classList.remove('enter'); el.classList.add('leave'); });
@@ -600,7 +604,7 @@ function cyclesScreen() {
   const today = moment().date; const cycles = cycleList(today);
   const maxLen = Math.max(28, ...cycles.map((c) => c.len));
   return `
-  <div class="top"><button class="link" onclick="go('home')">Retour</button></div>
+  <div class="top"><button class="link" onclick="navBack=true;go('home')">Retour</button></div>
   <h2>Mes cycles</h2>
   <div class="mute">Chaque ligne est un cycle, aligné sur son jour 1. Lis de haut en bas pour repérer ce qui revient aux mêmes jours.</div>
   <div class="card">
@@ -646,7 +650,7 @@ const DROP_LINE = on => '<svg viewBox="0 0 24 24" width="18" height="18" aria-hi
 function lbl(list, v) { const f = list.find((x) => x[1] === v); return f ? f[0] : ''; }
 function dayScreen() {
   const ds = ui.date;
-  return `<div class="top"><button class="link" onclick="go(ui.from || 'home')">Retour</button></div>` + dayBody(ds);
+  return `<div class="top"><button class="link" onclick="navBack=true;go(ui.from || 'home')">Retour</button></div>` + dayBody(ds);
 }
 function dayBody(ds) {
   const e = db.entries[ds] || {}; const today = moment().date; const cd = cycleDay(ds);
@@ -689,7 +693,7 @@ function home() {
   const level = Math.floor(totalCheckins() / 10) + 1;
   const missed = missedDays(mo.date);
   return `
-  <div class="top" style="justify-content:flex-end"><button class="link" onclick="go('settings')">Réglages</button></div>
+  <div class="top" style="justify-content:flex-end"><button class="link" onclick="navBack=true;go('settings')">Réglages</button></div>
   <div class="avcard" role="button" tabindex="0" onclick="ui.avsheet=true;render()" style="flex-direction:row;align-items:center;gap:14px">
     ${avatarHTML(72)}
     <div><b style="font-size:18px">${vousEtes(lastMood())}</b><div class="mute">${esc(coach(day, len))}</div></div>
@@ -882,7 +886,7 @@ function checkin() {
   const title = ci.kind === 'morning' ? 'Comment tu te réveilles' + (ci.date === today ? '' : ' (' + dayName.trim() + ')') + ' ?' : 'Comment était ta journée' + dayName + ' ?';
   const optional = ['emotions', 'day', 'body'].includes(ss[ci.step]);
   return `
-  <div class="top"><button class="link" onclick="ciBack()">Retour</button></div>
+  <div class="top"><button class="link" onclick="navBack=true;ciBack()">Retour</button></div>
   <h2>${esc(title).replace(' ?', '\u00a0?')}</h2>
   ${stepped ? '<div class="dots">' + ss.map((k, i) => '<i class="' + (i <= ci.step ? 'on' : '') + '"></i>').join('') + '<span class="mute small" style="margin-left:6px">' + (ci.step + 1) + ' sur ' + ss.length + '</span></div>' : ''}
   ${shown.map(stepBlock).join('')}
@@ -1010,7 +1014,7 @@ function done() {
 function event() {
   const all = [...EVENTS, ...db.customEvents];
   return `
-  <div class="top"><button class="link" onclick="go('home')">Retour</button></div>
+  <div class="top"><button class="link" onclick="navBack=true;go('home')">Retour</button></div>
   <h2>Un événement aujourd'hui ?</h2>
   <div class="chips">${all.map((l) => `<button class="chip ${ui.draft.includes(l) ? 'on' : ''}" onclick="toggleEv(${J(l)})">${esc(l)}</button>`).join('')}</div>
   <div class="row"><label class="sr" for="evkw">Autre événement</label><input type="text" class="dash" id="evkw" placeholder="+ Autre événement…" onkeydown="if(event.key==='Enter')addEv()"><button class="chip" onclick="addEv()">Ajouter</button></div>
@@ -1033,7 +1037,7 @@ function journal() {
     return `<div class="day"><div><b>${parse(d).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })}</b>${cd ? ' <span class="mute">J' + cd + '</span>' : ''}<div class="mute">${esc(parts.join(' · '))}</div></div><div class="mute small" style="text-align:right">${e.weather ? esc(e.weather.label) + '<br>' + e.weather.temp + ' °C' : ''}</div></div>`;
   }).join('');
   return `
-  <div class="top"><button class="link" onclick="go('home')">Retour</button></div>
+  <div class="top"><button class="link" onclick="navBack=true;go('home')">Retour</button></div>
   <h2>Journal</h2>
   <div class="mute">Les stats arrivent après ton premier cycle complet.</div>
   <div class="card list">${rows || '<div class="mute">Rien encore. Ton premier check-in apparaîtra ici.</div>'}</div>`;
@@ -1043,7 +1047,7 @@ function journal() {
 function settings() {
   const s = db.settings;
   return `
-  <div class="top"><button class="link" onclick="go('home')">Retour</button></div>
+  <div class="top"><button class="link" onclick="navBack=true;go('home')">Retour</button></div>
   <h2>Réglages</h2>
   <div class="card">
     <label class="label" for="st-c">Ville pour la météo</label>
