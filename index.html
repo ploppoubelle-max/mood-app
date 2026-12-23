@@ -140,6 +140,9 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .cells i.t{height:24px;outline:2px solid var(--ink);outline-offset:1px}
 .sw{display:inline-block;width:10px;height:10px;border-radius:5px;background:var(--c,#ddd);margin-right:6px;vertical-align:middle}
 .chip.on .sw{outline:1.5px solid #fff}
+.wprog{display:flex;flex-direction:column;gap:7px;margin-top:2px}.wprog-t{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute)}.wprog-t b{color:var(--ink);font-weight:600;white-space:nowrap}
+.wprog-b{height:10px;border-radius:5px;background:rgba(139,108,246,.14);overflow:hidden}.wprog-b i{display:block;height:100%;border-radius:5px;background:#a58cf8;transition:width .7s cubic-bezier(.3,.7,.2,1)}
+.infopop p{margin:0 0 10px}.legend.col{flex-direction:column;align-items:flex-start;gap:7px}
 .legend{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.legend span{display:flex;align-items:center;gap:4px}.legend .sw{margin-right:2px}
 .seg{display:inline-flex;background:#f7ede4;border-radius:12px;padding:3px}
 .seg button{border:none;background:none;min-height:36px;padding:0 14px;border-radius:9px;font-size:14px}
@@ -147,20 +150,31 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .week{display:flex;flex-direction:column}
 #tint{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;background-color:#ffe29a;transition:opacity .7s ease,background-color .7s ease;-webkit-mask-image:radial-gradient(120% 75% at 50% 28%,#000 0%,rgba(0,0,0,.35) 55%,transparent 85%);mask-image:radial-gradient(120% 75% at 50% 28%,#000 0%,rgba(0,0,0,.35) 55%,transparent 85%)}
 #tint.on{opacity:.55}
-.ci{display:flex;flex-direction:column;gap:12px;min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 44px)}
+#app:has(>.ci){height:100dvh;min-height:0;overflow:hidden;padding-bottom:calc(env(safe-area-inset-bottom) + 12px)}
+.ci{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+.ci>*{flex:none}
+.ci .ptiles{width:min(100%,calc(100dvh - 430px));margin:0 auto}
+.ci .chips{justify-content:center;gap:7px}.ci .chip{min-height:42px;border:0;background:rgba(255,255,255,.75)}.ci .chip.on{background:var(--ink)}
+.ci .chips.two .chip{min-width:130px}.ci .chip.plus{background:none;color:var(--mute)}
+.chip.cof{display:inline-flex;align-items:center;padding:0;overflow:hidden}.chip.cof button{border:0;background:none;width:40px;height:42px;font-size:19px}.chip.cof span{min-width:44px;text-align:center}
+.ci-ctl .card{padding:14px}
+@media (max-height:700px){.ci{gap:7px}.ci .ci-eye{margin-top:0}.ci h2.ci-q{font-size:25px}.ci .ci-ctl{gap:8px}.ci .chips{gap:6px}.ci .chip{min-height:36px;padding:0 12px;font-size:14px}.ci .chip.cof{padding:0}.ci .chip.cof button{height:36px}
+.ci .vlist{gap:6px}.ci .vitem{min-height:40px}.ci .rrow{min-height:40px}.ci .ci-day{padding:10px 14px;font-size:15px}.ci .ci-bot{min-height:60px;margin-top:0}.ci .gword{min-height:80px}.ci-sub{font-size:18px}
+.ci .ptiles{width:min(100%,calc(100dvh - 345px));gap:6px}.ci .ptile{font-size:12.5px;padding:4px;gap:3px}.ci .ptile svg{width:20px;height:20px;flex:none}.ci .emodot{width:16px;height:16px;flex:none}}
 .ci-top{display:flex;align-items:center;gap:14px;min-height:44px}
 .ci-ic{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.65);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:grid;place-items:center;color:var(--ink);cursor:pointer}
 .pbar{flex:1;height:6px;border-radius:3px;background:rgba(139,108,246,.16);overflow:hidden}
 .pbar i{display:block;height:100%;border-radius:3px;background:#a58cf8;transition:width .7s cubic-bezier(.3,.7,.2,1)}
 .ci-eye{text-align:center;font-size:13px;font-weight:600;color:var(--mute);letter-spacing:.08em;text-transform:uppercase;margin-top:8px}
 .ci h2.ci-q{text-align:center;font-size:28px;line-height:1.15;margin:0 8px}
-.ci-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:150px}
+.ci>.ci-hero{flex:1 1 0;min-height:56px;display:flex;align-items:center;justify-content:center}.ci>.ci-hero.none{min-height:0}
+.ci-fit{flex:none;display:flex;flex-direction:column;align-items:center;gap:14px}.ci-fit .ci-pill{white-space:nowrap;max-width:none}
 .ci-av{display:flex;animation:avpop .45s cubic-bezier(.3,1.4,.5,1)}
 @keyframes avpop{from{transform:scale(.86);opacity:.4}to{transform:none;opacity:1}}
 .ci-pill{padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.32);border:1px solid rgba(255,255,255,.75);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-weight:500;font-size:15px;text-align:center;max-width:90%;min-height:32px}
 .ci-pill:empty{visibility:hidden}
 .ci-pill.hint{background:none;font-weight:400;color:var(--mute);font-size:15px}
-.ci-ctl{display:flex;flex-direction:column;gap:12px}
+.ci>.ci-ctl{display:flex;flex-direction:column;gap:12px;flex:0 1 auto;min-height:0;overflow:hidden auto;margin:0 -6px;padding:2px 6px;scrollbar-width:none}.ci-ctl>*{flex:none}
 .ci-ctl .card{background:rgba(255,255,255,.5)}
 .ci-bot{display:flex;align-items:center;justify-content:space-between;min-height:64px;margin-top:4px}
 .ci-go{width:60px;height:60px;border-radius:50%;border:0;background:var(--ink);color:#fff;display:grid;place-items:center;box-shadow:0 10px 24px rgba(43,37,64,.25);cursor:pointer;transition:transform .15s}
@@ -174,20 +188,11 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .ptile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:82px;padding:8px 4px;border-radius:20px;border:0;background:rgba(255,255,255,.75);color:var(--ink);font-size:14px;line-height:1.15;cursor:pointer;transition:background .25s,color .25s,transform .15s}
 .ptile svg{color:#8b6cf6;transition:color .25s}
 .ptile.on{background:var(--ink);color:#fff}.ptile.on svg{color:#fff}
-.ci-sub{font-size:13px;font-weight:600;color:var(--mute);text-align:center;margin-top:4px}
+.ci-sub{font-family:var(--titre);font-size:20px;line-height:1.2;text-align:center;margin-top:4px}
 .gauge{position:relative;width:300px;height:276px;touch-action:none;cursor:pointer;margin:0 auto;align-self:center}
 .gauge svg{width:100%;height:100%}
-.baro{display:flex;flex-direction:column;align-items:center;gap:2px;width:min(100%,300px);margin:0 auto}
-.baro-t{font-family:var(--titre);font-size:20px}.baro-t:empty{display:none}
-.ci-ctx{text-align:center;color:var(--mute);font-size:16px;line-height:1.4;margin:0 auto 6px;max-width:320px}
-.baro-d{width:100%;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none}.baro-d text{pointer-events:none}
-.baro-e{display:flex;justify-content:space-between;align-items:baseline;width:100%;gap:8px;font-size:12px;color:var(--mute);margin-top:-6px}.baro-e b{font-size:16px;color:var(--ink);font-weight:600}
 .jar{position:relative;width:232px;height:232px;background:rgba(255,255,255,.55);flex:none}
 .jar canvas{display:block}
-.cube{position:absolute;width:29px;height:29px;transform:rotate(var(--r))}
-.cube.drop{animation:cubedrop .55s cubic-bezier(.3,1.5,.5,1) both}
-.cube.out{transition:transform .25s,opacity .25s;transform:translateY(-30px) rotate(var(--r)) scale(.6);opacity:0}
-@keyframes cubedrop{from{transform:translateY(-220px) rotate(calc(var(--r) * -3));opacity:0}60%{opacity:1}to{transform:rotate(var(--r))}}
 .gword{text-align:center;min-height:96px}.gword h3{font-family:var(--titre);font-weight:400;font-size:26px;line-height:1.15;margin:0 0 6px}.gword p{margin:0 auto;color:var(--mute);font-size:15px;max-width:280px}
 .gauge svg{position:absolute;inset:0}
 .gauge .gav{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
@@ -196,6 +201,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .recap3>div+div{border-left:1px solid rgba(43,37,64,.12)}
 .recap3 span{font-size:13px;color:var(--mute)}.recap3 b{font-size:15px;line-height:1.2;font-weight:600}
 .ci-day{text-align:center;font-size:17px;line-height:1.4;padding:14px 16px;border-radius:20px;background:rgba(255,255,255,.6)}
+#dial-knob{transform-origin:125px 115px;transition:transform .2s cubic-bezier(.3,1.5,.5,1)}#dial-arc{transition:stroke-dasharray .2s ease-out,stroke .2s}
 #hap{position:fixed;left:-200px;top:0;opacity:0;pointer-events:none}
 .infob{background:none;border:0;padding:4px;margin:-4px -4px -4px 0;color:#8b6cf6;display:inline-flex;cursor:pointer}
 .infopop{position:fixed;z-index:60;max-width:min(280px,calc(100vw - 24px));padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 10px 30px rgba(43,37,64,.18);font-size:15px;line-height:1.4;color:#2b2540;transform-origin:calc(100% - var(--ax,16px)) 0;animation:popin .22s cubic-bezier(.3,.7,.2,1)}
@@ -279,12 +285,16 @@ button.wk:active{background:#f7ede4}
 .vlist{display:flex;flex-direction:column;gap:8px;width:min(100%,320px);margin:0 auto}
 .vitem{min-height:48px;border-radius:999px;border:0;background:rgba(255,255,255,.75);font-size:16px;color:var(--ink);cursor:pointer;transition:background .25s,color .25s,transform .15s}
 .vitem:active{transform:scale(.97)}.vitem.on{background:var(--ink);color:#fff}
-.sl-stoic{width:min(78%,300px);margin:0 auto;display:flex;flex-direction:column;gap:6px}
-.sl-stoic input,.sl-tilmo input{-webkit-appearance:none;appearance:none;width:100%;margin:0;background:transparent;height:44px}
-.sl-stoic input::-webkit-slider-runnable-track{height:36px;border-radius:18px;background:linear-gradient(90deg,var(--ink) calc(16px + var(--f,.4) * (100% - 32px)),rgba(255,255,255,.85) 0)}
-.sl-stoic input::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:2px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transform:translateX(0)}
-.sl-stoic input::-moz-range-track{height:36px;border-radius:18px;background:rgba(255,255,255,.85)}.sl-stoic input::-moz-range-progress{height:36px;border-radius:18px;background:var(--ink)}
-.sl-stoic input::-moz-range-thumb{width:32px;height:32px;border:0;border-radius:50%;background:#fff}
+.sl-stoic{width:min(82%,310px);margin:0 auto;display:flex;flex-direction:column;gap:4px}
+.sl-stoic input,.sl-tilmo input{-webkit-appearance:none;appearance:none;width:100%;margin:0;background:transparent;height:48px}
+/* le rond dépasse toujours de la barre : 42 px sur une barre de 26 px */
+.sl-stoic input{--t:rgba(255,255,255,.9);--p:calc(21px + var(--f,.4) * (100% - 42px));--fill:linear-gradient(90deg,var(--ink) var(--p),var(--t) 0)}
+.sl-stoic.grad input{--t:#f8f3ee;--fill:linear-gradient(90deg,transparent var(--p),var(--t) 0),linear-gradient(90deg,var(--c0),var(--cm),var(--c1))}
+.sl-stoic input::-webkit-slider-runnable-track{height:26px;border-radius:13px;background:var(--fill)}
+.sl-stoic input::-moz-range-track{height:26px;border-radius:13px;background:var(--fill)}
+.sl-stoic input::-webkit-slider-thumb{-webkit-appearance:none;width:42px;height:42px;margin-top:-8px;border:0;border-radius:50%;background:#fff;box-shadow:0 3px 10px rgba(43,37,64,.22)}
+.sl-stoic input::-moz-range-thumb{width:42px;height:42px;border:0;border-radius:50%;background:#fff;box-shadow:0 3px 10px rgba(43,37,64,.22)}
+.sl-stoic.grad input::-webkit-slider-thumb{border:5px solid var(--k)}.sl-stoic.grad input::-moz-range-thumb{box-sizing:border-box;border:5px solid var(--k)}
 .sl-tilmo{position:relative;width:100%;padding:0 4px}
 .sl-tilmo input::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:rgba(43,37,64,.18)}
 .sl-tilmo input::-webkit-slider-thumb{-webkit-appearance:none;width:52px;height:30px;margin-top:-13.5px;border-radius:16px;background:rgba(255,255,255,.75);border:1.5px solid rgba(43,37,64,.25);box-shadow:0 4px 12px rgba(43,37,64,.15)}
@@ -313,10 +323,9 @@ button.wk:active{background:#f7ede4}
 <body>
 <main id="app"></main>
 <script src="lottie.min.js"></script>
-<script src="matter.min.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'V0.60'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.61'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -467,8 +476,8 @@ const FLOW = [['quelques traces', 1], ['léger', 2], ['moyen', 3], ['abondant', 
 const PAIN = [['aucune', 0], ['légères', 1], ['fortes', 2], ['très fortes', 3]];
 const PERIOD_SYM = ['crampes', 'mal de dos', 'fatigue', 'nausées', 'migraine', 'transit perturbé', 'besoin de chaud'];
 const BODY = ['rien de spécial', 'ballonnée', 'seins sensibles', 'crampes', 'mal de dos', 'mal de tête', 'fringales', 'peau qui tire', 'jambes lourdes'];
-const TAGS = ['bonne nouvelle', 'fou rire', 'sport', 'balade', 'temps pour moi', 'vu des amis', 'dispute', 'stress boulot', 'angoisse', 'larmes', 'conflit'];
-const FOOD = ['bien mangé', 'léger', 'grignotage', 'sucre', 'gras', 'salé', 'resto', 'dîner lourd', 'alcool', 'repas sauté'];
+const TAGS = ['bonne nouvelle', 'fou rire', 'sport', 'balade', 'temps pour moi', 'vu des amis', 'dispute', 'stress boulot', 'larmes'];
+const FOOD = ['bien mangé', 'grignotage', 'sucre', 'dîner lourd', 'alcool', 'repas sauté'];
 const EVENTS = ['dispute', 'bonne nouvelle', 'soirée', 'deadline', 'sport', 'rdv médical', 'voyage'];
 // Questions qui tournent (une par soir) : [clé, question, bas, haut]
 const ROTATING = [
@@ -653,7 +662,7 @@ function render() { INFO_TXT.length = 0;
   }
   mountAvatars(); tabOut();
   if (!document.getElementById('tint')) { const t = document.createElement('div'); t.id = 'tint'; document.body.prepend(t); const h = document.createElement('label'); h.id = 'hap'; h.setAttribute('aria-hidden', 'true'); h.innerHTML = '<input type="checkbox" switch tabindex="-1">'; document.body.appendChild(h); }
-  if (ui.screen === 'checkin' && db.settings.mode === 'steps') { ciLive(); if (document.getElementById('jarc')) jarMount(); } else if (ui.screen === 'done') setTint(moodColor(ui.mood || 4)); else { setTint(null); ui.pbar = null; }
+  if (ui.screen === 'checkin' && db.settings.mode === 'steps') { ciLive(); ciFit(); if (document.getElementById('jarc')) jarMount(); } else if (ui.screen === 'done') setTint(moodColor(ui.mood || 4)); else { setTint(null); ui.pbar = null; }
   const pb = document.querySelector('.pbar i[data-w]'); if (pb) requestAnimationFrame(() => requestAnimationFrame(() => { pb.style.width = pb.dataset.w + '%'; }));
   const wt = document.querySelector('.wtiles'), td = wt && wt.querySelector('.today'); if (wt && td && !wt.dataset.s) { wt.scrollLeft = Math.max(0, td.offsetLeft - wt.offsetLeft - wt.clientWidth / 2 + td.offsetWidth / 2); wt.dataset.s = 1; }
   // On ne remonte en haut que si l'écran ou l'étape change, pas quand on touche un choix
@@ -694,7 +703,7 @@ function closeInfo() { const p = document.querySelector('.infopop'); if (!p) ret
 function infoOut(ev) { if (!ev.target.closest('.infopop')) { ev.stopPropagation(); ev.preventDefault(); closeInfo(); } }
 function showInfo(btn, i) {
   closeInfo(); const r = btn.getBoundingClientRect(); const p = document.createElement('div');
-  p.className = 'infopop'; p.setAttribute('role', 'dialog'); p.textContent = INFO_TXT[i];
+  p.className = 'infopop'; p.setAttribute('role', 'dialog'); p.innerHTML = INFO_TXT[i];
   p.style.top = (r.bottom + 8) + 'px'; p.style.right = Math.max(12, innerWidth - r.right - 6) + 'px';
   p.style.setProperty('--ax', (innerWidth - r.right + r.width / 2 - Math.max(12, innerWidth - r.right - 6)) + 'px');
   document.body.appendChild(p); setTimeout(() => document.addEventListener('pointerdown', infoOut, true), 0);
@@ -748,13 +757,22 @@ function weekView(today) {
   for (let i = 0; i < 7; i++) {
     const ds = addDays(monday, i); const e = db.entries[ds] || {}; const cd = cycleDay(ds); const future = ds > today; const v = dayMood(e);
     const missing = !future && ds < today && (!e.evening || !e.morning);
-    const base = v ? moodColor(v) : 'rgb(246,239,231)'; const bg = future ? '' : ds === today ? 'background:' + shade(base, 0.12) + ';--o:' + shade(base, 0.38) : v ? 'background:' + base : '';
+    const base = v ? moodColor(v) : 'rgb(246,239,231)'; const bg = future ? '' : ds === today ? 'background:' + deepen(base, 0.05, v ? 0.05 : 0) + ';--o:' + deepen(base, 0.2, 0) : v ? 'background:' + base : '';
     const dark = false;
     const cls = 'wt' + (future ? ' fut' : '') + (!future && !v && ds < today ? ' miss' : '') + (ds === today ? ' today' : '') + (dark ? ' dark' : '');
     const inner = `<span class="wt-d">${parse(ds).toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')}</span><b class="wt-n">${parse(ds).getDate()}</b><span class="wt-j">${cd ? 'J' + cd : ''}</span><span class="wt-i">${isPeriod(ds) ? DROP : ''}${MOON_ICON[moonMark(ds)] || ''}${missing && (e.morning || e.evening) ? '<i class="wt-half"></i>' : ''}</span>`;
     tiles += future ? `<div class="${cls}">${inner}</div>` : `<button class="${cls}" style="${bg}" aria-label="${esc(parse(ds).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric' }))}" onclick="ui.daysheet='${ds}';render()">${inner}</button>`;
   }
   return '<div class="wtiles">' + tiles + '</div>';
+}
+
+const WEEK_LEGEND = `<div class="legend col"><span><i class="sw v1"></i>dur</span><span><i class="sw v3"></i>neutre</span><span><i class="sw v6"></i>bien</span><span>${MOON_ICON.full} pleine lune</span><span>${DROP} règles</span></div>`;
+// progression de la semaine : 2 checks par jour, 14 au total
+function weekProgress(today) {
+  const monday = addDays(today, -((parse(today).getDay() + 6) % 7)); let n = 0;
+  for (let i = 0; i < 7; i++) { const e = db.entries[addDays(monday, i)] || {}; n += (e.morning ? 1 : 0) + (e.evening ? 1 : 0); }
+  const txt = n >= 14 ? 'Semaine complète, bravo !' : n >= 10 ? 'Plus que ' + (14 - n) + ', tu y es presque' : n >= 5 ? 'Belle régularité, continue' : n ? 'C’est bien parti' : 'Une nouvelle semaine commence';
+  return `<div class="wprog"><div class="wprog-t"><span>${txt}</span><b>${n} / 14 checks</b></div><div class="wprog-b" role="progressbar" aria-label="Checks de la semaine" aria-valuemin="0" aria-valuemax="14" aria-valuenow="${n}"><i style="width:${n / 14 * 100}%"></i></div></div>`;
 }
 
 // ---------- Mes cycles : tous les cycles empilés, alignés sur le jour 1 ----------
@@ -766,7 +784,7 @@ const gridCols = (n) => 'grid-template-columns:repeat(' + n + ',minmax(0,1fr))';
 function axisRow(maxLen) { return `<div class="cg axis small mute" style="${gridCols(maxLen)}">` + Array.from({ length: maxLen }, (_, i) => '<span>' + ((i + 1) === 1 || (i + 1) % 7 === 0 ? (i + 1) : '') + '</span>').join('') + '</div>'; }
 // couleur continue d'humeur (1 = dur … 6 = bien) pour les dégradés
 // corail → pêche → beurre (neutre) → pistache → menthe : une progression chaude et douce
-const MOOD_STOPS = [[1, [255, 138, 143]], [2, [255, 182, 140]], [3.5, [255, 226, 154]], [5, [184, 235, 165]], [6, [110, 220, 196]]];
+const MOOD_STOPS = [[1, [255, 138, 143]], [2, [255, 182, 140]], [3.5, [255, 226, 154]], [4.2, [224, 241, 158]], [5, [184, 235, 165]], [6, [110, 220, 196]]];
 function moodColor(v) {
   v = Math.max(1, Math.min(6, v));
   for (let i = 1; i < MOOD_STOPS.length; i++) {
@@ -929,12 +947,21 @@ function dayBody(ds) {
   ${e.events && e.events.length ? '<div class="card"><div class="label"><span>Événements</span><span></span></div><div>' + esc(e.events.join(', ')) + '</div></div>' : ''}`;
 }
 
+// bouton de check dans la barre du bas : là tant qu'il reste à faire, s'efface avec sa petite animation une fois fait
+const TAB_ICO = {
+  morning: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#FB6F70" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',
+  evening: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#FB6F70" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>'
+};
+function tabCheck(kind, done) {
+  const leaving = done && tabCelebrate === kind; if (done && !leaving) return '';
+  const name = kind === 'evening' ? 'Check du soir' : 'Check du matin';
+  return `<button class="tab${leaving ? ' done leaving' : ''}" onclick="startCheckin('${kind}')">${leaving ? '<svg class="tick" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#FB6F70"/><path d="M7 12.5l3.2 3.5L17 8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' : TAB_ICO[kind]}<span>${name}${leaving ? ' fait' : ''}</span></button>`;
+}
+
 function home() {
   if (!db.periods.length) return onboarding();
   const mo = moment(); const day = cycleDay(mo.date); const len = cycleLen(); const e = db.entries[mo.date] || {};
   const evening = mo.kind === 'evening';
-  const mainDone = evening ? !!e.evening : !!e.morning;
-  const otherDone = evening ? !!e.morning : !!e.evening;
   const dateTxt = parse(mo.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
   const w = e.weather || weatherNow;
   const wTxt = w ? w.label + ', ' + w.temp + ' °C · ' : '';
@@ -957,16 +984,13 @@ function home() {
     <div class="advice"><span class="advice-t">Conseil du jour</span>${esc(dayAdvice(mo.date, w))}</div>
   </div>
   ${ui.toast ? '<div class="toast">' + esc(ui.toast) + '</div>' : ''}
-  ${(evening && !otherDone) || missed.length ? '<div class="chips">' +
-    (evening && !otherDone ? '<button class="chip" onclick="startCheckin(\'morning\')">Compléter ce matin</button>' : '') +
-    missed.map((d) => `<button class="chip" onclick="startCheckin('evening','${d}')">Compléter ${d === addDays(mo.date, -1) ? 'hier' : parse(d).toLocaleDateString('fr-FR', { weekday: 'long' })}</button>`).join('') + '</div>' : ''}
+  ${missed.length ? '<div class="chips">' + missed.map((d) => `<button class="chip" onclick="startCheckin('evening','${d}')">Compléter ${d === addDays(mo.date, -1) ? 'hier' : parse(d).toLocaleDateString('fr-FR', { weekday: 'long' })}</button>`).join('') + '</div>' : ''}
   <div class="card">
     <div class="row" style="justify-content:space-between">
-      <b>Cette semaine</b>${infoBtn('Touche un jour pour voir son détail, le modifier ou y ajouter des données.')}
-
+      <b>Cette semaine</b>${infoBtn('<p>Touche un jour pour voir son détail, le modifier ou y ajouter des données.</p>' + WEEK_LEGEND)}
     </div>
     ${weekView(mo.date)}
-    <div class="legend small mute"><span><i class="sw v1"></i>dur</span><span><i class="sw v3"></i>neutre</span><span><i class="sw v6"></i>bien</span><span>${MOON_ICON.full} pleine lune</span><span>${DROP} règles</span></div>
+    ${weekProgress(mo.date)}
   </div>
   ${backupAge() >= 14 ? '<button class="link" onclick="exportData()">Pense à sauvegarder tes données (2 secondes)</button>' : ''}
   ${e.events && e.events.length ? '<div class="mute">Aujourd\u2019hui : ' + esc(e.events.join(', ')) + '</div>' : ''}
@@ -974,7 +998,7 @@ function home() {
   <div style="height:84px"></div>
   <nav class="tabbar">
     <div class="tabpill">
-      ${!mainDone || tabCelebrate ? `<button class="tab${mainDone ? ' done leaving' : ''}" onclick="startCheckin('${evening ? 'evening' : 'morning'}')">${mainDone ? '<svg class="tick" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#FB6F70"/><path d="M7 12.5l3.2 3.5L17 8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 13l5.5 6L20 4" fill="none" stroke="#FB6F70" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'}<span>${evening ? 'Check du soir' : 'Check du matin'}${mainDone ? ' fait' : ''}</span></button>` : ''}
+      ${tabCheck('morning', !!e.morning)}${evening ? tabCheck('evening', !!e.evening) : ''}
       <button class="tab" onclick="ui.sheet=true;render()"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="#2b2b2b" stroke-width="3" stroke-linecap="round"/></svg><span>Événement</span></button>
     </div>
   </nav>
@@ -1035,7 +1059,8 @@ function periodToday() {
 
 // ---------- Check-in pas à pas ----------
 let ci = null;
-const STEPS = { morning: ['mood', 'night', 'dreams', 'energy', 'charge', 'recap'], evening: ['mood', 'period', 'emotions', 'tension', 'body', 'rotating', 'day'] };
+const STEPS = { morning: ['mood', 'night', 'dreams', 'energy', 'charge', 'recap'], evening: ['mood', 'period', 'tension', 'irrit', 'body', 'rotating', 'day'] };
+// Le soir reste court : un seul écran variable, le corps avant les règles, la question du jour le reste du temps
 // On parle des règles si elles sont notées, attendues (fin de cycle) ou en cours (début de cycle)
 function periodRelevant() {
   if (ci.kind !== 'evening') return false;
@@ -1043,7 +1068,7 @@ function periodRelevant() {
   const cd = cycleDay(ci.date); const len = cycleLen();
   return (cd && cd >= len - 3) || (cd && cd <= 7 && isPeriod(addDays(ci.date, -1)));
 }
-function steps() { return STEPS[ci.kind].filter((s) => !(s === 'emotions' && ci.fmt === 'cloud') && !(s === 'period' && !ci.showPeriod) && !((s === 'recap' || s === 'dreams' || s === 'charge') && db.settings.mode !== 'steps') && !(s === 'body' && ci.showPeriod && ci.periodAns === true)); }
+function steps() { return STEPS[ci.kind].filter((s) => !(s === 'period' && !ci.showPeriod) && !((s === 'recap' || s === 'dreams' || s === 'charge') && db.settings.mode !== 'steps') && !(s === 'rotating' && ci.vari !== 'rotating') && !(s === 'body' && (ci.vari !== 'body' || (ci.showPeriod && ci.periodAns === true)))); }
 
 function startCheckin(kind, date) {
   const mo = moment(); const d = date || mo.date;
@@ -1053,7 +1078,6 @@ function startCheckin(kind, date) {
   let fmt, scaleStyle;
   if (prev && MOOD_FMTS.includes(prev.fmt)) { fmt = prev.fmt; scaleStyle = prev.scaleStyle || 'chips'; }
   else { fmt = pick(MOOD_FMTS, db.lastFmt[kind]); db.lastFmt[kind] = fmt; scaleStyle = pick(SCALE_STYLES, db.lastScale); db.lastScale = scaleStyle; }
-  if (!prev) db.rotIdx = ((db.rotIdx == null ? -1 : db.rotIdx) + 1) % ROTATING.length;
   save();
   // Nuage d'émotions : 12 mots mélangés, équilibrés entre bien / neutre / dur
   const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((x) => x[1]);
@@ -1064,6 +1088,10 @@ function startCheckin(kind, date) {
   if (prev && prev.cloud && prev.cloud.length) ci.cloud = prev.cloud.map((w) => [w, emoValence(w)]).sort((a, b) => b[1] - a[1]);
   else if (prev && prev.emotions && prev.emotions.length) { const sel = prev.emotions.slice(0, 9); ci.emotions = sel; ci.cloud = [...sel.map((w) => [w, emoValence(w)]), ...ci.cloud.filter((c) => !sel.includes(c[0]))].slice(0, 9).sort((a, b) => b[1] - a[1]); }
   ci.showPeriod = periodRelevant();
+  if (kind === 'evening') {
+    ci.vari = prev && prev.vari ? prev.vari : prev && prev.rot && prev.rot.val ? 'rotating' : prev && prev.body && prev.body.length ? 'body' : ci.showPeriod || cycleDay(d) >= cycleLen() - 10 ? 'body' : 'rotating';
+    if (!prev && ci.vari === 'rotating') { db.rotIdx = ((db.rotIdx == null ? -1 : db.rotIdx) + 1) % ROTATING.length; ci.rot = ROTATING[db.rotIdx][0]; save(); }
+  }
   go('checkin');
 }
 
@@ -1118,21 +1146,42 @@ function stepBlock(s) {
   }
   if (s === 'emotions') return '<div class="card"><div class="label"><span>Les humeurs de ta journée</span><span>plusieurs possibles</span></div><div class="chips">' +
     [...EMOTIONS, ...db.customTags.filter((t) => t.startsWith('~')).map((t) => [t.slice(1), db.tagMeta[t.slice(1)] || 3])].map(([w, v]) => `<button class="chip${onCls(ci.emotions.includes(w))}" onclick="toggleEmotion(${J(w)})">${vdot(v)}${esc(w)}</button>`).join('') + '</div>' + addInput('emo', '+ Autre humeur…') + catPrompt('emo') + '</div>';
-  if (s === 'tension') return scale('tension', 'Tension, angoisse', 'zen', 'au bord de l\u2019explosion') + scale('irrit', 'Irritabilité', 'patience d\u2019ange', 'tout m\u2019agace');
+  if (s === 'tension') return scale('tension', 'Tension, angoisse', 'zen', 'au bord de l\u2019explosion');
+  if (s === 'irrit') return scale('irrit', 'Irritabilité', 'patience d\u2019ange', 'tout m\u2019agace');
   if (s === 'period') {
     const ask = !isPeriod(ci.date);
     let h = '';
     if (ask) h += `<div class="card"><div class="label"><span>Tes règles sont là ?</span><span></span></div><div class="chips"><button class="chip${onCls(ci.periodAns === true)}" onclick="setSingle('periodAns',true)">oui</button><button class="chip${onCls(ci.periodAns === false)}" onclick="setSingle('periodAns',false)">pas encore</button></div></div>`;
-    if (ci.periodAns) h += `<div class="card"><div class="label"><span>${DROP} Flux</span><span></span></div>${single('pflow', FLOW)}</div><div class="card"><div class="label"><span>Douleurs de règles</span><span></span></div>${single('ppain', PAIN)}</div><div class="card"><div class="label"><span>Et aussi</span><span>facultatif</span></div>${multi('psym', PERIOD_SYM)}</div>`;
+    if (ci.periodAns) h += `<div class="card"><div class="label"><span>${DROP} Flux</span><span></span></div>${single('pflow', FLOW)}</div><div class="card"><div class="label"><span>Douleurs de règles</span><span></span></div>${single('ppain', PAIN)}</div>`;
     return h;
   }
   if (s === 'body') return `<div class="card"><div class="label"><span>Ton corps aujourd'hui</span><span>plusieurs possibles</span></div>${multi('body', BODY)}</div>`;
   if (s === 'rotating') { const r = ROTATING.find((x) => x[0] === ci.rot); return scale('rotVal', r[1], r[2], r[3]).replace('<span></span></div>', '<span>question du jour</span></div>'); }
-  if (s === 'day') return `<div class="card"><div class="label"><span>Hauts et bas du jour</span><span>facultatif</span></div>${multi('tags', [...TAGS, ...db.customTags.filter((t) => !t.startsWith('~'))], addInput('tag', '+ Autre mot-clé…') + catPrompt('tag'))}</div>
-    <div class="card"><div class="label"><span>Café et bouffe</span><span></span></div>
-    <div class="row"><span style="flex:1">Cafés</span><button class="chip" aria-label="Un café de moins" onclick="coffee(-1)">−</button><b style="min-width:24px;text-align:center;font-size:20px">${ci.coffee}</b><button class="chip" aria-label="Un café de plus" onclick="coffee(1)">+</button></div>
-    ${multi('food', FOOD)}</div>`;
+  if (s === 'day') return '<div class="card">' + dayTags() + '</div><div class="card">' + dayFood() + '</div>';
 }
+
+// Journée : deux sections, pas plus. Les mots perso passent devant, le reste se retrouve derrière « + Autre »
+const withOn = (list, on) => [...new Set([...list, ...on])];
+function dayTags() {
+  const mine = db.customTags.filter((t) => !t.startsWith('~')), top = withOn([...mine.slice(-2), ...TAGS].slice(0, 9), ci.tags);
+  const all = withOn([...TAGS, ...mine], ci.tags);
+  return '<div class="ci-sub">Ce qui a marqué ta journée</div>' + (ci.moreTag ? multi('tags', all) + addInput('tag', 'Ton mot…') + catPrompt('tag') + '<button class="skip" onclick="ci.moreTag=false;render()">Moins de choix</button>'
+    : multi('tags', top).replace(/<\/div>$/, '<button class="chip plus" onclick="ci.moreTag=true;render()">+ Autre</button></div>'));
+}
+function dayFood() {
+  return '<div class="ci-sub">Café et repas</div><div class="chips"><span class="chip cof"><button aria-label="Un café de moins" onclick="coffee(-1)">−</button><span>' + (ci.coffee ? ci.coffee + ' café' + (ci.coffee > 1 ? 's' : '') : 'café') + '</span><button aria-label="Un café de plus" onclick="coffee(1)">+</button></span>' + multi('food', withOn(FOOD, ci.food)).replace('<div class="chips">', '');
+}
+const BODY_ICO = () => ({
+  'rien de spécial': ICO('<circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l2.8 2.8L16 9.5"/>'),
+  'ballonnée': ICO('<ellipse cx="12" cy="10" rx="6.5" ry="7.5"/><path d="M12 17.5l-1.3 2h2.6zM9 8.5A3.5 3.5 0 0 1 11.5 6"/>'),
+  'seins sensibles': ICO('<path d="M4 5c0 4-1 5-1 8a4.5 4.5 0 0 0 9 0 4.5 4.5 0 0 0 9 0c0-3-1-4-1-8"/><path d="M7.5 14h.01M16.5 14h.01" stroke-width="2.4"/>'),
+  'crampes': ICO('<path d="M3 12h3l2-5 3.5 10L15 7l2 5h4"/>'),
+  'mal de dos': ICO('<path d="M12 3v2.5M12 8v2.5M12 13v2.5M12 18v3"/><path d="M8.5 6.8h7M8 11.8h8M8.5 16.8h7"/>'),
+  'mal de tête': ICO('<path d="M9 21v-3H7.5A2.5 2.5 0 0 1 5 15.5V14l-1.5-1L5 10.5a7 7 0 1 1 11.5 5.3V21"/><path d="M12.8 6.5L10.5 10h3l-2 3.2"/>'),
+  'fringales': ICO('<path d="M20.5 12A8.5 8.5 0 1 1 12 3.5a3.5 3.5 0 0 0 4 4 3.5 3.5 0 0 0 4.5 4.5z"/><path d="M9 10h.01M8.5 15h.01M13 13h.01M14 17h.01" stroke-width="2.4"/>'),
+  'peau qui tire': ICO('<path d="M12 3.5c3.5 4.2 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2-5.8 5.5-10z"/><path d="M9.5 14a2.5 2.5 0 0 0 2.5 2.5"/>'),
+  'jambes lourdes': ICO('<path d="M9 8h6l3.5 12h-13z"/><circle cx="12" cy="5.5" r="2.5"/>')
+});
 
 function checkin() {
   const ss = steps(); const stepped = db.settings.mode === 'steps'; const last = ss.length - 1;
@@ -1190,85 +1239,122 @@ const DREAM_VAL = { aucun: 3.5, oublies: 3.5, beaux: 6, bizarres: 2, recurrent: 
 const sleepCol = (v) => moodColor(v <= 2.5 ? 1 : v <= 3 ? 2 : v);
 const CHARGE = ['toute légère', 'tranquille', 'bien remplie', 'chargée', 'très chargée', 'au bord de la saturation'];
 const CHARGE_DESC = ['Rien qui pèse, la tête est libre.', 'Quelques trucs en tête, rien de lourd.', 'Une journée pleine, mais ça se gère.', 'Beaucoup de choses à penser en même temps.', 'Ça s’empile, pense à souffler entre deux.', 'Trop plein : le moindre truc en plus peut déborder.'];
-// Charge mentale : de gros blocs gris tombent et s'empilent pour de vrai (moteur physique Matter.js)
-const JAR = { eng: null, blocks: [], raf: 0, lastSnd: 0, lastHap: 0, W: 232, lid: null, press: 0 };
-function jarBlockSize(i) { const r = ((i * 9301 + 49297) % 233280) / 233280, r2 = ((i * 4253 + 1931) % 1000) / 1000; const big = [0, 3, 7].includes(i % 9); return big ? [62 + r * 26, 52 + r2 * 20] : [30 + r * 30, 28 + r2 * 26]; }
-const JAR_N = [0, 1, 2, 4, 6, 9, 13];
-function jarDrop(i, instant) {
-  const M = window.Matter; if (!M || !JAR.eng) return;
-  const [w, h] = jarBlockSize(i); const x = 50 + ((i * 61) % 130), y = instant ? 190 - Math.floor(i / 2) * 42 : -60 - (i % 2) * 50;
-  const b = M.Bodies.rectangle(x, y, w, h, { chamfer: { radius: Math.min(w, h) * 0.28 }, angle: ((i * 37) % 60 - 30) * Math.PI / 180, restitution: 0.08, friction: 0.6, frictionStatic: 0.9, density: 0.002 });
-  b.born = performance.now(); b.idx = i; M.Composite.add(JAR.eng.world, b); JAR.blocks.push(b);
+// Charge mentale : une grosse bulle qui se divise en deux, encore et encore, jusqu'à remplir tout le coussin
+const JAR = { b: [], raf: 0, lastPop: 0, W: 232, seq: 0 };
+const JAR_N = [1, 1, 2, 4, 7, 11, 16]; // nombre de bulles par cran
+const JAR_FILL = [0.2, 0.2, 0.32, 0.46, 0.6, 0.72, 0.84]; // part du coussin occupée
+// l'arbre des divisions, toujours le même : à chaque fois la plus grosse bulle se coupe en deux morceaux inégaux
+const JAR_TREE = (() => {
+  const w = [1], par = [-1], hist = [[1]], cuts = [0.56, 0.62, 0.52, 0.66, 0.55, 0.6, 0.5, 0.64];
+  for (let n = 1; n < 16; n++) { const p = w.indexOf(Math.max(...w)), c = cuts[n % cuts.length]; par.push(p); w.push(w[p] * (1 - c)); w[p] *= c; hist.push([...w]); }
+  return { par, hist };
+})();
+function jarBorn(i, t) {
+  const p = JAR.b[JAR_TREE.par[i]], a = i * 2.4 + 0.4;
+  JAR.b[i] = { x: p.x + Math.cos(a) * 3, y: p.y + Math.sin(a) * 3, vx: 0, vy: 0, r: p.r * 0.75, vr: 0, sib: p, born: t, wob: 1 };
+  p.wob = 1; p.r *= 0.85; JAR.b[i].vx = Math.cos(a) * 1.2; JAR.b[i].vy = Math.sin(a) * 1.2; p.vx -= Math.cos(a) * 1.2; p.vy -= Math.sin(a) * 1.2;
+}
+// distance au bord du coussin : < 1 dedans, > 1 dehors
+const jarOut = (x, y, h) => Math.pow(Math.abs(x / h), 3.6) + Math.pow(Math.abs(y / h), 3.6);
+function jarStep(t) {
+  const lvl = ci.charge || 0, W = JAR.W, H = W / 2 - 9, B = JAR.b;
+  if (B.length < JAR.want && t > JAR.next) { jarBorn(B.length, t); JAR.next = t + 130; }
+  if (B.length > JAR.want && t > JAR.next) { const o = B[B.length - 1]; if (!o.out) o.out = t; if (t - o.out > 260) { const p = B[JAR_TREE.par[B.length - 1]]; p.wob = 0.7; B.pop(); JAR.next = t + 20; } }
+  const w = JAR_TREE.hist[Math.max(0, B.length - 1)], area = JAR_FILL[lvl] * W * W;
+  B.forEach((a, i) => {
+    let R = Math.sqrt(area * w[i] / Math.PI); if (a.out) R *= Math.max(0.2, 1 - (t - a.out) / 260);
+    a.vr = (a.vr + (R - a.r) * 0.09) * 0.78; a.r = Math.max(2, a.r + a.vr); a.wob *= 0.955;
+    if (a.out) { const p = B[JAR_TREE.par[i]]; a.vx += (p.x - a.x) * 0.05; a.vy += (p.y - a.y) * 0.05; }
+    else { const k = 0.0016; a.vx -= a.x * k; a.vy -= a.y * k; a.vx += Math.sin(t / 900 + i * 1.7) * 0.012; a.vy += Math.cos(t / 1100 + i * 2.3) * 0.012; }
+  });
+  for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) {
+    const a = B[i], b = B[j]; if (a.out || b.out) continue;
+    let dx = b.x - a.x, dy = b.y - a.y; const d = Math.hypot(dx, dy) || 0.01; const young = b.sib === a && t - b.born < 620;
+    const o = (a.r + b.r) * (young ? 1.1 : 0.98) - d; if (o <= 0) continue;
+    dx /= d; dy /= d; const f = o * (young ? 0.02 : 0.05), ma = b.r * b.r / (a.r * a.r + b.r * b.r);
+    a.vx -= dx * f * ma * 2; a.vy -= dy * f * ma * 2; b.vx += dx * f * (1 - ma) * 2; b.vy += dy * f * (1 - ma) * 2;
+  }
+  B.forEach((a) => {
+    const d = Math.hypot(a.x, a.y) || 0.01, ux = a.x / d, uy = a.y / d, q = Math.pow(jarOut(ux, uy, 1), 1 / 3.6), lim = H / q - a.r * 0.94;
+    if (d > lim) { const o = (d - lim) * 0.12; a.vx -= ux * o; a.vy -= uy * o; }
+    a.vx *= 0.86; a.vy *= 0.86; a.x += a.vx; a.y += a.vy;
+    // le fil entre les deux morceaux casse : petit « pop »
+    if (a.sib && !a.cut && t - a.born > 560) { a.cut = true; a.wob = 0.6; a.sib.wob = Math.max(a.sib.wob, 0.5); if (t - JAR.lastPop > 70) { JAR.lastPop = t; snd('pop', a.r / 60); haptic(); } }
+  });
+}
+// contour d'une bulle : ronde, mais aplatie contre ses voisines et contre le bord, comme de la mousse
+function jarShape(a, t) {
+  const N = 56, H = JAR.W / 2 - 5, out = []; const ph = a.wob * 0.13 * Math.sin((t - (a.born || 0)) / 62);
+  for (let k = 0; k < N; k++) {
+    const th = k / N * 2 * Math.PI, c = Math.cos(th), s = Math.sin(th); let R = a.r * 1.07 * (1 + ph * Math.cos(2 * th));
+    for (const b of JAR.b) {
+      if (b === a || b.out || a.out) continue;
+      const kin = a.sib === b ? a : b.sib === a ? b : null; if (kin && !kin.cut) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.01, cs = (c * dx + s * dy) / d; if (cs <= 0.02) continue;
+      const gap = kin ? Math.min(1, (t - kin.born - 560) / 220) * 2 : 2;
+      R = Math.min(R, Math.max(3, (d * d + a.r * a.r - b.r * b.r) / (2 * d) - gap) / cs);
+    }
+    if (jarOut(a.x + c * R, a.y + s * R, H) > 1) { let lo = 0, hi = R; for (let n = 0; n < 7; n++) { const m = (lo + hi) / 2; if (jarOut(a.x + c * m, a.y + s * m, H) > 1) hi = m; else lo = m; } R = lo; }
+    out.push(R);
+  }
+  let q = out; for (let n = 0; n < 3; n++) q = q.map((v, k) => (q[(k + N - 1) % N] + 2 * v + q[(k + 1) % N]) / 4);
+  return q.map((R, k) => [a.x + Math.cos(k / N * 2 * Math.PI) * R, a.y + Math.sin(k / N * 2 * Math.PI) * R]);
+}
+// le fil de matière entre deux moitiés qui se séparent
+function jarNeck(ctx, a, b, t) {
+  const k = Math.min(1, (t - b.born) / 560), dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d < 1) return;
+  const ux = dx / d, uy = dy / d, nx = -uy, ny = ux, open = 0.95 - 0.55 * k, mid = Math.min(a.r, b.r) * 0.95 * Math.pow(1 - k, 0.8), m = (a.r + (d - a.r - b.r) / 2);
+  const pt = (o, sg, dir) => [o.x + (ux * dir * Math.cos(open) + nx * sg * Math.sin(open)) * o.r, o.y + (uy * dir * Math.cos(open) + ny * sg * Math.sin(open)) * o.r];
+  const A = pt(a, 1, 1), B = pt(b, 1, -1), C = pt(b, -1, -1), D = pt(a, -1, 1), mx = a.x + ux * m, my = a.y + uy * m;
+  ctx.beginPath(); ctx.moveTo(...A); ctx.quadraticCurveTo(mx + nx * mid, my + ny * mid, ...B); ctx.lineTo(...C); ctx.quadraticCurveTo(mx - nx * mid, my - ny * mid, ...D); ctx.closePath(); ctx.fill();
 }
 function jarMount() {
-  const M = window.Matter, cv = document.getElementById('jarc'); if (!M || !cv) return;
+  const cv = document.getElementById('jarc'); if (!cv) return;
   cancelAnimationFrame(JAR.raf); const W = JAR.W, dpr = Math.min(3, devicePixelRatio || 1);
   cv.width = W * dpr; cv.height = W * dpr; cv.style.width = W + 'px'; cv.style.height = W + 'px';
-  const eng = M.Engine.create({ gravity: { y: 1.1 } }); JAR.eng = eng; JAR.blocks = [];
-  const wall = (x, y, w, h, a) => M.Bodies.rectangle(x, y, w, h, { isStatic: true, angle: a || 0 });
-  M.Composite.add(eng.world, [wall(W / 2, W + 20, W * 2, 50), wall(-20, W / 2, 50, W * 3), wall(W + 20, W / 2, 50, W * 3), wall(14, W - 14, 50, 50, Math.PI / 4), wall(W - 14, W - 14, 50, 50, Math.PI / 4)]);
-  M.Events.on(eng, 'collisionStart', (ev) => {
-    const now = performance.now(); let v = 0;
-    ev.pairs.forEach((p) => { v = Math.max(v, Math.abs((p.bodyA.velocity.y || 0) - (p.bodyB.velocity.y || 0)) + Math.abs((p.bodyA.velocity.x || 0) - (p.bodyB.velocity.x || 0)) * 0.5); });
-    if (v > 2.2 && now - JAR.lastSnd > 45) { JAR.lastSnd = now; snd('thock', Math.min(1, v / 9)); }
-    if (v > 3.5 && now - JAR.lastHap > 90) { JAR.lastHap = now; haptic(); }
-  });
-  JAR.lid = M.Bodies.rectangle(W / 2, -200, W * 1.4, 160, { isStatic: true, chamfer: { radius: 40 } }); M.Composite.add(eng.world, JAR.lid);
-  JAR.press = jarPressTarget(); JAR.pressNow = JAR.press;
-  for (let i = 0; i < JAR_N[ci.charge || 0]; i++) jarDrop(i, true);
-  const ctx = cv.getContext('2d'); let last = performance.now();
-  const loop = (t) => {
-    if (!cv.isConnected) { M.Engine.clear(eng); JAR.eng = null; return; }
-    // la pression suit la charge : le couvercle descend doucement, respire un peu quand c'est plein
-    // comme de la mousse : plus il y a de blocs, plus chacun rétrécit (en gardant ses proportions) pour que tout tienne serré
-    const live = JAR.blocks.filter((b) => !b.gone); const area = live.reduce((a, b) => { const [w, h] = jarBlockSize(b.idx); return a + w * h; }, 0);
-    const target = area ? Math.min(1.9, Math.sqrt((W * W * 0.62) / area)) : 1;
-    live.forEach((b) => { const cur = b.sc || 1, want = cur + (target - cur) * 0.05, k = want / cur; if (Math.abs(k - 1) > 0.002) { M.Body.scale(b, k, k); b.sc = want; } });
-    M.Engine.update(eng, Math.min(32, t - last)); last = t;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, W);
-    JAR.blocks.forEach((b) => {
-      ctx.globalAlpha = b.gone ? Math.max(0, 1 - (t - b.gone) / 250) : 1;
-      ctx.beginPath(); b.vertices.forEach((p, k) => (k ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.closePath();
-      ctx.fillStyle = '#cdc8c2'; ctx.fill();
+  JAR.want = JAR_N[ci.charge || 0]; JAR.next = 0; JAR.b = [{ x: 0, y: 0, vx: 0, vy: 0, r: 20, vr: 0, wob: 0.6, born: 0 }];
+  // on arrive directement dans l'état déjà choisi, sans rejouer les divisions
+  let t = performance.now() - 6000; while (JAR.b.length < JAR.want) { jarBorn(JAR.b.length, t - 2000); JAR.b[JAR.b.length - 1].cut = true; }
+  for (let n = 0; n < 260; n++) jarStep(t += 16); JAR.b.forEach((b) => { b.wob = 0.35; });
+  const ctx = cv.getContext('2d'); let last = performance.now(), acc = 0;
+  const loop = (now) => {
+    if (!cv.isConnected) return;
+    acc = Math.min(64, acc + now - last); last = now; while (acc >= 16) { jarStep(now); acc -= 16; }
+    ctx.setTransform(dpr, 0, 0, dpr, W / 2 * dpr, W / 2 * dpr); ctx.clearRect(-W / 2, -W / 2, W, W); ctx.fillStyle = '#cdc8c2';
+    JAR.b.forEach((a) => {
+      const P = jarShape(a, now), n = P.length; ctx.beginPath(); ctx.moveTo((P[n - 1][0] + P[0][0]) / 2, (P[n - 1][1] + P[0][1]) / 2);
+      P.forEach((p, k) => { const q = P[(k + 1) % n]; ctx.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2); }); ctx.closePath(); ctx.fill();
+      if (a.sib && !a.cut && !a.out) jarNeck(ctx, a.sib, a, now);
     });
-    ctx.globalAlpha = 1;
     JAR.raf = requestAnimationFrame(loop);
   };
   JAR.raf = requestAnimationFrame(loop);
 }
-function jarPressTarget() { const n = ci.charge || 0; return n <= 3 ? 0 : (n - 3) / 3; }
 function chargeSet(v) {
   const was = ci.charge || 0; if (was === v) return; ci.charge = v; snd('tick');
-  if (JAR.eng) {
-    if (v > was) for (let i = JAR_N[was]; i < JAR_N[v]; i++) setTimeout(() => jarDrop(i), (i - JAR_N[was]) * 170);
-    else { const M = window.Matter; JAR.blocks.slice(JAR_N[v]).forEach((b) => { b.gone = performance.now(); setTimeout(() => { M.Composite.remove(JAR.eng.world, b); JAR.blocks = JAR.blocks.filter((x) => x !== b); }, 250); }); }
-  }
+  JAR.want = JAR_N[v]; JAR.next = 0; JAR.b.forEach((b) => { b.wob = Math.max(b.wob, 0.35); });
   document.getElementById('c-t').textContent = cap1(CHARGE[v - 1]); document.getElementById('c-d').textContent = CHARGE_DESC[v - 1];
   ciLive();
 }
-// Baromètre à aiguille (tension, irritabilité…) : on fait tourner l'aiguille au doigt
-const baroGood = (key) => key === 'rotVal' && ['focus', 'confidence', 'patience', 'productivity', 'social', 'libido'].includes(ci.rot);
-function baroSVG(key, v) {
-  const good = baroGood(key), L = Math.PI * 80, f = v == null ? 0 : (v - 1) / 5, a = Math.PI * (1 - f);
-  const c0 = pastel(moodColor(good ? 1 : 6), 0.25), c1 = pastel(moodColor(good ? 6 : 1), 0.25), kc = moodColor(good ? v || 3 : 7 - (v || 3));
-  const kx = 100 + 80 * Math.cos(a), ky = 100 - 80 * Math.sin(a);
-  return `<svg viewBox="0 0 200 118" width="100%" aria-hidden="true"><defs><linearGradient id="bg-${key}" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="180" y2="0"><stop offset="0" stop-color="${c0}"/><stop offset="1" stop-color="${c1}"/></linearGradient></defs>
-    <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="rgba(43,37,64,.08)" stroke-width="16" stroke-linecap="round"/>
-    <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="url(#bg-${key})" stroke-width="16" stroke-linecap="round" stroke-dasharray="${(L * f).toFixed(1)} ${L.toFixed(1)}" opacity="${v == null ? 0 : 1}"/>
-    <circle cx="${kx.toFixed(1)}" cy="${ky.toFixed(1)}" r="13" fill="#fff" stroke="${v == null ? '#d9d2ea' : kc}" stroke-width="4"/>
-    <text x="100" y="92" text-anchor="middle" style="font-family:var(--titre);font-size:21px;fill:var(--ink)">${v ? esc(cap1(LEVELS[v - 1])) : ''}</text></svg>`;
+// Une question notée de 1 à 6 : même vocabulaire pour la barre (tension, irritabilité) et la jauge ronde (question du jour)
+const ASK = {
+  tension: { eye: 'Nerfs', q: 'Ton niveau de tension ?', lo: 'zen', hi: 'au bord de l’explosion', ctx: 'Boule au ventre, épaules serrées, souffle court.', ends: ['Zen', 'À cran'] },
+  irrit: { eye: 'Nerfs', q: 'Et ton irritabilité ?', lo: 'patience d’ange', hi: 'tout m’agace', ctx: 'Les petites choses qui énervent plus vite que d’habitude.', ends: ['Patiente', 'Agacée'] }
+};
+function askOf(s) {
+  if (s !== 'rotating') return Object.assign({ key: s, good: false }, ASK[s]);
+  const r = ROTATING.find((x) => x[0] === ci.rot) || ROTATING[0];
+  return { key: 'rotVal', eye: 'Question du jour', q: r[1] + ' ?', lo: r[2], hi: r[3], ctx: r[4], good: !['sensitive', 'hunger'].includes(r[0]) };
 }
-function baro(key, title, lo, hi) {
-  const v = ci[key];
-  return `<div class="baro"><div class="baro-t">${esc(title)}</div><div class="baro-d" role="slider" tabindex="0" aria-label="${esc(title)}" aria-valuemin="1" aria-valuemax="6" aria-valuenow="${v || 0}" onpointerdown="baroOn=${J(key)};baroSet(event)" onpointermove="if(baroOn)baroSet(event)" onpointerup="baroOn=null" onpointercancel="baroOn=null">${baroSVG(key, v)}</div><div class="baro-e"><span>${esc(lo)}</span><span>${esc(hi)}</span></div></div>`;
+function askWord(a, v) { return cap1(v == null ? 'à toi de dire' : v === 1 ? a.lo : v === 6 ? a.hi : LEVELS[v - 1]); }
+const askCol = (a, v) => moodColor(a.good ? v : 7 - v);
+function askSet(s, v) {
+  const a = askOf(s), was = ci[a.key]; ci[a.key] = v; if (was !== v) { haptic(); snd('tick'); }
+  const t = document.getElementById('g-t'); if (t) t.textContent = askWord(a, v); ciLive();
 }
-let baroOn = null;
-function baroSet(ev) {
-  const el = ev.currentTarget || ev.target.closest('.baro-d'); try { el.setPointerCapture(ev.pointerId); } catch (e) {}
-  const r = el.getBoundingClientRect(); const x = ev.clientX - r.left - r.width / 2, y = r.top + r.height * (100 / 118) - ev.clientY;
-  const a = Math.atan2(Math.max(0, y), x) * 180 / Math.PI; const v = Math.max(1, Math.min(6, 1 + Math.round((180 - a) / 180 * 5)));
-  const key = baroOn; if (!key || ci[key] === v) return; ci[key] = v; haptic(); snd('tick');
-  el.innerHTML = baroSVG(key, v); el.setAttribute('aria-valuenow', v);
+function askBar(s) {
+  const a = askOf(s), v = ci[a.key], n = v || 3;
+  return `<div class="sl-stoic grad"><input type="range" min="1" max="6" step="1" value="${n}" style="--f:${(n - 1) / 5};--k:${v ? askCol(a, v) : '#d9d2ea'};--c0:${pastel(moodColor(6), 0.2)};--cm:${pastel(moodColor(3.5), 0.1)};--c1:${pastel(moodColor(1), 0.2)}" onpointerup="this.oninput()" oninput="askSet('${s}',+this.value);this.style.setProperty('--f',(this.value-1)/5);this.style.setProperty('--k',askCol(askOf('${s}'),+this.value))" aria-label="${esc(a.q)}"><div class="ends small mute"><span>${a.ends[0]}</span><span>${a.ends[1]}</span></div></div>`;
 }
 const cap1 = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 function sleepLabel(v) { const x = SLEEP.find((s) => s[1] === v); return x ? x[0] : SLEEP_OLD[v] || ''; }
@@ -1280,17 +1366,31 @@ function ciState() {
   if (s === 'charge') return { col: null, av: ci.charge == null ? 4 : [6, 5, 4, 3, 1, 2][ci.charge - 1], pill: '' };
   if (s === 'dreams') return { col: ci.dream ? moodColor(DREAM_VAL[ci.dream] || 3.5) : ci.sleep != null ? sleepCol(ci.sleep) : null, av: ci.dream === 'cauchemars' ? 1 : ci.dream === 'beaux' ? 6 : animOfSleep(ci.sleep), pill: '' };
   if (s === 'energy') return { col: ci.energyPct != null ? energyColor(ci.energyPct) : null, av: animOfEnergy(ci.energyPct), pill: ci.energy ? ENERGY[ci.energy - 1] : '' };
+  if (s === 'tension' || s === 'irrit' || s === 'rotating') { const a = askOf(s), v = ci[a.key]; return { col: v ? askCol(a, v) : null, av: v ? (s === 'rotating' ? animOfMood(a.good ? v : 7 - v) : [6, 5, 4, 3, 1, 1][v - 1]) : 4, pill: '' }; }
   if (s === 'recap') { const t = recapTone(); return { col: moodColor(t), av: animOfMood(t), pill: '' }; }
   return { col: ci.mood != null ? moodColor(ci.mood) : null, av: animOfMood(ci.mood), pill: ci.mood != null ? (ci.word && ci.fmt !== 'cloud' && ci.fmt !== 'duel' ? ci.word : WORDS[Math.max(1, Math.min(6, Math.round(ci.mood))) - 1]) : '' };
+}
+// version plus soutenue d'une couleur : même teinte, un peu plus vive et un peu plus foncée (sans virer au kaki)
+function deepen(col, dl, ds) {
+  const m = /rgb\((\d+),\s*(\d+),\s*(\d+)\)/.exec(col || ''); if (!m) return col;
+  const [R, G, B] = [m[1] / 255, m[2] / 255, m[3] / 255], mx = Math.max(R, G, B), mn = Math.min(R, G, B), d = mx - mn; let h = 0, l = (mx + mn) / 2; const st = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+  if (d) h = mx === R ? ((G - B) / d + 6) % 6 : mx === G ? (B - R) / d + 2 : (R - G) / d + 4;
+  return `hsl(${Math.round(h * 60)},${Math.round(Math.min(1, st + ds) * 100)}%,${Math.round(Math.max(0, l - dl) * 100)}%)`;
 }
 function shade(col, k) { const m = /rgb\((\d+),\s*(\d+),\s*(\d+)\)/.exec(col || ''); if (!m) return col; return 'rgb(' + [1, 2, 3].map((i) => Math.round(+m[i] * (1 - k))).join(',') + ')'; }
 function pastel(col, k) { const m = /rgb\((\d+),(\d+),(\d+)\)/.exec(col || ''); if (!m) return col; k = k == null ? 0.55 : k; return 'rgb(' + [1, 2, 3].map((i) => Math.round(+m[i] + (255 - m[i]) * k)).join(',') + ')'; }
 function setTint(col) { const t = document.getElementById('tint'); if (!t) return; if (col) { t.style.backgroundColor = col; t.classList.add('on'); } else t.classList.remove('on'); }
+// le héros (avatar, jauge, coussin) rétrécit pour que tout tienne dans l'écran, la flèche reste toujours visible
+function ciFit() {
+  const h = document.querySelector('#app .ci-hero'), f = h && h.firstElementChild; if (!f) return; f.style.transform = '';
+  const k = Math.min(1, h.clientHeight / Math.max(1, f.offsetHeight)); f.style.transform = k < 1 ? 'scale(' + k.toFixed(3) + ')' : '';
+}
+addEventListener('resize', () => { if (ui.screen === 'checkin') ciFit(); });
 function ciLive() {
   if (ui.screen !== 'checkin' || db.settings.mode !== 'steps') return;
   const st = ciState(); setTint(st.col);
   const p = document.getElementById('ci-pill'); if (p && st.pill !== undefined) { p.textContent = st.pill || p.dataset.hint || ''; p.classList.toggle('hint', !st.pill); }
-  const gt = document.getElementById('g-t'); if (gt && ci.energy) { gt.textContent = cap1(ENERGY[ci.energy - 1]); document.getElementById('g-d').textContent = ENERGY_DESC[ci.energy - 1]; }
+  const gt = document.getElementById('g-t'); if (gt && ci.energy && steps()[ci.step] === 'energy') { gt.textContent = cap1(ENERGY[ci.energy - 1]); document.getElementById('g-d').textContent = ENERGY_DESC[ci.energy - 1]; }
   const a = document.getElementById('ci-av');
   if (a && +a.dataset.i !== st.av) { const sz = parseInt(a.firstElementChild.style.width, 10); const n = document.createElement('span'); n.innerHTML = heroAv(sz, st.av); const el = n.firstElementChild; a.replaceWith(el); mountOne(el.querySelector('.avatar')); }
 }
@@ -1303,14 +1403,27 @@ function recapDay() {
   if (recapTone() >= 4.8) return 'Profite de l’élan pour ce qui te tient à cœur.';
   return 'Avance à ton rythme, une chose après l’autre.';
 }
-function gaugeSVG(p) {
-  const r = 100, C = 2 * Math.PI * r, L = 0.75 * C, col = p == null ? '#c9bff5' : energyColor(p), q = p == null ? 0 : p;
-  const th = (135 + 270 * q) * Math.PI / 180, kx = 125 + r * Math.cos(th), ky = 115 + r * Math.sin(th);
-  let dots = ''; for (let i = 0; i <= 5; i++) { const a = (135 + 54 * i) * Math.PI / 180; dots += `<circle cx="${(125 + r * Math.cos(a)).toFixed(1)}" cy="${(115 + r * Math.sin(a)).toFixed(1)}" r="2.2" fill="#fff" opacity=".9"/>`; }
-  return `<svg id="dial" viewBox="0 0 250 230" width="250" height="230" role="slider" tabindex="0" aria-label="Ton énergie" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(q * 100)}">
+// jauge ronde aimantée sur 6 crans : on fait tourner la poignée autour du centre
+function gaugeSVG(v, col, label) {
+  const r = 100, C = 2 * Math.PI * r, L = 0.75 * C, q = v == null ? 0 : (v - 1) / 5;
+  let dots = ''; for (let i = 0; i <= 5; i++) { const a = (135 + 54 * i) * Math.PI / 180; dots += `<circle cx="${(125 + r * Math.cos(a)).toFixed(1)}" cy="${(115 + r * Math.sin(a)).toFixed(1)}" r="2.6" fill="#fff" opacity=".95"/>`; }
+  return `<svg id="dial" viewBox="0 0 250 230" width="250" height="230" role="slider" tabindex="0" aria-label="${esc(label)}" aria-valuemin="1" aria-valuemax="6" aria-valuenow="${v || 1}">
     <circle cx="125" cy="115" r="${r}" fill="none" stroke="rgba(43,37,64,.08)" stroke-width="18" stroke-linecap="round" stroke-dasharray="${L.toFixed(1)} ${C.toFixed(1)}" transform="rotate(135 125 115)"/>
-    <circle id="dial-arc" cx="125" cy="115" r="${r}" fill="none" stroke="${col}" stroke-width="18" stroke-linecap="round" stroke-dasharray="${(L * q).toFixed(1)} ${C.toFixed(1)}" transform="rotate(135 125 115)" opacity="${p == null ? 0 : 1}"/>
-    ${dots}<circle id="dial-knob" cx="${kx.toFixed(1)}" cy="${ky.toFixed(1)}" r="15" fill="#fff" stroke="${col}" stroke-width="4"/></svg>`;
+    <circle id="dial-arc" cx="125" cy="115" r="${r}" fill="none" stroke="${col}" stroke-width="18" stroke-linecap="round" stroke-dasharray="${(L * q).toFixed(1)} ${C.toFixed(1)}" transform="rotate(135 125 115)" opacity="${v == null ? 0 : 1}"/>
+    ${dots}<g id="dial-knob" style="transform:rotate(${270 * q}deg)"><circle cx="${125 + r * Math.cos(Math.PI * 0.75)}" cy="${115 + r * Math.sin(Math.PI * 0.75)}" r="15" fill="#fff" stroke="${col}" stroke-width="4"/></g></svg>`;
+}
+const dialStep = () => steps()[ci.step] === 'rotating' ? 'rotating' : 'energy';
+const dialVal = () => dialStep() === 'rotating' ? ci.rotVal : ci.energy;
+const dialCol = (v) => v == null ? '#c9bff5' : dialStep() === 'rotating' ? askCol(askOf('rotating'), v) : energyColor((v - 1) / 5);
+function gaugeHero(label, av) { const v = dialVal(); return `<div class="gauge dialw" onpointerdown="dialStart(event)" onpointermove="dialMove(event)" onpointerup="dialEnd(event)" onpointercancel="dialEnd(event)" onkeydown="dialKey(event)">${gaugeSVG(v, dialCol(v), label)}<span class="gav">${heroAv(130, av)}</span></div>`; }
+function dialSnap(v) {
+  if (dialVal() !== v) {
+    if (dialStep() === 'rotating') askSet('rotating', v); else { ci.energy = v; ci.energyPct = (v - 1) / 5; haptic(); snd('tick'); }
+  }
+  const C = 2 * Math.PI * 100, L = 0.75 * C, q = (v - 1) / 5, col = dialCol(v), arc = document.getElementById('dial-arc'), k = document.getElementById('dial-knob');
+  arc.setAttribute('stroke-dasharray', (L * q).toFixed(1) + ' ' + C.toFixed(1)); arc.setAttribute('stroke', col); arc.setAttribute('opacity', 1);
+  k.style.transform = `rotate(${270 * q}deg)`; k.firstElementChild.setAttribute('stroke', col);
+  document.getElementById('dial').setAttribute('aria-valuenow', v); ciLive();
 }
 function checkinStep(ss, last) {
   const s = ss[ci.step]; const today = moment().date; const st = ciState();
@@ -1329,11 +1442,11 @@ function checkinStep(ss, last) {
     ctl = '<div class="vlist">' + SLEEP.map(([l, v]) => `<button class="vitem${onCls(ci.sleep === v)}" onclick="setSingle('sleep',${v})">${esc(l)}</button>`).join('') + '</div>';
   } else if (s === 'dreams') {
     eye = 'Nuit'; q = 'Des rêves cette nuit ?'; hero = heroAv(96, st.av);
-    ctl = '<div class="ptiles" style="--n:2;width:min(100%,236px);margin:0 auto;gap:10px">' + DREAM.map(([l, v]) => `<button class="ptile coussin dtile${onCls(ci.dream === v)}" onclick="setSingle('dream',${J(v)})">${DREAM_ICO[v] || ''}<span>${esc(l.replace('rêves mais pas de souvenir', 'oubliés').replace('pas de rêve', 'aucun').replace('beaux rêves', 'beaux rêves').replace('rêves bizarres', 'bizarres'))}</span></button>`).join('') + '</div>';
+    ctl = '<div class="ptiles" style="--n:2;width:min(236px,calc((100dvh - 335px) * .62));gap:10px">' + DREAM.map(([l, v]) => `<button class="ptile coussin dtile${onCls(ci.dream === v)}" onclick="setSingle('dream',${J(v)})">${DREAM_ICO[v] || ''}<span>${esc(l.replace('rêves mais pas de souvenir', 'oubliés').replace('pas de rêve', 'aucun').replace('beaux rêves', 'beaux rêves').replace('rêves bizarres', 'bizarres'))}</span></button>`).join('') + '</div>';
   } else if (s === 'energy') {
     eye = 'Énergie'; q = M ? 'Ta batterie ce matin ?' : 'Ta batterie ce soir ?'; hint = 'Fais glisser le long de la jauge';
-    hero = `<div class="gauge dialw" onpointerdown="dialStart(event)" onpointermove="dialMove(event)" onpointerup="dialEnd(event)" onpointercancel="dialEnd(event)" onkeydown="dialKey(event)">${gaugeSVG(ci.energyPct)}<span class="gav">${heroAv(130, st.av)}</span></div>`;
-    ctl = `<div class="gword"><h3 id="g-t">${esc(ci.energy ? cap1(ENERGY[ci.energy - 1]) : 'Ta batterie')}</h3><p id="g-d">${esc(ci.energy ? ENERGY_DESC[ci.energy - 1] : 'Fais glisser le rond le long de la jauge.')}</p></div>`;
+    hero = gaugeHero('Ton énergie', st.av);
+    ctl = `<div class="gword"><h3 id="g-t">${esc(ci.energy ? cap1(ENERGY[ci.energy - 1]) : 'Ta batterie')}</h3><p id="g-d">${esc(ci.energy ? ENERGY_DESC[ci.energy - 1] : 'Fais tourner le rond jusqu’au bon cran.')}</p></div>`;
   } else if (s === 'charge') {
     eye = 'Charge mentale'; q = 'Ta tête est chargée comment ?';
     hero = `<div class="jar coussin" id="jar"><canvas id="jarc" width="232" height="232"></canvas></div>`;
@@ -1348,14 +1461,22 @@ function checkinStep(ss, last) {
     const row = (k, v, c) => `<div class="rrow"><span>${k}</span><b class="rtag" style="background:${c}">${esc(v)}</b></div>`;
     ctl = '<div class="rlist">' + row('Humeur', mw, ci.mood != null ? pastel(moodColor(ci.mood)) : '#eee') + row('Nuit', ci.sleep != null ? sleepLabel(ci.sleep) : '–', ci.sleep != null ? pastel(sleepCol(ci.sleep)) : '#eee') + (ci.charge ? row('Charge', CHARGE[ci.charge - 1], pastel(moodColor(7 - ci.charge))) : '') + (ci.dream && ci.dream !== 'aucun' ? row('Rêves', (DREAM.find((d) => d[1] === ci.dream) || [''])[0], pastel(moodColor(DREAM_VAL[ci.dream] || 3.5))) : '') + row('Énergie', ci.energy ? ENERGY[ci.energy - 1] : '–', ci.energyPct != null ? pastel(energyColor(ci.energyPct)) : '#eee') + `</div><div class="ci-day">${esc(recapDay())}</div>`;
   } else {
-    const rr = ROTATING.find((x) => x[0] === ci.rot) || ['', 'Question du jour'];
-    const T = { period: ['Règles', 'Tes règles sont là ?'], emotions: ['Émotions', 'Ce qui t’a traversée aujourd’hui'], tension: ['Nerfs', 'Tension et irritabilité'], body: ['Corps', 'Et ton corps, il dit quoi ?'], rotating: ['Question du jour', rr[1] + ' ?'], day: ['Ta journée', 'Les hauts et bas du jour'] }[s] || ['Ta journée', ''];
-    eye = T[0] + (dayName ? ' · ' + dayName : ''); q = T[1];
-    hero = s === 'tension' || s === 'emotions' || s === 'day' ? '' : heroAv(84, st.av);
-    ctl = s === 'tension' ? baro('tension', 'Tension, angoisse', 'zen', 'au bord de l’explosion') + baro('irrit', 'Irritabilité', 'patience d’ange', 'tout m’agace')
-      : s === 'rotating' ? '<p class="ci-ctx">' + esc(rr[4] || '') + '</p>' + baro('rotVal', '', rr[2], rr[3]) : stepBlock(s).replace(/<div class="label"><span>[^<]*<\/span>/, '<div class="label"><span></span>');
+    const d = dayName ? ' · ' + dayName : '';
+    if (s === 'tension' || s === 'irrit' || s === 'rotating') {
+      const a = askOf(s); eye = a.eye + d; q = a.q;
+      hero = s === 'rotating' ? gaugeHero(a.q, st.av) : heroAv(140, st.av);
+      ctl = `<div class="gword"><h3 id="g-t">${esc(askWord(a, ci[a.key]))}</h3><p>${esc(a.ctx)}</p></div>` + (s === 'rotating' ? '' : askBar(s));
+    } else if (s === 'period') {
+      const ask = !isPeriod(ci.date), sec = (t, h) => `<div class="ci-sub">${t}</div>${h}`;
+      eye = 'Règles' + d; q = ask && !ci.periodAns ? 'Tes règles sont là ?' : 'Comment sont tes règles ?'; hero = heroAv(104, st.av);
+      ctl = (ask ? `<div class="chips two"><button class="chip${onCls(ci.periodAns === true)}" onclick="setSingle('periodAns',true)">Oui</button><button class="chip${onCls(ci.periodAns === false)}" onclick="setSingle('periodAns',false)">Pas encore</button></div>` : '') +
+        (ci.periodAns ? sec('Flux', single('pflow', FLOW)) + sec('Douleurs', single('ppain', PAIN)) : '');
+    } else if (s === 'body') {
+      const I = BODY_ICO(); eye = 'Corps' + d; q = 'Et ton corps, il dit quoi ?'; hero = heroAv(104, st.av);
+      ctl = '<div class="ptiles">' + withOn(BODY, ci.body).map((l) => `<button class="ptile coussin sq${onCls(ci.body.includes(l))}" onclick="toggleMulti('body',${J(l)})">${I[l] || ''}<span>${esc(l)}</span></button>`).join('') + '</div>';
+    } else { eye = 'Ta journée' + d; q = 'Et à part ça ?'; hero = ci.moreTag ? '' : heroAv(84, st.av); ctl = dayTags() + (ci.moreTag ? '' : dayFood()); }
   }
-  const optional = ['emotions', 'day', 'body', 'dreams'].includes(s);
+  const optional = ['body', 'dreams'].includes(s) && ci.step < last;
   const showPill = ['mood', 'night'].includes(s);
   const chev = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
   const cross = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -1363,7 +1484,7 @@ function checkinStep(ss, last) {
   return `<div class="ci">
   <div class="ci-top"><button class="ci-ic" aria-label="Retour" onclick="navBack=true;ciBack()">${chev}</button><div class="pbar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i data-w="${pct}" style="width:${prevPct}%"></i></div><button class="ci-ic" aria-label="Fermer" onclick="navBack=true;go('home')">${cross}</button></div>
   ${eye ? '<div class="ci-eye">' + esc(eye) + '</div>' : ''}${q ? '<h2 class="ci-q">' + esc(q).replace(' ?', '\u00a0?') + '</h2>' : ''}
-  <div class="ci-hero">${hero}${showPill ? `<div class="ci-pill${st.pill ? '' : ' hint'}" id="ci-pill" data-hint="${esc(hint)}">${esc(st.pill || hint)}</div>` : ''}</div>
+  <div class="ci-hero${hero ? '' : ' none'}"><div class="ci-fit">${hero}${showPill ? `<div class="ci-pill${st.pill ? '' : ' hint'}" id="ci-pill" data-hint="${esc(hint)}">${esc(st.pill || hint)}</div>` : ''}</div></div>
   ${ctl ? '<div class="ci-ctl">' + ctl + '</div>' : ''}
   <div class="ci-bot">${optional ? '<button class="skip" onclick="ciNext()">Passer</button>' : '<span></span>'}${ci.step === last ? `<button class="ci-go wide" onclick="ciFinish()">C’est noté ${ICO('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 22).replace('stroke-width="1.6"', 'stroke-width="2.2"')}</button>` : `<button class="ci-go" aria-label="Suivant" onclick="ciNext()">${arrow}</button>`}</div>
   </div>`;
@@ -1382,7 +1503,7 @@ function snd(kind, amp) {
   if (db.settings.sounds === false) return;
   try {
     const c = fx.ctx || (fx.ctx = new (window.AudioContext || window.webkitAudioContext)()); if (c.state === 'suspended') c.resume();
-    const N = { tick: [[1800, 1300, 0.03, 0.025, 0]], pick: [[620, 840, 0.11, 0.04, 0]], done: [[523, 523, 0.5, 0.035, 0], [659, 659, 0.5, 0.03, 0.09], [784, 784, 0.6, 0.03, 0.18]], thock: [[190, 95, 0.09, 0.02 + 0.06 * (amp || 0.5), 0]] }[kind] || [];
+    const N = { tick: [[1800, 1300, 0.03, 0.025, 0]], pick: [[620, 840, 0.11, 0.04, 0]], done: [[523, 523, 0.5, 0.035, 0], [659, 659, 0.5, 0.03, 0.09], [784, 784, 0.6, 0.03, 0.18]], pop: [[420 - 220 * Math.min(1, amp || 0.5), 900 - 380 * Math.min(1, amp || 0.5), 0.07, 0.05, 0]] }[kind] || [];
     N.forEach(([f0, f1, d, v, dl]) => {
       const t = c.currentTime + dl, o = c.createOscillator(), g = c.createGain();
       o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d);
@@ -1396,18 +1517,6 @@ document.addEventListener('click', (e) => {
   haptic(); snd(ui.screen === 'checkin' && !b.classList.contains('ci-go') && !b.classList.contains('ci-ic') && !b.classList.contains('skip') ? 'pick' : 'tick');
 }, true);
 
-// Passe tout seul à l'écran suivant quand l'étape est complète
-function stepComplete() {
-  const s = steps()[ci.step];
-  if (s === 'mood') return ci.fmt !== 'cloud' && ci.fmt !== 'slider' && !(ci.fmt === 'faces' && db.settings.mode === 'steps') && ci.mood != null && (ci.fmt !== 'duel' || Object.keys(ci.duel).length === DUELS.length);
-  if (s === 'night') return db.settings.mode === 'steps' ? ci.sleep != null : ci.sleep != null && ci.dream !== '';
-  if (s === 'dreams') return ci.dream !== '';
-  if (s === 'period') return ci.periodAns === false;
-  if (s === 'energy') return false;
-  if (s === 'tension') return db.settings.mode !== 'steps' && ci.scaleStyle !== 'slider' && ci.tension != null && ci.irrit != null;
-  if (s === 'rotating') return db.settings.mode !== 'steps' && ci.scaleStyle !== 'slider' && ci.rotVal != null;
-  return false;
-}
 // ---------- Roue d'énergie : rouge (à plat) → vert (chargée) ----------
 function energyColor(p) { return moodColor(1 + 5 * Math.max(0, Math.min(1, p)));
   const st = [[0, [255, 107, 107]], [0.35, [255, 170, 102]], [0.6, [255, 214, 102]], [1, [76, 201, 138]]];
@@ -1422,18 +1531,16 @@ function dialPct(ev) {
   let a = Math.atan2(y, x) * 180 / Math.PI; a = (a - 135 + 720) % 360;
   if (a > 270) a = a < 315 ? 270 : 0; return a / 270;
 }
-function dialSet(p) {
+function dialSet(p, drag) {
+  if (db.settings.mode === 'steps') { // aimanté : jamais entre deux crans
+    const cur = dialVal(), n = 1 + Math.round(Math.max(0, Math.min(1, p)) * 5);
+    if (drag && cur != null && Math.abs(n - cur) > 3) return; // pas de saut d'un bout à l'autre en passant par le bas
+    return dialSnap(n);
+  }
   const prev = ci.energyPct == null ? 0 : ci.energyPct;
   if (Math.abs(p - prev) > 0.5) p = prev > 0.5 ? 1 : 0; // pas de saut de 100 % à 0 % en passant par le haut
   const was = ci.energy; ci.energyPct = Math.max(0, Math.min(1, p)); ci.energy = 1 + Math.round(ci.energyPct * 5);
   if (was !== ci.energy) { haptic(); snd('tick'); }
-  if (db.settings.mode === 'steps') {
-    const r = 100, C = 2 * Math.PI * r, L = 0.75 * C, q = ci.energyPct, col = energyColor(q), th = (135 + 270 * q) * Math.PI / 180;
-    const arc = document.getElementById('dial-arc'), k = document.getElementById('dial-knob');
-    if (arc) { arc.setAttribute('stroke-dasharray', (L * q).toFixed(1) + ' ' + C.toFixed(1)); arc.setAttribute('stroke', col); arc.setAttribute('opacity', 1); }
-    if (k) { k.setAttribute('cx', (125 + r * Math.cos(th)).toFixed(1)); k.setAttribute('cy', (115 + r * Math.sin(th)).toFixed(1)); k.setAttribute('stroke', col); }
-    document.getElementById('dial').setAttribute('aria-valuenow', Math.round(q * 100)); ciLive(); return;
-  }
   const C = 2 * Math.PI * 88, col = energyColor(ci.energyPct);
   const arc = document.getElementById('dial-arc'); arc.setAttribute('stroke-dashoffset', (C * (1 - ci.energyPct)).toFixed(1)); arc.setAttribute('stroke', col);
   document.getElementById('dial-bolt').setAttribute('fill', col);
@@ -1441,11 +1548,12 @@ function dialSet(p) {
   document.getElementById('dial-txt').textContent = ENERGY[ci.energy - 1];
   document.getElementById('dial').setAttribute('aria-valuenow', Math.round(ci.energyPct * 100));
 }
-function dialStart(ev) { dialOn = true; try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (e) {} if (ci.energyPct == null) ci.energyPct = 0; dialSet(dialPct(ev)); }
-function dialMove(ev) { if (dialOn) dialSet(dialPct(ev)); }
-function dialEnd() { if (!dialOn) return; dialOn = false; after(); }
-function dialKey(ev) { const d = ev.key === 'ArrowRight' || ev.key === 'ArrowUp' ? 0.2 : ev.key === 'ArrowLeft' || ev.key === 'ArrowDown' ? -0.2 : 0; if (!d) return; ev.preventDefault(); if (ci.energyPct == null) ci.energyPct = 0; dialSet(ci.energyPct + d); }
-function after() { render(); if (db.settings.mode === 'steps' && ci.step < steps().length - 1 && stepComplete()) setTimeout(() => { ci.step++; render(); }, 250); }
+function dialStart(ev) { dialOn = true; try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (e) {} dialSet(dialPct(ev)); }
+function dialMove(ev) { if (dialOn) dialSet(dialPct(ev), true); }
+function dialEnd() { dialOn = false; }
+function dialKey(ev) { const d = ev.key === 'ArrowRight' || ev.key === 'ArrowUp' ? 0.2 : ev.key === 'ArrowLeft' || ev.key === 'ArrowDown' ? -0.2 : 0; if (!d) return; ev.preventDefault(); if (db.settings.mode === 'steps') return dialSnap(Math.max(1, Math.min(6, (dialVal() || 1) + Math.sign(d)))); if (ci.energyPct == null) ci.energyPct = 0; dialSet(ci.energyPct + d); }
+// règle universelle : un choix ne fait jamais avancer, seule la flèche passe à l'écran suivant
+function after() { render(); }
 function pickMood(w, v) { ci.word = w; ci.mood = v; after(); }
 function pickGrid(w, v, en) { ci.word = w; ci.mood = v; ci.energy = en; after(); }
 function duelTxt(a, b, k) { return ['très ' + a, 'plutôt ' + a, 'entre les deux', 'plutôt ' + b, 'très ' + b][k]; }
@@ -1497,7 +1605,7 @@ function ciFinish() {
   const before = totalCheckins(); const e = entry(ci.date); const kind = ci.kind; const today = moment().date;
   const rec = { t: new Date().toISOString(), late: ci.date !== today, fmt: ci.fmt, scaleStyle: ci.scaleStyle, mood: ci.mood, word: ci.word || (ci.mood ? WORDS[Math.round(ci.mood) - 1] : ''), emotions: ci.emotions, duel: ci.fmt === 'duel' ? ci.duel : undefined, cloud: ci.fmt === 'cloud' ? ci.cloud.map((c) => c[0]) : undefined };
   if (kind === 'morning') Object.assign(rec, { sleep: ci.sleep, dream: ci.dream || null, energy: ci.energy, energyPct: ci.energyPct != null ? Math.round(ci.energyPct * 100) / 100 : null, charge: ci.charge });
-  else Object.assign(rec, { energy: ci.fmt === 'grid' ? ci.energy : (e.evening && e.evening.energy) || null, tension: ci.tension, irrit: ci.irrit, body: steps().includes('body') ? ci.body : [], rot: { key: ci.rot, val: ci.rotVal }, tags: ci.tags, coffee: ci.coffee, food: ci.food });
+  else Object.assign(rec, { energy: ci.fmt === 'grid' ? ci.energy : (e.evening && e.evening.energy) || null, tension: ci.tension, irrit: ci.irrit, vari: ci.vari, body: ci.showPeriod && ci.periodAns === true ? [] : ci.body, rot: { key: ci.rot, val: ci.rotVal }, tags: ci.tags, coffee: ci.coffee, food: ci.food });
   if (kind === 'evening' && ci.showPeriod) {
     if (ci.periodAns === true) { setPeriod(ci.date, true); rec.period = { flow: ci.pflow, pain: ci.ppain, symptoms: ci.psym }; }
     else if (ci.periodAns === false) rec.period = null;
@@ -1510,7 +1618,7 @@ function ciFinish() {
   const cycles = db.periods.length - 1;
   const M = [[daysNoted >= 7, '7jours', '7 jours notés !'], [cycles >= 1 && daysNoted >= 20, '1cycle', 'Premier cycle complet : ton premier aperçu arrive bientôt.'], [cycles >= 2 && daysNoted >= 45, '2cycles', 'Deux cycles : de quoi voir de vraies tendances.'], [total >= 100, '100', '100 check-ins !']];
   for (const [ok, id, txt] of M) if (ok && !db.milestones.includes(id)) { db.milestones.push(id); milestone = txt; save(); break; }
-  snd('done'); haptic(); tabCelebrate = true;
+  snd('done'); haptic(); tabCelebrate = ci.date === moment().date ? kind : false;
   go('done', { kind, mood: Math.round(ci.mood || 4), milestone, late: ci.date !== today });
 }
 
