@@ -149,7 +149,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .ci-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:150px}
 .ci-av{display:flex;animation:avpop .45s cubic-bezier(.3,1.4,.5,1)}
 @keyframes avpop{from{transform:scale(.86);opacity:.4}to{transform:none;opacity:1}}
-.ci-pill{padding:8px 18px;border-radius:999px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-weight:600;font-size:17px;text-align:center;max-width:90%}
+.ci-pill{padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.32);border:1px solid rgba(255,255,255,.75);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-weight:500;font-size:15px;text-align:center;max-width:90%;min-height:32px}
+.ci-pill:empty{visibility:hidden}
 .ci-pill.hint{background:none;font-weight:400;color:var(--mute);font-size:15px}
 .ci-ctl{display:flex;flex-direction:column;gap:12px}
 .ci-ctl .card{background:rgba(255,255,255,.5)}
@@ -166,7 +167,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .ptile svg{color:#8b6cf6;transition:color .25s}
 .ptile.on{background:var(--ink);color:#fff}.ptile.on svg{color:#fff}
 .ci-sub{font-size:13px;font-weight:600;color:var(--mute);text-align:center;margin-top:4px}
-.gauge{position:relative;width:250px;height:230px;touch-action:none;cursor:pointer}
+.gauge{position:relative;width:250px;height:230px;touch-action:none;cursor:pointer;margin:0 auto;align-self:center}
+.gword{text-align:center;margin-top:-28px}
 .gauge svg{position:absolute;inset:0}
 .gauge .gav{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 .recap3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;width:100%}
@@ -250,7 +252,7 @@ button.wk:active{background:#f7ede4}
 .gridlbl{display:flex;justify-content:space-between}
 .avatar.nobg{-webkit-mask:none;mask:none;background:transparent!important}
 .ptile.sq{aspect-ratio:1;min-height:0;border-radius:0;padding:6px}
-.ptile.dtile{aspect-ratio:1.5;min-height:0;border-radius:0;font-size:14px}
+.ptile.dtile{aspect-ratio:1;min-height:0;border-radius:0;font-size:14px}
 .emodot{width:22px;height:22px;border-radius:50%;display:block;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
 .ptile.on .emodot{box-shadow:0 0 0 2px #fff}
 .vlist{display:flex;flex-direction:column;gap:8px;width:min(100%,320px);margin:0 auto}
@@ -258,8 +260,8 @@ button.wk:active{background:#f7ede4}
 .vitem:active{transform:scale(.97)}.vitem.on{background:var(--ink);color:#fff}
 .sl-stoic{width:min(78%,300px);margin:0 auto;display:flex;flex-direction:column;gap:6px}
 .sl-stoic input,.sl-tilmo input{-webkit-appearance:none;appearance:none;width:100%;margin:0;background:transparent;height:44px}
-.sl-stoic input::-webkit-slider-runnable-track{height:36px;border-radius:18px;background:linear-gradient(90deg,var(--ink) calc(var(--p,40%) + 18px),rgba(255,255,255,.85) 0)}
-.sl-stoic input::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:2px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.sl-stoic input::-webkit-slider-runnable-track{height:36px;border-radius:18px;background:linear-gradient(90deg,var(--ink) calc(16px + var(--f,.4) * (100% - 32px)),rgba(255,255,255,.85) 0)}
+.sl-stoic input::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:2px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transform:translateX(0)}
 .sl-stoic input::-moz-range-track{height:36px;border-radius:18px;background:rgba(255,255,255,.85)}.sl-stoic input::-moz-range-progress{height:36px;border-radius:18px;background:var(--ink)}
 .sl-stoic input::-moz-range-thumb{width:32px;height:32px;border:0;border-radius:50%;background:#fff}
 .sl-tilmo{position:relative;width:100%;padding:0 4px}
@@ -270,7 +272,7 @@ button.wk:active{background:#f7ede4}
 .sl-tilmo .ends{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-top:8px}
 .rlist{display:flex;flex-direction:column;gap:2px;background:rgba(255,255,255,.55);border-radius:20px;padding:6px 16px}
 .rrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}.rrow+.rrow{border-top:1px solid rgba(43,37,64,.08)}
-.rrow span{color:var(--mute);font-size:15px}.rtag{padding:6px 14px;border-radius:999px;font-size:15px;font-weight:600;text-align:right}
+.rrow span{color:var(--mute);font-size:15px}.rtag{padding:5px 13px;border-radius:999px;font-size:15px;font-weight:500;text-align:right;border:1px solid rgba(255,255,255,.8)}
 .avfaces{display:flex;justify-content:space-between;gap:6px}.avface{background:none;border:0;padding:3px;border-radius:22px;cursor:pointer;transition:transform .2s,opacity .2s;display:flex}.avfaces:has(.on) .avface:not(.on){opacity:.45}.avface.on{transform:scale(1.12)}
 .tile.face{display:flex;align-items:center;justify-content:center;min-height:72px}
 .tile.face.on{background:var(--acc2);color:var(--ink);border-color:var(--ink)}
@@ -292,7 +294,7 @@ button.wk:active{background:#f7ede4}
 <script src="lottie.min.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'V0.52'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.53'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -431,11 +433,12 @@ const GRID = [
   [['vidée', 1, 1], ['calme plat', 3, 1], ['sereine', 5, 1]]
 ];
 const DUELS = [['légère', 'lourde'], ['sereine', 'tendue'], ['motivée', 'à plat']];
-const MOOD_FMTS = ['slider', 'cloud', 'baro', 'grid', 'faces'];
+const MOOD_FMTS = ['slider', 'cloud', 'baro', 'grid'];
 const FMT_NAMES = { slider: 'un mot et un curseur', cloud: 'tes humeurs du moment', baro: 'ta météo intérieure', grid: 'énergie et ressenti', faces: 'la tête du jour', duel: 'plutôt ceci ou cela' };
 const SCALE_STYLES = ['chips', 'slider', 'tiles'];
 const LEVELS = ['pas du tout', 'un peu', 'moyen', 'assez', 'beaucoup', 'à fond'];
-const SLEEP = [['nuit blanche', 1], ['très agitée', 2], ['courte', 3], ['hachée', 3.5], ['correcte', 4], ['bonne', 5], ['réparatrice', 6]];
+const SLEEP = [['nuit blanche', 1], ['agitée / hachée', 2.5], ['courte', 3], ['correcte', 4], ['bonne', 5], ['réparatrice', 6]];
+const SLEEP_OLD = { 2: 'très agitée', 3.5: 'hachée' };
 const DREAM = [['pas de rêve', 'aucun'], ['rêves mais pas de souvenir', 'oublies'], ['beaux rêves', 'beaux'], ['rêves bizarres', 'bizarres'], ['rêve récurrent', 'recurrent'], ['cauchemars', 'cauchemars']];
 const ENERGY = ['à plat', 'la journée va être dure', 'ce qu\u2019il faut pour finir ma journée', 'pas mal', 'en pleine forme', 'pile électrique'];
 const FLOW = [['quelques traces', 1], ['léger', 2], ['moyen', 3], ['abondant', 4], ['très abondant', 5]];
@@ -1030,7 +1033,7 @@ function vdot(v) { return '<i class="sw ' + moodClass(v) + '"></i>'; }
 
 function moodBlock(bare) {
   const f = ci.fmt; let body = '';
-  if (f === 'slider' && bare) body = `<div class="sl-stoic"><input type="range" min="1" max="6" step="1" value="${ci.mood || 3}" style="--p:${((ci.mood || 3) - 1) / 5 * 100}%" oninput="slideMood(this.value);this.style.setProperty('--p',(this.value-1)/5*100+'%')" aria-label="Humeur"><div class="ends small mute"><span>Pas top</span><span>Au top</span></div></div>`;
+  if (f === 'slider' && bare) body = `<div class="sl-stoic"><input type="range" min="1" max="6" step="1" value="${ci.mood || 3}" style="--f:${((ci.mood || 3) - 1) / 5}" oninput="slideMood(this.value);this.style.setProperty('--f',(this.value-1)/5)" aria-label="Humeur"><div class="ends small mute"><span>Pas top</span><span>Au top</span></div></div>`;
   else if (f === 'slider') body = `<div class="bigword" id="mw">${esc(ci.mood ? WORDS[Math.round(ci.mood) - 1] : 'Glisse le curseur')}</div><input type="range" min="1" max="6" step="1" value="${ci.mood || 4}" oninput="slideMood(this.value)" aria-label="Humeur">`;
   if (f === 'cloud') { const extra = ci.emotions.filter((w) => !ci.cloud.some((c) => c[0] === w)).map((w) => [w, emoValence(w)]); body = '<div class="mute small">Touche tous les mots qui te parlent.</div><div class="ptiles">' + [...ci.cloud, ...extra].sort((a, b) => b[1] - a[1]).map(([w, v]) => `<button class="ptile coussin sq${onCls(ci.emotions.includes(w))}" onclick="toggleEmotion(${J(w)})"><i class="emodot" style="background:${moodColor(v)}"></i><span>${esc(w)}</span></button>`).join('') + '</div>' + (ci.addEmo ? addInput('emo', 'Ton mot…') + catPrompt('emo') : '<button class="skip" onclick="ci.addEmo=true;render()">+ Un autre mot</button>'); }
   if (f === 'baro') body = '<div class="ptiles">' + BARO.map(([w, v]) => `<button class="ptile coussin sq${onCls(ci.word === w)}" onclick="pickMood(${J(w)},${v})">${WX_ICO[w] || ''}<span>${esc(w)}</span></button>`).join('') + '</div>';
@@ -1138,12 +1141,12 @@ const DREAM_ICO = {
   beaux: ICO('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/>'),
   bizarres: ICO('<path d="M12 12a1.5 1.5 0 1 1 1.5 1.5A3 3 0 1 1 15 9a4.5 4.5 0 1 1-4.5-1.5A6 6 0 1 1 6 12"/>'),
   recurrent: ICO('<path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>'),
-  cauchemars: ICO('<path d="M13 2L5 13h6l-1 9 8-11h-6z"/>')
+  cauchemars: ICO('<path d="M5 21V11a7 7 0 0 1 14 0v10l-2.4-1.8L14.3 21 12 19.2 9.7 21l-2.3-1.8z"/><path d="M9.5 11h.01M14.5 11h.01" stroke-width="2.4"/><path d="M10.5 14.5c.9-.7 2.1-.7 3 0"/>')
 };
 const animOfMood = (v) => v == null ? 4 : [0, 0, 3, 4, 5, 6, 7][Math.max(1, Math.min(6, Math.round(v)))];
 const animOfSleep = (v) => v == null ? 4 : v <= 2 ? 2 : v <= 3.5 ? 3 : v <= 4 ? 4 : v <= 5 ? 6 : 7;
 const animOfEnergy = (p) => p == null ? 4 : p < 0.2 ? 2 : p < 0.45 ? 3 : p < 0.65 ? 4 : p < 0.85 ? 5 : 8;
-function sleepLabel(v) { const x = SLEEP.find((s) => s[1] === v); return x ? x[0] : ''; }
+function sleepLabel(v) { const x = SLEEP.find((s) => s[1] === v); return x ? x[0] : SLEEP_OLD[v] || ''; }
 function heroAv(size, idx) { return '<span class="ci-av" id="ci-av" data-i="' + idx + '">' + avatarHTML(size, null, idx).replace('class="avatar"', 'class="avatar nobg"') + '</span>'; }
 // état « vivant » de l'étape : couleur du fond, expression de l'avatar, mot qualifiant
 function ciState() {
@@ -1154,6 +1157,7 @@ function ciState() {
   if (s === 'recap') { const t = recapTone(); return { col: moodColor(t), av: animOfMood(t), pill: '' }; }
   return { col: ci.mood != null ? moodColor(ci.mood) : null, av: animOfMood(ci.mood), pill: ci.mood != null ? (ci.word && ci.fmt !== 'cloud' && ci.fmt !== 'duel' ? ci.word : WORDS[Math.max(1, Math.min(6, Math.round(ci.mood))) - 1]) : '' };
 }
+function pastel(col, k) { const m = /rgb\((\d+),(\d+),(\d+)\)/.exec(col || ''); if (!m) return col; k = k == null ? 0.55 : k; return 'rgb(' + [1, 2, 3].map((i) => Math.round(+m[i] + (255 - m[i]) * k)).join(',') + ')'; }
 function setTint(col) { const t = document.getElementById('tint'); if (!t) return; if (col) { t.style.backgroundColor = col; t.classList.add('on'); } else t.classList.remove('on'); }
 function ciLive() {
   if (ui.screen !== 'checkin' || db.settings.mode !== 'steps') return;
@@ -1189,17 +1193,17 @@ function checkinStep(ss, last) {
     eye = M ? 'Réveil' + (dayName ? ' · ' + dayName : '') : 'Ta journée' + (dayName ? ' · ' + dayName : '');
     q = M ? 'Comment tu te réveilles ?' : 'Comment était ta journée ?';
     hero = heroAv(ci.fmt === 'cloud' || ci.fmt === 'grid' || ci.fmt === 'duel' ? 104 : 140, st.av);
-    hint = { slider: 'Glisse pour te situer', faces: 'Touche celle qui te ressemble', baro: 'Ta météo intérieure', cloud: 'Touche tous les mots qui te parlent', grid: 'En haut, pleine d’énergie ; en bas, à plat', duel: 'Place-toi entre les deux' }[ci.fmt] || '';
+    hint = { slider: '', faces: '', baro: 'Ta météo intérieure', cloud: 'Touche tous les mots qui te parlent', grid: 'En haut, pleine d’énergie ; en bas, à plat', duel: 'Place-toi entre les deux' }[ci.fmt] || '';
     ctl = moodBlock(true);
   } else if (s === 'night') {
     eye = 'Nuit'; q = 'Et ta nuit, alors ?'; hero = heroAv(104, st.av); hint = 'Comment tu as dormi ?';
     ctl = '<div class="vlist">' + SLEEP.map(([l, v]) => `<button class="vitem${onCls(ci.sleep === v)}" onclick="setSingle('sleep',${v})">${esc(l)}</button>`).join('') + '</div>';
   } else if (s === 'dreams') {
     eye = 'Nuit'; q = 'Des rêves cette nuit ?'; hero = heroAv(96, st.av);
-    ctl = '<div class="ptiles" style="--n:2;width:min(100%,300px);margin:0 auto">' + DREAM.map(([l, v]) => `<button class="ptile coussin dtile${onCls(ci.dream === v)}" onclick="setSingle('dream',${J(v)})">${DREAM_ICO[v] || ''}<span>${esc(l.replace('rêves mais pas de souvenir', 'oubliés').replace('pas de rêve', 'aucun').replace('beaux rêves', 'beaux rêves').replace('rêves bizarres', 'bizarres'))}</span></button>`).join('') + '</div>';
+    ctl = '<div class="ptiles" style="--n:2;width:min(100%,236px);margin:0 auto;gap:10px">' + DREAM.map(([l, v]) => `<button class="ptile coussin dtile${onCls(ci.dream === v)}" onclick="setSingle('dream',${J(v)})">${DREAM_ICO[v] || ''}<span>${esc(l.replace('rêves mais pas de souvenir', 'oubliés').replace('pas de rêve', 'aucun').replace('beaux rêves', 'beaux rêves').replace('rêves bizarres', 'bizarres'))}</span></button>`).join('') + '</div>';
   } else if (s === 'energy') {
     eye = 'Énergie'; q = M ? 'Ta batterie ce matin ?' : 'Ta batterie ce soir ?'; hint = 'Fais glisser le long de la jauge';
-    ctl = `<div class="gauge dialw" onpointerdown="dialStart(event)" onpointermove="dialMove(event)" onpointerup="dialEnd(event)" onpointercancel="dialEnd(event)" onkeydown="dialKey(event)">${gaugeSVG(ci.energyPct)}<span class="gav">${heroAv(112, st.av)}</span></div>`;
+    ctl = `<div class="gauge dialw" onpointerdown="dialStart(event)" onpointermove="dialMove(event)" onpointerup="dialEnd(event)" onpointercancel="dialEnd(event)" onkeydown="dialKey(event)">${gaugeSVG(ci.energyPct)}<span class="gav">${heroAv(112, st.av)}</span></div><div class="gword"><span class="ci-pill" id="ci-pill" data-hint="">${esc(st.pill)}</span></div>`;
     hero = '';
   } else if (s === 'recap') {
     const t = recapTone();
@@ -1207,13 +1211,13 @@ function checkinStep(ss, last) {
     hero = heroAv(140, st.av);
     const mw = ci.mood != null ? (ci.fmt === 'cloud' || ci.fmt === 'duel' ? WORDS[Math.round(ci.mood) - 1] : ci.word || WORDS[Math.round(ci.mood) - 1]) : '–';
     const row = (k, v, c) => `<div class="rrow"><span>${k}</span><b class="rtag" style="background:${c}">${esc(v)}</b></div>`;
-    ctl = '<div class="rlist">' + row('Humeur', mw, ci.mood != null ? moodColor(ci.mood) : '#eee') + row('Nuit', ci.sleep != null ? sleepLabel(ci.sleep) : '–', ci.sleep != null ? moodColor(ci.sleep) : '#eee') + (ci.dream && ci.dream !== 'aucun' ? row('Rêves', (DREAM.find((d) => d[1] === ci.dream) || [''])[0], 'rgba(255,255,255,.8)') : '') + row('Énergie', ci.energy ? ENERGY[ci.energy - 1] : '–', ci.energyPct != null ? energyColor(ci.energyPct) : '#eee') + `</div><div class="ci-day">${esc(recapDay())}</div>`;
+    ctl = '<div class="rlist">' + row('Humeur', mw, ci.mood != null ? pastel(moodColor(ci.mood)) : '#eee') + row('Nuit', ci.sleep != null ? sleepLabel(ci.sleep) : '–', ci.sleep != null ? pastel(moodColor(ci.sleep)) : '#eee') + (ci.dream && ci.dream !== 'aucun' ? row('Rêves', (DREAM.find((d) => d[1] === ci.dream) || [''])[0], 'rgba(255,255,255,.8)') : '') + row('Énergie', ci.energy ? ENERGY[ci.energy - 1] : '–', ci.energyPct != null ? pastel(energyColor(ci.energyPct)) : '#eee') + `</div><div class="ci-day">${esc(recapDay())}</div>`;
   } else {
     eye = 'Ta journée' + (dayName ? ' · ' + dayName : ''); q = '';
     hero = heroAv(84, st.av); ctl = stepBlock(s);
   }
   const optional = ['emotions', 'day', 'body', 'dreams'].includes(s);
-  const showPill = ['mood', 'night', 'energy'].includes(s);
+  const showPill = ['mood', 'night'].includes(s);
   const chev = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
   const cross = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   const arrow = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
@@ -1264,7 +1268,7 @@ function stepComplete() {
   return false;
 }
 // ---------- Roue d'énergie : rouge (à plat) → vert (chargée) ----------
-function energyColor(p) {
+function energyColor(p) { return moodColor(1 + 5 * Math.max(0, Math.min(1, p)));
   const st = [[0, [255, 107, 107]], [0.35, [255, 170, 102]], [0.6, [255, 214, 102]], [1, [76, 201, 138]]];
   for (let i = 1; i < st.length; i++) if (p <= st[i][0]) { const [a, ca] = st[i - 1], [b, cb] = st[i]; const k = (p - a) / (b - a); return 'rgb(' + ca.map((x, j) => Math.round(x + (cb[j] - x) * k)).join(',') + ')'; }
   return 'rgb(76,201,138)';
