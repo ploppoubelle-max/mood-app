@@ -62,12 +62,15 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .seg button{border:none;background:none;min-height:36px;padding:0 14px;border-radius:9px;font-size:14px}
 .seg button.on{background:#fff;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .week{display:flex;flex-direction:column}
-.wk{display:grid;grid-template-columns:62px 14px 44px 1fr;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line)}
+.wk{display:grid;grid-template-columns:62px 14px 30px 1fr 14px;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line)}
 .wk:last-child{border-bottom:none}.wk.today{background:#f6f2fb;border-radius:10px}
 .wk-d{display:flex;flex-direction:column;font-size:14px;text-transform:capitalize}
-.wk-dots{display:flex;gap:0}
-.dotb{background:none;border:none;padding:0;width:22px;height:40px;display:flex;align-items:center;justify-content:center}
-.catch{display:block;background:none;border:1.5px solid var(--line);border-radius:16px;min-height:32px;padding:0 12px;font-size:13px;margin-top:2px}
+.wk-dots{display:flex;gap:4px}
+.catch{display:inline-block;background:var(--acc2);color:var(--ink);border-radius:12px;padding:3px 10px;font-size:13px;font-weight:600;margin-top:2px}
+button.wk{width:100%;background:none;border:none;border-bottom:1px solid var(--line);text-align:left;font:inherit;color:inherit;min-height:56px}
+button.wk:active{background:#f1ece3}
+.wk-go{color:var(--mute);font-size:22px}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:15px;padding:2px 0}.kv span:last-child{text-align:right}
 .dot{width:12px;height:12px;border-radius:6px;background:var(--c,#fff);border:1px solid var(--c,#d6d0c4)}
 .dot.m{background:repeating-linear-gradient(45deg,#cfc8bb 0 2px,#f1ece3 2px 4px);border-color:#cfc8bb}
 .stack{display:flex;flex-direction:column;gap:8px}.stack .chip{text-align:left;padding:0 16px}
@@ -242,7 +245,7 @@ let ui = { screen: 'home', toast: '' };
 
 let lastView = '';
 function render() {
-  const fns = { home, checkin, done, event, settings, journal, onboarding };
+  const fns = { home, checkin, done, event, settings, journal, onboarding, day: dayScreen };
   $app.innerHTML = fns[ui.screen]();
   // On ne remonte en haut que si l'écran ou l'étape change, pas quand on touche un choix
   const key = ui.screen + (ui.screen === 'checkin' && ci ? ':' + ci.step : '');
@@ -285,23 +288,45 @@ function weekView(today) {
   let rows = '';
   for (let i = 0; i < 7; i++) {
     const ds = addDays(monday, i); const e = db.entries[ds] || {}; const cd = cycleDay(ds); const future = ds > today;
-    const dot = (r, kind) => {
-      const cls = 'dot ' + (r ? moodClass(r.mood) : future || ds === today ? '' : 'm');
-      if (future) return '<span class="dotb"><span class="' + cls + '"></span></span>';
-      const lbl = (r ? 'Modifier' : 'Rattraper') + ' le ' + (kind === 'morning' ? 'matin' : 'soir') + ' du ' + parse(ds).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric' });
-      return '<button class="dotb" aria-label="' + esc(lbl) + '" onclick="startCheckin(\'' + kind + '\',\'' + ds + '\')"><span class="' + cls + '"></span></button>';
-    };
-    const missingEve = !future && ds < today && !e.evening;
+    const dot = (r) => '<span class="dot ' + (r ? moodClass(r.mood) : future || ds === today ? '' : 'm') + '"></span>';
+    const missing = !future && (!e.evening || !e.morning) && ds < today;
     const words = [e.morning && e.morning.word, e.evening && e.evening.word].filter(Boolean).join(' → ');
-    const mk = moonMark(ds);
-    rows += `<div class="wk ${ds === today ? 'today' : ''}">
+    const inner = `
       <div class="wk-d"><b>${parse(ds).toLocaleDateString('fr-FR', { weekday: 'short' })} ${parse(ds).getDate()}</b><span class="mute small">${cd ? 'J' + cd : ''}</span></div>
-      <div class="wk-m">${MOON_ICON[mk] || ''}</div>
-      <div class="wk-dots">${dot(e.morning, 'morning')}${dot(e.evening, 'evening')}</div>
-      <div class="wk-w small">${esc(words)}${missingEve ? `<button class="catch" onclick="startCheckin('evening','${ds}')">Rattraper</button>` : ''}${e.weather ? '<div class="mute">' + esc(e.weather.label) + ', ' + e.weather.temp + ' °C</div>' : ''}</div>
-    </div>`;
+      <div class="wk-m">${MOON_ICON[moonMark(ds)] || ''}</div>
+      <div class="wk-dots">${dot(e.morning)}${dot(e.evening)}</div>
+      <div class="wk-w small">${esc(words)}${missing ? '<span class="catch">' + (e.morning || e.evening ? 'Compléter' : 'Rattraper') + '</span>' : ''}</div>
+      <div class="wk-go" aria-hidden="true">${future ? '' : '›'}</div>`;
+    rows += future ? `<div class="wk">${inner}</div>` : `<button class="wk ${ds === today ? 'today' : ''}" onclick="go('day',{date:'${ds}'})">${inner}</button>`;
   }
-  return '<div class="week">' + rows + '</div><div class="mute small">Point de gauche : matin, de droite : soir. Touche un point pour le remplir ou le modifier.</div>';
+  return '<div class="week">' + rows + '</div><div class="mute small">Point de gauche : matin, de droite : soir. Touche un jour pour voir le détail ou le rattraper.</div>';
+}
+
+// ---------- Fiche d'un jour ----------
+function lbl(list, v) { const f = list.find((x) => x[1] === v); return f ? f[0] : ''; }
+function dayScreen() {
+  const ds = ui.date; const e = db.entries[ds] || {}; const today = moment().date; const cd = cycleDay(ds);
+  const m = e.morning, ev = e.evening;
+  const line = (k, v) => (v || v === 0 ? '<div class="kv"><span class="mute">' + k + '</span><span>' + esc(v) + '</span></div>' : '');
+  const lvl = (v) => (v ? LEVELS[v - 1] : '');
+  let mBody = '', eBody = '';
+  if (m) mBody = line('Humeur', m.word) + line('Nuit', lbl(SLEEP, m.sleep)) + line('Rêves', lbl(DREAM, m.dream)) + line('Énergie', m.energy ? ENERGY[m.energy - 1] : '');
+  if (ev) {
+    const r = ev.rot && ROTATING.find((x) => x[0] === ev.rot.key);
+    eBody = line('Humeur', ev.word) + line('Humeurs', ev.fmt !== 'cloud' && ev.emotions && ev.emotions.length ? ev.emotions.join(', ') : '') + line('Tension', lvl(ev.tension)) + line('Irritabilité', lvl(ev.irrit)) +
+      line('Corps', ev.body && ev.body.length ? ev.body.join(', ') : '') + (r && ev.rot.val ? line(r[1], lvl(ev.rot.val)) : '') + line('Hauts et bas', ev.tags && ev.tags.length ? ev.tags.join(', ') : '') +
+      line('Café', ev.coffee ? ev.coffee + ' tasse' + (ev.coffee > 1 ? 's' : '') : '') + line('Bouffe', ev.food && ev.food.length ? ev.food.join(', ') : '');
+  }
+  const part = (kind, title, rec, body) => `<div class="card"><div class="label"><span>${title}</span><span>${rec ? '<span class="dot ' + moodClass(rec.mood) + '" style="display:inline-block;vertical-align:middle"></span>' : ''}</span></div>
+    ${rec ? body : '<div class="mute">Rien de noté.</div>'}
+    <button class="btn ${rec ? '' : 'primary'}" onclick="startCheckin('${kind}','${ds}')">${rec ? 'Modifier' : (ds === today ? 'Remplir' : 'Rattraper')} le ${kind === 'morning' ? 'matin' : 'soir'}</button></div>`;
+  return `
+  <div class="top"><button class="link" onclick="go('home')">Retour</button></div>
+  <h2 class="cap">${esc(parse(ds).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))}</h2>
+  <div class="mute">${cd ? 'Jour ' + cd + ' du cycle · ' : ''}${esc(moonText(ds))}${e.weather ? ' · ' + esc(e.weather.label) + ', ' + e.weather.temp + ' °C' : ''}</div>
+  ${part('morning', 'Matin', m, mBody)}
+  ${part('evening', 'Soir', ev, eBody)}
+  ${e.events && e.events.length ? '<div class="card"><div class="label"><span>Événements</span><span></span></div><div>' + esc(e.events.join(', ')) + '</div></div>' : ''}`;
 }
 
 function home() {
