@@ -169,6 +169,11 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .ci-sub{font-size:13px;font-weight:600;color:var(--mute);text-align:center;margin-top:4px}
 .gauge{position:relative;width:300px;height:276px;touch-action:none;cursor:pointer;margin:0 auto;align-self:center}
 .gauge svg{width:100%;height:100%}
+.jar{position:relative;width:232px;height:232px;background:rgba(255,255,255,.55);flex:none}
+.cube{position:absolute;width:29px;height:29px;transform:rotate(var(--r))}
+.cube.drop{animation:cubedrop .55s cubic-bezier(.3,1.5,.5,1) both}
+.cube.out{transition:transform .25s,opacity .25s;transform:translateY(-30px) rotate(var(--r)) scale(.6);opacity:0}
+@keyframes cubedrop{from{transform:translateY(-220px) rotate(calc(var(--r) * -3));opacity:0}60%{opacity:1}to{transform:rotate(var(--r))}}
 .gword{text-align:center;min-height:96px}.gword h3{font-family:var(--titre);font-weight:400;font-size:26px;line-height:1.15;margin:0 0 6px}.gword p{margin:0 auto;color:var(--mute);font-size:15px;max-width:280px}
 .gauge svg{position:absolute;inset:0}
 .gauge .gav{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
@@ -295,7 +300,7 @@ button.wk:active{background:#f7ede4}
 <script src="lottie.min.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'V0.54'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.55'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -1001,7 +1006,7 @@ function periodToday() {
 
 // ---------- Check-in pas à pas ----------
 let ci = null;
-const STEPS = { morning: ['mood', 'night', 'dreams', 'energy', 'recap'], evening: ['mood', 'period', 'emotions', 'tension', 'body', 'rotating', 'day'] };
+const STEPS = { morning: ['mood', 'night', 'dreams', 'energy', 'charge', 'recap'], evening: ['mood', 'period', 'emotions', 'tension', 'body', 'rotating', 'day'] };
 // On parle des règles si elles sont notées, attendues (fin de cycle) ou en cours (début de cycle)
 function periodRelevant() {
   if (ci.kind !== 'evening') return false;
@@ -1009,7 +1014,7 @@ function periodRelevant() {
   const cd = cycleDay(ci.date); const len = cycleLen();
   return (cd && cd >= len - 3) || (cd && cd <= 7 && isPeriod(addDays(ci.date, -1)));
 }
-function steps() { return STEPS[ci.kind].filter((s) => !(s === 'emotions' && ci.fmt === 'cloud') && !(s === 'period' && !ci.showPeriod) && !((s === 'recap' || s === 'dreams') && db.settings.mode !== 'steps')); }
+function steps() { return STEPS[ci.kind].filter((s) => !(s === 'emotions' && ci.fmt === 'cloud') && !(s === 'period' && !ci.showPeriod) && !((s === 'recap' || s === 'dreams' || s === 'charge') && db.settings.mode !== 'steps')); }
 
 function startCheckin(kind, date) {
   const mo = moment(); const d = date || mo.date;
@@ -1022,7 +1027,7 @@ function startCheckin(kind, date) {
   // Nuage d'émotions : 12 mots mélangés, équilibrés entre bien / neutre / dur
   const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((x) => x[1]);
   const pos = shuffle(EMOTIONS.filter((x) => x[1] >= 5)).slice(0, 3), mid = shuffle(EMOTIONS.filter((x) => x[1] === 3 || x[1] === 4)).slice(0, 3), neg = shuffle(EMOTIONS.filter((x) => x[1] <= 2)).slice(0, 3);
-  ci = Object.assign({ mood: null, word: '', emotions: [], energy: null, sleep: null, dream: '', tension: null, irrit: null, body: [], rotVal: null, tags: [], coffee: 0, food: [], duel: {} }, prev ? structuredClone(prev) : {});
+  ci = Object.assign({ mood: null, word: '', emotions: [], energy: null, sleep: null, dream: '', tension: null, irrit: null, body: [], rotVal: null, tags: [], coffee: 0, food: [], duel: {}, charge: null }, prev ? structuredClone(prev) : {});
   Object.assign(ci, { kind, date: d, step: 0, fmt, scaleStyle, periodAns: isPeriod(d) ? true : null, pflow: prev && prev.period ? prev.period.flow : null, ppain: prev && prev.period ? prev.period.pain : null, psym: prev && prev.period ? prev.period.symptoms || [] : [], rot: prev && prev.rot ? prev.rot.key : ROTATING[db.rotIdx][0], cloud: [...pos, ...mid, ...neg].sort((a, b) => b[1] - a[1]), duel: {} });
   if (prev && prev.rot) ci.rotVal = prev.rot.val;
   ci.showPeriod = periodRelevant();
@@ -1150,6 +1155,24 @@ const animOfEnergy = (p) => p == null ? 4 : p < 0.2 ? 2 : p < 0.45 ? 3 : p < 0.6
 const ENERGY_DESC = ['Le corps demande du repos, vas-y tout doux.', 'Peu de réserve ce matin, garde de la marge.', 'Juste assez pour avancer, sans forcer.', 'Une énergie correcte pour ta journée.', 'De quoi faire de belles choses aujourd’hui.', 'Batterie à fond, profite de l’élan.'];
 const DREAM_VAL = { aucun: 3.5, oublies: 3.5, beaux: 6, bizarres: 2, recurrent: 2.6, cauchemars: 1 };
 const sleepCol = (v) => moodColor(v <= 2.5 ? 1 : v <= 3 ? 2 : v);
+const CHARGE = ['toute légère', 'tranquille', 'bien remplie', 'chargée', 'très chargée', 'au bord de la saturation'];
+const CHARGE_DESC = ['Rien qui pèse, la tête est libre.', 'Quelques trucs en tête, rien de lourd.', 'Une journée pleine, mais ça se gère.', 'Beaucoup de choses à penser en même temps.', 'Ça s’empile, pense à souffler entre deux.', 'Trop plein : le moindre truc en plus peut déborder.'];
+// le coussin se remplit de petits cubes, du bas vers le haut
+function jarCubes(n, from) {
+  const tot = n * 6; let h = '';
+  for (let i = 0; i < tot; i++) {
+    const r = Math.floor(i / 6), c = i % 6, rot = ((i * 37) % 17) - 8;
+    const col = moodColor(6 - r);
+    h += `<i class="cube coussin${i >= from * 6 ? ' drop' : ''}" style="left:${12 + c * 33 + (r % 2) * 6}px;bottom:${12 + r * 33}px;--r:${rot}deg;background:${col};animation-delay:${i >= from * 6 ? (i - from * 6) * 0.04 : 0}s"></i>`;
+  }
+  return h;
+}
+function chargeSet(v) {
+  const was = ci.charge || 0; if (was === v) return; ci.charge = v; haptic(); snd('tick');
+  const j = document.getElementById('jar'); if (j) { if (v > was) j.insertAdjacentHTML('beforeend', jarCubes(v, was).split('<i').slice(1 + was * 6).map((x) => '<i' + x).join('')); else [...j.children].slice(v * 6).forEach((el) => { el.classList.add('out'); setTimeout(() => el.remove(), 260); }); }
+  document.getElementById('c-t').textContent = cap1(CHARGE[v - 1]); document.getElementById('c-d').textContent = CHARGE_DESC[v - 1];
+  ciLive();
+}
 const cap1 = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 function sleepLabel(v) { const x = SLEEP.find((s) => s[1] === v); return x ? x[0] : SLEEP_OLD[v] || ''; }
 function heroAv(size, idx) { return '<span class="ci-av" id="ci-av" data-i="' + idx + '">' + avatarHTML(size, null, idx).replace('class="avatar"', 'class="avatar nobg"') + '</span>'; }
@@ -1157,6 +1180,7 @@ function heroAv(size, idx) { return '<span class="ci-av" id="ci-av" data-i="' + 
 function ciState() {
   const s = steps()[ci.step];
   if (s === 'night') return { col: ci.sleep != null ? sleepCol(ci.sleep) : null, av: animOfSleep(ci.sleep), pill: ci.sleep != null ? sleepLabel(ci.sleep) : '' };
+  if (s === 'charge') return { col: ci.charge != null ? moodColor(7 - ci.charge) : null, av: ci.charge == null ? 4 : [6, 5, 4, 3, 1, 2][ci.charge - 1], pill: '' };
   if (s === 'dreams') return { col: ci.dream ? moodColor(DREAM_VAL[ci.dream] || 3.5) : ci.sleep != null ? sleepCol(ci.sleep) : null, av: ci.dream === 'cauchemars' ? 1 : ci.dream === 'beaux' ? 6 : animOfSleep(ci.sleep), pill: '' };
   if (s === 'energy') return { col: ci.energyPct != null ? energyColor(ci.energyPct) : null, av: animOfEnergy(ci.energyPct), pill: ci.energy ? ENERGY[ci.energy - 1] : '' };
   if (s === 'recap') { const t = recapTone(); return { col: moodColor(t), av: animOfMood(t), pill: '' }; }
@@ -1172,9 +1196,10 @@ function ciLive() {
   const a = document.getElementById('ci-av');
   if (a && +a.dataset.i !== st.av) { const sz = parseInt(a.firstElementChild.style.width, 10); const n = document.createElement('span'); n.innerHTML = heroAv(sz, st.av); const el = n.firstElementChild; a.replaceWith(el); mountOne(el.querySelector('.avatar')); }
 }
-function recapTone() { const v = [ci.mood, ci.sleep, ci.energy].filter((x) => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 4; }
+function recapTone() { const v = [ci.mood, ci.sleep, ci.energy, ci.charge != null ? 7 - ci.charge : null].filter((x) => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 4; }
 function recapDay() {
   if (ci.energy != null && ci.energy <= 2) return 'Batterie basse : garde de la marge aujourd’hui, pas de marathon.';
+  if (ci.charge != null && ci.charge >= 5) return 'Grosse charge aujourd’hui : choisis 3 priorités, le reste peut attendre.';
   if (ci.sleep != null && ci.sleep <= 3) return 'La nuit a été compliquée : une vraie pause au calme te fera du bien.';
   if (ci.mood != null && ci.mood <= 2.5) return 'Sois douce avec toi, la journée peut démarrer lentement.';
   if (recapTone() >= 4.8) return 'Profite de l’élan pour ce qui te tient à cœur.';
@@ -1211,13 +1236,19 @@ function checkinStep(ss, last) {
     eye = 'Énergie'; q = M ? 'Ta batterie ce matin ?' : 'Ta batterie ce soir ?'; hint = 'Fais glisser le long de la jauge';
     hero = `<div class="gauge dialw" onpointerdown="dialStart(event)" onpointermove="dialMove(event)" onpointerup="dialEnd(event)" onpointercancel="dialEnd(event)" onkeydown="dialKey(event)">${gaugeSVG(ci.energyPct)}<span class="gav">${heroAv(130, st.av)}</span></div>`;
     ctl = `<div class="gword"><h3 id="g-t">${esc(ci.energy ? cap1(ENERGY[ci.energy - 1]) : 'Ta batterie')}</h3><p id="g-d">${esc(ci.energy ? ENERGY_DESC[ci.energy - 1] : 'Fais glisser le rond le long de la jauge.')}</p></div>`;
+  } else if (s === 'charge') {
+    eye = 'Charge mentale'; q = 'Ta tête est chargée comment ?';
+    hero = `<div class="jar coussin" id="jar">${jarCubes(ci.charge || 0, 0)}</div>`;
+    const v = ci.charge || 3;
+    ctl = `<div class="gword"><h3 id="c-t">${esc(ci.charge ? cap1(CHARGE[ci.charge - 1]) : 'Ta charge du jour')}</h3><p id="c-d">${esc(ci.charge ? CHARGE_DESC[ci.charge - 1] : 'Glisse pour remplir le coussin.')}</p></div>
+      <div class="sl-stoic"><input type="range" min="1" max="6" step="1" value="${v}" style="--f:${(v - 1) / 5}" oninput="chargeSet(+this.value);this.style.setProperty('--f',(this.value-1)/5)" aria-label="Charge mentale"><div class="ends small mute"><span>Légère</span><span>Débordée</span></div></div>`;
   } else if (s === 'recap') {
     const t = recapTone();
     eye = 'Ce matin'; q = t <= 2.3 ? 'Un réveil tout en douceur' : t <= 3.6 ? 'Un matin à ton rythme' : t <= 4.8 ? 'Un bon petit matin' : 'Un réveil plein d’élan';
     hero = heroAv(140, st.av);
     const mw = ci.mood != null ? (ci.fmt === 'cloud' || ci.fmt === 'duel' ? WORDS[Math.round(ci.mood) - 1] : ci.word || WORDS[Math.round(ci.mood) - 1]) : '–';
     const row = (k, v, c) => `<div class="rrow"><span>${k}</span><b class="rtag" style="background:${c}">${esc(v)}</b></div>`;
-    ctl = '<div class="rlist">' + row('Humeur', mw, ci.mood != null ? pastel(moodColor(ci.mood)) : '#eee') + row('Nuit', ci.sleep != null ? sleepLabel(ci.sleep) : '–', ci.sleep != null ? pastel(sleepCol(ci.sleep)) : '#eee') + (ci.dream && ci.dream !== 'aucun' ? row('Rêves', (DREAM.find((d) => d[1] === ci.dream) || [''])[0], pastel(moodColor(DREAM_VAL[ci.dream] || 3.5))) : '') + row('Énergie', ci.energy ? ENERGY[ci.energy - 1] : '–', ci.energyPct != null ? pastel(energyColor(ci.energyPct)) : '#eee') + `</div><div class="ci-day">${esc(recapDay())}</div>`;
+    ctl = '<div class="rlist">' + row('Humeur', mw, ci.mood != null ? pastel(moodColor(ci.mood)) : '#eee') + row('Nuit', ci.sleep != null ? sleepLabel(ci.sleep) : '–', ci.sleep != null ? pastel(sleepCol(ci.sleep)) : '#eee') + (ci.charge ? row('Charge', CHARGE[ci.charge - 1], pastel(moodColor(7 - ci.charge))) : '') + (ci.dream && ci.dream !== 'aucun' ? row('Rêves', (DREAM.find((d) => d[1] === ci.dream) || [''])[0], pastel(moodColor(DREAM_VAL[ci.dream] || 3.5))) : '') + row('Énergie', ci.energy ? ENERGY[ci.energy - 1] : '–', ci.energyPct != null ? pastel(energyColor(ci.energyPct)) : '#eee') + `</div><div class="ci-day">${esc(recapDay())}</div>`;
   } else {
     eye = 'Ta journée' + (dayName ? ' · ' + dayName : ''); q = '';
     hero = heroAv(84, st.av); ctl = stepBlock(s);
@@ -1361,7 +1392,7 @@ function ciBack() { if (db.settings.mode === 'steps' && ci.step > 0) { ci.step--
 function ciFinish() {
   const before = totalCheckins(); const e = entry(ci.date); const kind = ci.kind; const today = moment().date;
   const rec = { t: new Date().toISOString(), late: ci.date !== today, fmt: ci.fmt, scaleStyle: ci.scaleStyle, mood: ci.mood, word: ci.word || (ci.mood ? WORDS[Math.round(ci.mood) - 1] : ''), emotions: ci.emotions, duel: ci.fmt === 'duel' ? ci.duel : undefined };
-  if (kind === 'morning') Object.assign(rec, { sleep: ci.sleep, dream: ci.dream || null, energy: ci.energy, energyPct: ci.energyPct != null ? Math.round(ci.energyPct * 100) / 100 : null });
+  if (kind === 'morning') Object.assign(rec, { sleep: ci.sleep, dream: ci.dream || null, energy: ci.energy, energyPct: ci.energyPct != null ? Math.round(ci.energyPct * 100) / 100 : null, charge: ci.charge });
   else Object.assign(rec, { energy: ci.fmt === 'grid' ? ci.energy : (e.evening && e.evening.energy) || null, tension: ci.tension, irrit: ci.irrit, body: ci.body, rot: { key: ci.rot, val: ci.rotVal }, tags: ci.tags, coffee: ci.coffee, food: ci.food });
   if (kind === 'evening' && ci.showPeriod) {
     if (ci.periodAns === true) { setPeriod(ci.date, true); rec.period = { flow: ci.pflow, pain: ci.ppain, symptoms: ci.psym }; }
