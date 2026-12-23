@@ -147,7 +147,7 @@ button.wk:active{background:#f1ece3}
 <main id="app"></main>
 <script>
 'use strict';
-const APP_VERSION = 'V0.22'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.23'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -228,12 +228,30 @@ let weatherNow = null;
 async function fetchWeather() {
   const s = db.settings; if (s.lat == null) return null;
   try {
-    const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + s.lat + '&longitude=' + s.lon + '&current=temperature_2m,weather_code,cloud_cover,precipitation&daily=sunshine_duration,daylight_duration,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1';
+    const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + s.lat + '&longitude=' + s.lon + '&current=temperature_2m,weather_code,cloud_cover,precipitation&daily=sunshine_duration,daylight_duration,temperature_2m_max,temperature_2m_min,precipitation_sum,weather_code&timezone=auto&forecast_days=1';
     const r = await fetch(u); const j = await r.json();
-    weatherNow = { code: j.current.weather_code, label: WMO[j.current.weather_code] || 'Météo', temp: Math.round(j.current.temperature_2m), clouds: j.current.cloud_cover, precip: j.current.precipitation, sunH: Math.round((j.daily.sunshine_duration[0] || 0) / 360) / 10, dayH: Math.round((j.daily.daylight_duration[0] || 0) / 360) / 10, tmax: j.daily.temperature_2m_max[0], tmin: j.daily.temperature_2m_min[0] };
+    weatherNow = { code: j.current.weather_code, label: WMO[j.current.weather_code] || 'Météo', temp: Math.round(j.current.temperature_2m), clouds: j.current.cloud_cover, precip: j.current.precipitation, sunH: Math.round((j.daily.sunshine_duration[0] || 0) / 360) / 10, dayH: Math.round((j.daily.daylight_duration[0] || 0) / 360) / 10, tmax: j.daily.temperature_2m_max[0], tmin: j.daily.temperature_2m_min[0], precipDay: j.daily.precipitation_sum ? j.daily.precipitation_sum[0] : null, codeDay: j.daily.weather_code ? j.daily.weather_code[0] : null, city: s.city, at: new Date().toISOString() };
     const e = entry(moment().date); e.weather = weatherNow; save();
     return weatherNow;
   } catch (err) { return null; }
+}
+// Météo des jours passés : on complète chaque jour noté qui n'a pas sa météo (jusqu'à 90 jours en arrière),
+// pour pouvoir croiser plus tard humeur et météo même si l'app n'a pas été ouverte ce jour-là.
+async function backfillWeather() {
+  const s = db.settings; if (s.lat == null) return;
+  const today = moment().date; const days = Object.keys(db.entries).filter((d) => d < today && d >= addDays(today, -90) && !(db.entries[d].weather && db.entries[d].weather.tmax != null)).sort();
+  if (!days.length) return;
+  try {
+    const n = diffDays(today, days[0]);
+    const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + s.lat + '&longitude=' + s.lon + '&daily=weather_code,temperature_2m_max,temperature_2m_min,sunshine_duration,daylight_duration,precipitation_sum,cloud_cover_mean&timezone=auto&past_days=' + n + '&forecast_days=1';
+    const j = await (await fetch(u)).json(); const D = j.daily; if (!D || !D.time) return;
+    D.time.forEach((d, i) => {
+      if (!days.includes(d)) return;
+      const code = D.weather_code[i]; if (code == null) return;
+      db.entries[d].weather = { code, label: WMO[code] || 'Météo', temp: Math.round((D.temperature_2m_max[i] + D.temperature_2m_min[i]) / 2), tmax: D.temperature_2m_max[i], tmin: D.temperature_2m_min[i], sunH: Math.round((D.sunshine_duration[i] || 0) / 360) / 10, dayH: Math.round((D.daylight_duration[i] || 0) / 360) / 10, precip: D.precipitation_sum[i], clouds: D.cloud_cover_mean ? D.cloud_cover_mean[i] : null, city: s.city, src: 'jour' };
+    });
+    save();
+  } catch (err) { /* hors ligne : on réessaiera à la prochaine ouverture */ }
 }
 async function geocode(name) {
   const r = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=fr&name=' + encodeURIComponent(name));
@@ -879,7 +897,7 @@ function settings() {
 }
 async function saveCity() {
   const c = document.getElementById('st-c').value.trim(); if (!c) return;
-  try { const g = await geocode(c); if (!g) { alertMsg('Ville introuvable.'); return; } Object.assign(db.settings, { city: g.name, lat: g.latitude, lon: g.longitude }); save(); await fetchWeather(); go('home', { toast: 'Météo de ' + g.name + ' activée.' }); }
+  try { const g = await geocode(c); if (!g) { alertMsg('Ville introuvable.'); return; } Object.assign(db.settings, { city: g.name, lat: g.latitude, lon: g.longitude }); save(); await fetchWeather(); backfillWeather(); go('home', { toast: 'Météo de ' + g.name + ' activée.' }); }
   catch (e) { alertMsg('Pas de connexion, réessaie plus tard.'); }
 }
 function addPeriod() { const p = document.getElementById('st-p').value; if (!p || db.periods.includes(p)) return; db.periods.push(p); db.periods.sort(); save(); render(); }
@@ -902,7 +920,7 @@ function alertMsg(t) { ui.toast = t; go('home', { toast: t }); }
 
 // ---------- Démarrage ----------
 render();
-fetchWeather().then((w) => { if (w && ui.screen === 'home') render(); });
+fetchWeather().then((w) => { if (w && ui.screen === 'home') render(); backfillWeather(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && ui.screen === 'home') render(); });
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if ('serviceWorker' in navigator) {
