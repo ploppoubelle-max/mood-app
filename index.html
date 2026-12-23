@@ -180,8 +180,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .baro{display:flex;flex-direction:column;align-items:center;gap:2px;width:min(100%,300px);margin:0 auto}
 .baro-t{font-family:var(--titre);font-size:20px}.baro-t:empty{display:none}
 .ci-ctx{text-align:center;color:var(--mute);font-size:16px;line-height:1.4;margin:0 auto 6px;max-width:320px}
-.baro-d{width:100%;touch-action:none;cursor:pointer}
-.baro-e{display:flex;justify-content:space-between;align-items:baseline;width:100%;gap:8px;font-size:12px;color:var(--mute)}.baro-e b{font-size:16px;color:var(--ink);font-weight:600}
+.baro-d{width:100%;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none}.baro-d text{pointer-events:none}
+.baro-e{display:flex;justify-content:space-between;align-items:baseline;width:100%;gap:8px;font-size:12px;color:var(--mute);margin-top:-6px}.baro-e b{font-size:16px;color:var(--ink);font-weight:600}
 .jar{position:relative;width:232px;height:232px;background:rgba(255,255,255,.55);flex:none}
 .jar canvas{display:block}
 .cube{position:absolute;width:29px;height:29px;transform:rotate(var(--r))}
@@ -315,7 +315,7 @@ button.wk:active{background:#f7ede4}
 <script src="matter.min.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'V0.58'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.59'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -1035,9 +1035,11 @@ function startCheckin(kind, date) {
   const mo = moment(); const d = date || mo.date;
   const prev = (db.entries[d] || {})[kind];
   db.lastFmt = db.lastFmt || {};
-  const fmt = pick(MOOD_FMTS, db.lastFmt[kind]); db.lastFmt[kind] = fmt;
-  const scaleStyle = pick(SCALE_STYLES, db.lastScale); db.lastScale = scaleStyle;
-  db.rotIdx = ((db.rotIdx == null ? -1 : db.rotIdx) + 1) % ROTATING.length;
+  // en modification, on rejoue exactement le même parcours (même format, mêmes mots, même question du jour)
+  let fmt, scaleStyle;
+  if (prev && MOOD_FMTS.includes(prev.fmt)) { fmt = prev.fmt; scaleStyle = prev.scaleStyle || 'chips'; }
+  else { fmt = pick(MOOD_FMTS, db.lastFmt[kind]); db.lastFmt[kind] = fmt; scaleStyle = pick(SCALE_STYLES, db.lastScale); db.lastScale = scaleStyle; }
+  if (!prev) db.rotIdx = ((db.rotIdx == null ? -1 : db.rotIdx) + 1) % ROTATING.length;
   save();
   // Nuage d'émotions : 12 mots mélangés, équilibrés entre bien / neutre / dur
   const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((x) => x[1]);
@@ -1045,6 +1047,8 @@ function startCheckin(kind, date) {
   ci = Object.assign({ mood: null, word: '', emotions: [], energy: null, sleep: null, dream: '', tension: null, irrit: null, body: [], rotVal: null, tags: [], coffee: 0, food: [], duel: {}, charge: null }, prev ? structuredClone(prev) : {});
   Object.assign(ci, { kind, date: d, step: 0, fmt, scaleStyle, periodAns: isPeriod(d) ? true : null, pflow: prev && prev.period ? prev.period.flow : null, ppain: prev && prev.period ? prev.period.pain : null, psym: prev && prev.period ? prev.period.symptoms || [] : [], rot: prev && prev.rot ? prev.rot.key : ROTATING[db.rotIdx][0], cloud: [...pos, ...mid, ...neg].sort((a, b) => b[1] - a[1]), duel: {} });
   if (prev && prev.rot) ci.rotVal = prev.rot.val;
+  if (prev && prev.cloud && prev.cloud.length) ci.cloud = prev.cloud.map((w) => [w, emoValence(w)]).sort((a, b) => b[1] - a[1]);
+  else if (prev && prev.emotions && prev.emotions.length) { const sel = prev.emotions.slice(0, 9); ci.emotions = sel; ci.cloud = [...sel.map((w) => [w, emoValence(w)]), ...ci.cloud.filter((c) => !sel.includes(c[0]))].slice(0, 9).sort((a, b) => b[1] - a[1]); }
   ci.showPeriod = periodRelevant();
   go('checkin');
 }
@@ -1174,12 +1178,13 @@ const CHARGE = ['toute légère', 'tranquille', 'bien remplie', 'chargée', 'tr�
 const CHARGE_DESC = ['Rien qui pèse, la tête est libre.', 'Quelques trucs en tête, rien de lourd.', 'Une journée pleine, mais ça se gère.', 'Beaucoup de choses à penser en même temps.', 'Ça s’empile, pense à souffler entre deux.', 'Trop plein : le moindre truc en plus peut déborder.'];
 // Charge mentale : de gros blocs gris tombent et s'empilent pour de vrai (moteur physique Matter.js)
 const JAR = { eng: null, blocks: [], raf: 0, lastSnd: 0, lastHap: 0, W: 232, lid: null, press: 0 };
-function jarBlockSize(i) { const r = ((i * 9301 + 49297) % 233280) / 233280, r2 = ((i * 4253 + 1931) % 1000) / 1000; const big = [0, 3, 6, 9].includes(i % 10); return big ? [74 + r * 30, 58 + r2 * 22] : [26 + r * 34, 24 + r2 * 30]; }
+function jarBlockSize(i) { const r = ((i * 9301 + 49297) % 233280) / 233280, r2 = ((i * 4253 + 1931) % 1000) / 1000; const big = [0, 3, 7].includes(i % 9); return big ? [62 + r * 26, 52 + r2 * 20] : [30 + r * 30, 28 + r2 * 26]; }
+const JAR_N = [0, 1, 2, 4, 6, 9, 13];
 function jarDrop(i, instant) {
   const M = window.Matter; if (!M || !JAR.eng) return;
   const [w, h] = jarBlockSize(i); const x = 50 + ((i * 61) % 130), y = instant ? 190 - Math.floor(i / 2) * 42 : -60 - (i % 2) * 50;
   const b = M.Bodies.rectangle(x, y, w, h, { chamfer: { radius: Math.min(w, h) * 0.28 }, angle: ((i * 37) % 60 - 30) * Math.PI / 180, restitution: 0.08, friction: 0.6, frictionStatic: 0.9, density: 0.002 });
-  b.born = performance.now(); M.Composite.add(JAR.eng.world, b); JAR.blocks.push(b);
+  b.born = performance.now(); b.idx = i; M.Composite.add(JAR.eng.world, b); JAR.blocks.push(b);
 }
 function jarMount() {
   const M = window.Matter, cv = document.getElementById('jarc'); if (!M || !cv) return;
@@ -1196,21 +1201,20 @@ function jarMount() {
   });
   JAR.lid = M.Bodies.rectangle(W / 2, -200, W * 1.4, 160, { isStatic: true, chamfer: { radius: 40 } }); M.Composite.add(eng.world, JAR.lid);
   JAR.press = jarPressTarget(); JAR.pressNow = JAR.press;
-  for (let i = 0; i < (ci.charge || 0) * 2; i++) jarDrop(i, true);
+  for (let i = 0; i < JAR_N[ci.charge || 0]; i++) jarDrop(i, true);
   const ctx = cv.getContext('2d'); let last = performance.now();
   const loop = (t) => {
     if (!cv.isConnected) { M.Engine.clear(eng); JAR.eng = null; return; }
     // la pression suit la charge : le couvercle descend doucement, respire un peu quand c'est plein
-    JAR.pressNow += (JAR.press - JAR.pressNow) * 0.04;
-    const pr = JAR.pressNow, lidY = -200 + (pr > 0 ? 40 + pr * 115 : 0) + (pr > 0.6 ? Math.sin(t / 380) * 4 * pr : 0);
-    M.Body.setPosition(JAR.lid, { x: W / 2, y: lidY });
-    JAR.blocks.forEach((b) => { const want = 1 - 0.22 * pr, k = want / (b.sc || 1); if (Math.abs(k - 1) > 0.004) { M.Body.scale(b, k, k); b.sc = want; } });
+    // comme de la mousse : plus il y a de blocs, plus chacun rétrécit (en gardant ses proportions) pour que tout tienne serré
+    const live = JAR.blocks.filter((b) => !b.gone); const area = live.reduce((a, b) => { const [w, h] = jarBlockSize(b.idx); return a + w * h; }, 0);
+    const target = area ? Math.min(1.9, Math.sqrt((W * W * 0.62) / area)) : 1;
+    live.forEach((b) => { const cur = b.sc || 1, want = cur + (target - cur) * 0.05, k = want / cur; if (Math.abs(k - 1) > 0.002) { M.Body.scale(b, k, k); b.sc = want; } });
     M.Engine.update(eng, Math.min(32, t - last)); last = t;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, W);
     JAR.blocks.forEach((b) => {
       ctx.globalAlpha = b.gone ? Math.max(0, 1 - (t - b.gone) / 250) : 1;
-      const c = JAR.pressNow * 0.22 * Math.min(1, Math.max(0.3, b.position.y / W)), cx = b.position.x, cy = b.position.y;
-      ctx.beginPath(); b.vertices.forEach((p, k) => { const x = cx + (p.x - cx) * (1 + c * 0.7), y = cy + (p.y - cy) * (1 - c); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath();
+      ctx.beginPath(); b.vertices.forEach((p, k) => (k ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.closePath();
       ctx.fillStyle = '#cdc8c2'; ctx.fill();
     });
     ctx.globalAlpha = 1;
@@ -1222,33 +1226,35 @@ function jarPressTarget() { const n = ci.charge || 0; return n <= 3 ? 0 : (n - 3
 function chargeSet(v) {
   const was = ci.charge || 0; if (was === v) return; ci.charge = v; snd('tick');
   if (JAR.eng) {
-    if (v > was) for (let i = was * 2; i < v * 2; i++) setTimeout(() => jarDrop(i), (i - was * 2) * 170);
-    else { const M = window.Matter; JAR.blocks.slice(v * 2).forEach((b) => { b.gone = performance.now(); setTimeout(() => { M.Composite.remove(JAR.eng.world, b); JAR.blocks = JAR.blocks.filter((x) => x !== b); }, 250); }); }
+    if (v > was) for (let i = JAR_N[was]; i < JAR_N[v]; i++) setTimeout(() => jarDrop(i), (i - JAR_N[was]) * 170);
+    else { const M = window.Matter; JAR.blocks.slice(JAR_N[v]).forEach((b) => { b.gone = performance.now(); setTimeout(() => { M.Composite.remove(JAR.eng.world, b); JAR.blocks = JAR.blocks.filter((x) => x !== b); }, 250); }); }
   }
-  setTimeout(() => { JAR.press = jarPressTarget(); if (JAR.press > 0) haptic(); }, v > was ? 600 : 0);
   document.getElementById('c-t').textContent = cap1(CHARGE[v - 1]); document.getElementById('c-d').textContent = CHARGE_DESC[v - 1];
   ciLive();
 }
 // Baromètre à aiguille (tension, irritabilité…) : on fait tourner l'aiguille au doigt
 const baroGood = (key) => key === 'rotVal' && ['focus', 'confidence', 'patience', 'productivity', 'social', 'libido'].includes(ci.rot);
 function baroSVG(key, v) {
-  const good = baroGood(key);
-  let seg = ''; for (let i = 0; i < 6; i++) { const a0 = Math.PI * (1 - i / 6), a1 = Math.PI * (1 - (i + 1) / 6) + 0.03; const p = (a, r) => (100 + r * Math.cos(a)).toFixed(1) + ' ' + (100 - r * Math.sin(a)).toFixed(1);
-    seg += `<path d="M${p(a0, 84)} A84 84 0 0 1 ${p(a1, 84)} L${p(a1, 64)} A64 64 0 0 0 ${p(a0, 64)}Z" fill="${pastel(moodColor(good ? i + 1 : 6 - i), v != null && i + 1 <= v ? 0.05 : 0.6)}"/>`; }
-  const ang = v == null ? 90 : 180 - (v - 0.5) * 30;
-  return `<svg viewBox="0 0 200 112" width="100%" aria-hidden="true">${seg}<g id="bn-${key}" style="transform:rotate(${90 - ang}deg);transform-origin:100px 100px;transition:transform .35s cubic-bezier(.3,1.4,.5,1)"><path d="M100 30 L104 100 L96 100Z" fill="var(--ink)"/></g><circle cx="100" cy="100" r="9" fill="var(--ink)"/><circle cx="100" cy="100" r="3" fill="#fff"/></svg>`;
+  const good = baroGood(key), L = Math.PI * 80, f = v == null ? 0 : (v - 1) / 5, a = Math.PI * (1 - f);
+  const c0 = pastel(moodColor(good ? 1 : 6), 0.25), c1 = pastel(moodColor(good ? 6 : 1), 0.25), kc = moodColor(good ? v || 3 : 7 - (v || 3));
+  const kx = 100 + 80 * Math.cos(a), ky = 100 - 80 * Math.sin(a);
+  return `<svg viewBox="0 0 200 118" width="100%" aria-hidden="true"><defs><linearGradient id="bg-${key}" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="180" y2="0"><stop offset="0" stop-color="${c0}"/><stop offset="1" stop-color="${c1}"/></linearGradient></defs>
+    <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="rgba(43,37,64,.08)" stroke-width="16" stroke-linecap="round"/>
+    <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="url(#bg-${key})" stroke-width="16" stroke-linecap="round" stroke-dasharray="${(L * f).toFixed(1)} ${L.toFixed(1)}" opacity="${v == null ? 0 : 1}"/>
+    <circle cx="${kx.toFixed(1)}" cy="${ky.toFixed(1)}" r="13" fill="#fff" stroke="${v == null ? '#d9d2ea' : kc}" stroke-width="4"/>
+    <text x="100" y="92" text-anchor="middle" style="font-family:var(--titre);font-size:21px;fill:var(--ink)">${v ? esc(cap1(LEVELS[v - 1])) : ''}</text></svg>`;
 }
 function baro(key, title, lo, hi) {
   const v = ci[key];
-  return `<div class="baro"><div class="baro-t">${esc(title)}</div><div class="baro-d" role="slider" tabindex="0" aria-label="${esc(title)}" aria-valuemin="1" aria-valuemax="6" aria-valuenow="${v || 0}" onpointerdown="baroOn=${J(key)};baroSet(event)" onpointermove="if(baroOn)baroSet(event)" onpointerup="baroOn=null" onpointercancel="baroOn=null">${baroSVG(key, v)}</div><div class="baro-e"><span>${esc(lo)}</span><b id="bw-${key}">${v ? esc(LEVELS[v - 1]) : '&nbsp;'}</b><span>${esc(hi)}</span></div></div>`;
+  return `<div class="baro"><div class="baro-t">${esc(title)}</div><div class="baro-d" role="slider" tabindex="0" aria-label="${esc(title)}" aria-valuemin="1" aria-valuemax="6" aria-valuenow="${v || 0}" onpointerdown="baroOn=${J(key)};baroSet(event)" onpointermove="if(baroOn)baroSet(event)" onpointerup="baroOn=null" onpointercancel="baroOn=null">${baroSVG(key, v)}</div><div class="baro-e"><span>${esc(lo)}</span><span>${esc(hi)}</span></div></div>`;
 }
 let baroOn = null;
 function baroSet(ev) {
   const el = ev.currentTarget || ev.target.closest('.baro-d'); try { el.setPointerCapture(ev.pointerId); } catch (e) {}
-  const r = el.getBoundingClientRect(); const x = ev.clientX - r.left - r.width / 2, y = r.top + r.height * (100 / 112) - ev.clientY;
-  let a = Math.atan2(Math.max(0, y), x) * 180 / Math.PI; const v = Math.max(1, Math.min(6, Math.ceil((180 - a) / 30) || 1));
+  const r = el.getBoundingClientRect(); const x = ev.clientX - r.left - r.width / 2, y = r.top + r.height * (100 / 118) - ev.clientY;
+  const a = Math.atan2(Math.max(0, y), x) * 180 / Math.PI; const v = Math.max(1, Math.min(6, 1 + Math.round((180 - a) / 180 * 5)));
   const key = baroOn; if (!key || ci[key] === v) return; ci[key] = v; haptic(); snd('tick');
-  el.innerHTML = baroSVG(key, v); el.setAttribute('aria-valuenow', v); document.getElementById('bw-' + key).textContent = LEVELS[v - 1];
+  el.innerHTML = baroSVG(key, v); el.setAttribute('aria-valuenow', v);
 }
 const cap1 = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 function sleepLabel(v) { const x = SLEEP.find((s) => s[1] === v); return x ? x[0] : SLEEP_OLD[v] || ''; }
@@ -1475,7 +1481,7 @@ function ciNext() { ci.step = Math.min(steps().length - 1, ci.step + 1); render(
 function ciBack() { if (db.settings.mode === 'steps' && ci.step > 0) { ci.step--; render(); } else go('home'); }
 function ciFinish() {
   const before = totalCheckins(); const e = entry(ci.date); const kind = ci.kind; const today = moment().date;
-  const rec = { t: new Date().toISOString(), late: ci.date !== today, fmt: ci.fmt, scaleStyle: ci.scaleStyle, mood: ci.mood, word: ci.word || (ci.mood ? WORDS[Math.round(ci.mood) - 1] : ''), emotions: ci.emotions, duel: ci.fmt === 'duel' ? ci.duel : undefined };
+  const rec = { t: new Date().toISOString(), late: ci.date !== today, fmt: ci.fmt, scaleStyle: ci.scaleStyle, mood: ci.mood, word: ci.word || (ci.mood ? WORDS[Math.round(ci.mood) - 1] : ''), emotions: ci.emotions, duel: ci.fmt === 'duel' ? ci.duel : undefined, cloud: ci.fmt === 'cloud' ? ci.cloud.map((c) => c[0]) : undefined };
   if (kind === 'morning') Object.assign(rec, { sleep: ci.sleep, dream: ci.dream || null, energy: ci.energy, energyPct: ci.energyPct != null ? Math.round(ci.energyPct * 100) / 100 : null, charge: ci.charge });
   else Object.assign(rec, { energy: ci.fmt === 'grid' ? ci.energy : (e.evening && e.evening.energy) || null, tension: ci.tension, irrit: ci.irrit, body: ci.body, rot: { key: ci.rot, val: ci.rotVal }, tags: ci.tags, coffee: ci.coffee, food: ci.food });
   if (kind === 'evening' && ci.showPeriod) {
