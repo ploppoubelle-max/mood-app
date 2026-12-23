@@ -68,7 +68,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .wt.fut{background:#e9e3dc;color:#8a8494}
 .wt.today .wt-n{background:var(--ink);color:#fff;border-radius:9px;padding:0 5px}
 .wt-half{width:6px;height:6px;border-radius:50%;background:var(--acc)}
-.sheet.enter{animation:sheetIn .42s cubic-bezier(.2,.9,.25,1)}
+.sheet.enter{animation:sheetIn .44s cubic-bezier(.3,.7,.2,1)}
 .sheet.leave{animation:sheetOut .23s ease-in forwards}
 .backdrop.enter{animation:fadeIn .3s ease-out}
 .backdrop.leave{animation:fadeOut .23s ease-in forwards}
@@ -76,11 +76,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes sheetOut{to{transform:translateY(100%)}}
 @keyframes fadeIn{from{opacity:0}}
 @keyframes fadeOut{to{opacity:0}}
-#app.screen-in{animation:.34s cubic-bezier(.2,.8,.25,1) both}
-#app.from-right{animation-name:fromRight}
-#app.from-left{animation-name:fromLeft}
-@keyframes fromRight{from{opacity:0;transform:translateX(40px)}}
-@keyframes fromLeft{from{opacity:0;transform:translateX(-40px)}}
+#app{position:relative;z-index:2}
+.ghost{position:fixed;z-index:1;pointer-events:none;margin:0;max-width:480px;min-height:0;box-sizing:border-box}
+.ghost.out-left{animation:outLeft .44s cubic-bezier(.3,.7,.2,1) forwards}
+.ghost.out-right{z-index:5;animation:outRight .44s cubic-bezier(.3,.7,.2,1) forwards}
+#app.in-right{animation:inRight .44s cubic-bezier(.3,.7,.2,1)}
+#app.in-left{animation:inLeft .44s cubic-bezier(.3,.7,.2,1)}
+@keyframes outLeft{to{transform:translateX(-35%);opacity:.0}}
+@keyframes outRight{to{transform:translateX(100%)}}
+@keyframes inRight{from{transform:translateX(100%)}}
+@keyframes inLeft{from{transform:translateX(-35%);opacity:0}}
 html,body{overflow-x:hidden}
 .wt,.btn,.chip,.sheetopt,.tab,.avcard,.mycycle{transition:transform .15s ease}
 .wt:active,.btn:active,.chip:active,.sheetopt:active,.tab:active,.avcard:active,.mycycle:active{transform:scale(.96)}
@@ -94,7 +99,7 @@ html,body{overflow-x:hidden}
 .fabmain{flex:1;max-width:360px;min-height:56px;border-radius:28px;border:none;background:var(--acc);color:#fff;font-size:17px;font-weight:600;box-shadow:0 6px 18px rgba(80,60,140,.28)}
 .fabmain.done{background:var(--acc2);color:var(--ink)}
 .fab{width:56px;height:56px;flex:none;border-radius:50%;border:none;background:var(--ink);color:#fff;font-size:30px;line-height:1;box-shadow:0 6px 18px rgba(40,30,60,.3)}
-.backdrop{position:fixed;inset:0;background:rgba(30,25,45,.35);z-index:30}
+.backdrop{position:fixed;inset:0;background:rgba(30,25,45,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);z-index:30}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;background:rgba(255,250,246,.82);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);border-top:1px solid rgba(255,255,255,.9);border-radius:22px 22px 0 0;padding:10px 18px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-width:520px;margin:0 auto}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--line);align-self:center;margin-bottom:6px}
 .sheetopt{display:flex;align-items:center;gap:14px;text-align:left;min-height:64px;padding:10px 14px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);font:inherit;color:var(--ink)}
@@ -217,7 +222,7 @@ button.wk:active{background:#f7ede4}
 <script src="lottie.min.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'V0.41'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.42'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -445,17 +450,52 @@ let ui = { screen: 'home', toast: '' };
 let lastView = '';
 function render() {
   const fns = { home, checkin, done, event, settings, journal, onboarding, day: dayScreen, cycles: cyclesScreen };
+  const key0 = ui.screen + (ui.screen === 'checkin' && ci ? ':' + ci.step : '');
+  // transition « pousser » : on garde une copie de l'écran qui s'en va
+  let ghost = null;
+  if (lastView && key0 !== lastView && $app.childElementCount) {
+    const r = $app.getBoundingClientRect();
+    ghost = $app.cloneNode(true); ghost.removeAttribute('id'); ghost.className = 'ghost';
+    Object.assign(ghost.style, { top: r.top + 'px', left: r.left + 'px', width: r.width + 'px' });
+  }
   $app.innerHTML = fns[ui.screen]();
+  // éléments fixes (barre du bas, fenêtres) sortis de l'écran pour ne pas bouger avec lui
+  let layer = document.getElementById('layer'); if (!layer) { layer = document.createElement('div'); layer.id = 'layer'; document.body.appendChild(layer); }
+  layer.innerHTML = ''; $app.querySelectorAll(':scope > .tabbar, :scope > .backdrop, :scope > .sheet').forEach((el) => layer.appendChild(el));
+  if (ghost) {
+    const back = navBack || ui.screen === 'home';
+    document.body.appendChild(ghost);
+    ghost.classList.add(back ? 'out-right' : 'out-left');
+    $app.classList.remove('in-left', 'in-right'); void $app.offsetWidth; $app.classList.add(back ? 'in-left' : 'in-right');
+    setTimeout(() => { ghost.remove(); $app.classList.remove('in-left', 'in-right'); }, 460);
+    navBack = false;
+  }
   mountAvatars();
   const wt = document.querySelector('.wtiles'), td = wt && wt.querySelector('.today'); if (wt && td && !wt.dataset.s) { wt.scrollLeft = Math.max(0, td.offsetLeft - wt.offsetLeft - wt.clientWidth / 2 + td.offsetWidth / 2); wt.dataset.s = 1; }
   // On ne remonte en haut que si l'écran ou l'étape change, pas quand on touche un choix
   const key = ui.screen + (ui.screen === 'checkin' && ci ? ':' + ci.step : '');
-  if (key !== lastView) { window.scrollTo(0, 0); if (lastView) { const back = navBack || ui.screen === 'home'; $app.classList.remove('screen-in', 'from-left', 'from-right'); void $app.offsetWidth; $app.classList.add('screen-in', back ? 'from-left' : 'from-right'); navBack = false; } }
+  if (key !== lastView) window.scrollTo(0, 0);
   lastView = key;
   // fenêtres du bas : on n'anime qu'à l'ouverture, pas à chaque mise à jour
   const sk = ui.sheet ? 'add' : ui.avsheet ? 'av' : ui.daysheet ? 'day' + ui.daysheet : '';
   if (sk && sk !== lastSheet) document.querySelectorAll('.sheet,.backdrop').forEach((el) => el.classList.add('enter'));
   lastSheet = sk;
+  const sh = document.querySelector('#layer .sheet'); if (sh) sheetDrag(sh);
+}
+// glisser une fenêtre vers le bas pour la fermer
+function sheetDrag(sh) {
+  const bd = document.querySelector('#layer .backdrop'); let y0 = null, dy = 0, t0 = 0;
+  sh.addEventListener('touchstart', (e) => { if (sh.scrollTop > 0) return; y0 = e.touches[0].clientY; dy = 0; t0 = Date.now(); sh.style.transition = 'none'; }, { passive: true });
+  sh.addEventListener('touchmove', (e) => {
+    if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0);
+    if (dy > 0) { e.preventDefault(); sh.style.transform = 'translateY(' + dy + 'px)'; if (bd) bd.style.opacity = String(Math.max(0, 1 - dy / 400)); }
+  }, { passive: false });
+  sh.addEventListener('touchend', () => {
+    if (y0 == null) return; y0 = null; const fast = dy > 40 && dy / (Date.now() - t0) > 0.5;
+    sh.style.transition = 'transform .3s cubic-bezier(.2,.9,.25,1)';
+    if (dy > 110 || fast) { sh.style.transform = 'translateY(100%)'; if (bd) { bd.style.transition = 'opacity .3s'; bd.style.opacity = '0'; } setTimeout(() => { ui.sheet = false; ui.avsheet = false; ui.daysheet = null; render(); }, 300); }
+    else { sh.style.transform = ''; if (bd) { bd.style.transition = 'opacity .3s'; bd.style.opacity = ''; } }
+  });
 }
 let lastSheet = '', navBack = false;
 function closeSheet() {
