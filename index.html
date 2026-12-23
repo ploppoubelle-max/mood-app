@@ -40,17 +40,38 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tile.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 input[type=text],input[type=date],input[type=number]{font:inherit;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:#fff;color:var(--ink);width:100%}
 input.dash{border-style:dashed;border-radius:22px}
+.row input{flex:1;min-width:0}
+.row .chip{flex:none}
 input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .bigword{font-size:24px;font-weight:600;text-align:center;min-height:34px}
 .dots{display:flex;gap:6px;align-items:center}
 .dots i{width:28px;height:6px;border-radius:3px;background:var(--line);display:block}
 .dots i.on{background:var(--acc)}
-.cells{display:flex;gap:2px;align-items:flex-end;height:22px}
-.cells i{flex:1;height:14px;border-radius:2px;display:block;background:#fff;border:1px solid #d6d0c4}
-.cells i.n{background:var(--acc);border-color:var(--acc)}
+.v1{--c:#d9653b}.v2{--c:#f0a37f}.v3{--c:#d8d3e3}.v5{--c:#8fb3e6}.v6{--c:#3f76c9}
+.moons{display:flex;gap:2px;height:12px}.moons i{flex:1;display:flex;justify-content:center;align-items:center}
+.cells{display:flex;gap:2px;align-items:flex-end;height:24px}
+.cells i{flex:1;height:16px;border-radius:3px;display:block;background:var(--c,#fff);border:1px solid var(--c,#d6d0c4)}
 .cells i.m{background:repeating-linear-gradient(45deg,#cfc8bb 0 2px,#f1ece3 2px 4px);border-color:#cfc8bb}
-.cells i.t{height:22px;border:2px solid var(--ink)}
-.cells i.t.n{background:var(--acc)}
+.cells i.t{height:24px;outline:2px solid var(--ink);outline-offset:1px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:5px;background:var(--c,#ddd);margin-right:6px;vertical-align:middle}
+.chip.on .sw{outline:1.5px solid #fff}
+.legend{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.legend span{display:flex;align-items:center;gap:4px}.legend .sw{margin-right:2px}
+.seg{display:inline-flex;background:#f1ece3;border-radius:12px;padding:3px}
+.seg button{border:none;background:none;min-height:36px;padding:0 14px;border-radius:9px;font-size:14px}
+.seg button.on{background:#fff;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.week{display:flex;flex-direction:column}
+.wk{display:grid;grid-template-columns:62px 14px 30px 1fr;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line)}
+.wk:last-child{border-bottom:none}.wk.today{background:#f6f2fb;border-radius:10px}
+.wk-d{display:flex;flex-direction:column;font-size:14px;text-transform:capitalize}
+.wk-dots{display:flex;gap:4px}
+.dot{width:12px;height:12px;border-radius:6px;background:var(--c,#fff);border:1px solid var(--c,#d6d0c4)}
+.dot.m{background:repeating-linear-gradient(45deg,#cfc8bb 0 2px,#f1ece3 2px 4px);border-color:#cfc8bb}
+.duel{display:flex;align-items:center;gap:8px}.duel .chip{flex:1}
+.nums{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.nums .chip{padding:0}
+.ends{display:flex;justify-content:space-between;gap:8px}
+.gridlbl{display:flex;justify-content:space-between}
+.tile.face{display:flex;align-items:center;justify-content:center;min-height:72px}
+.tile.face.on{background:var(--acc2);color:var(--ink);border-color:var(--ink)}
 .zones{display:flex;font-size:11px;color:var(--mute);gap:2px}
 .zones div{padding-top:2px}
 .perso{width:64px;height:64px;flex:none}
@@ -115,8 +136,9 @@ function moon(date) {
 }
 function moonText(date) {
   const m = moon(date);
-  if (m.name === 'pleine lune') return 'Pleine lune';
-  return 'Lune : ' + m.name + (m.toFull <= 5 ? ', pleine lune dans ' + m.toFull + ' j' : '');
+  if (m.toFull === 0 || m.toFull >= 29) return 'Pleine lune ce soir';
+  if (m.toFull <= 5) return 'Pleine lune dans ' + m.toFull + ' jour' + (m.toFull > 1 ? 's' : '');
+  return 'Lune : ' + m.name;
 }
 
 // ---------- Météo (Open-Meteo, sans clé) ----------
@@ -139,28 +161,66 @@ async function geocode(name) {
 
 // ---------- Contenu ----------
 const WORDS = ['en mode serpillière', 'pas dans mon assiette', 'bof bof', 'ça roule', 'bien dans mes baskets', 'au taquet'];
-const CLOUD = [['en mode serpillière', 1], ['sous ma couette mentale', 1], ['à fleur de peau', 2], ['à côté de mes pompes', 2], ['tendue', 2], ['vaseuse', 3], ['neutre', 3], ['calme', 4], ['sereine', 5], ['légère', 5], ['joyeuse', 6], ['au taquet', 6]];
+// Émotions : [mot, valence 1 à 6]
+const EMOTIONS = [
+  ['joyeuse', 6], ['pétillante', 6], ['fière', 5], ['reconnaissante', 5], ['sereine', 5], ['motivée', 5], ['légère', 5], ['amoureuse', 6],
+  ['neutre', 4], ['calme', 4], ['pensive', 3], ['nostalgique', 3], ['ailleurs', 3], ['fatiguée', 3],
+  ['tendue', 2], ['irritable', 2], ['anxieuse', 2], ['à fleur de peau', 2], ['débordée', 2], ['frustrée', 2], ['seule', 2], ['triste', 1], ['en mode serpillière', 1], ['sous ma couette mentale', 1]
+];
 const BARO = [['Orage', 1], ['Pluie', 2], ['Nuages', 3], ['Éclaircies', 4], ['Soleil', 5], ['Grand soleil', 6]];
-const FMT = ['un mot et un curseur', 'nuage de mots', 'baromètre'];
+// Grille « météo intérieure » : lignes = énergie (haute, moyenne, basse), colonnes = ressenti (désagréable, neutre, agréable)
+const GRID = [
+  [['sous pression', 2, 5], ['speed', 4, 5], ['pétillante', 6, 5]],
+  [['agacée', 2, 3], ['neutre', 4, 3], ['bien', 5, 3]],
+  [['vidée', 1, 1], ['calme plat', 3, 1], ['sereine', 5, 1]]
+];
+const DUELS = [['légère', 'lourde'], ['sereine', 'tendue'], ['motivée', 'à plat']];
+const MOOD_FMTS = ['slider', 'cloud', 'baro', 'grid', 'faces', 'duel'];
+const FMT_NAMES = { slider: 'un mot et un curseur', cloud: 'tes humeurs du moment', baro: 'ta météo intérieure', grid: 'énergie et ressenti', faces: 'la tête du jour', duel: 'plutôt ceci ou cela' };
+const SCALE_STYLES = ['chips', 'slider', 'tiles'];
+const LEVELS = ['pas du tout', 'un peu', 'moyen', 'assez', 'beaucoup', 'à fond'];
 const SLEEP = [['nuit blanche', 1], ['très agitée', 2], ['hachée', 3], ['correcte', 4], ['bonne', 5], ['réparatrice', 6]];
 const DREAM = [['pas de souvenir', 'aucun'], ['beaux rêves', 'beaux'], ['rêves bizarres', 'bizarres'], ['cauchemars', 'cauchemars']];
-const TAGS = ['bonne nouvelle', 'fou rire', 'sport', 'temps pour moi', 'dispute', 'stress boulot', 'angoisse', 'larmes'];
-const FOOD = ['grignotage', 'sucre', 'repas sauté', 'bien mangé'];
+const BODY = ['rien de spécial', 'ballonnée', 'seins sensibles', 'crampes', 'mal de dos', 'mal de tête', 'fringales', 'peau qui tire', 'jambes lourdes'];
+const TAGS = ['bonne nouvelle', 'fou rire', 'sport', 'temps pour moi', 'vu des amis', 'dispute', 'stress boulot', 'angoisse', 'larmes', 'conflit'];
+const FOOD = ['grignotage', 'sucre', 'repas sauté', 'bien mangé', 'alcool'];
 const EVENTS = ['dispute', 'bonne nouvelle', 'soirée', 'deadline', 'sport', 'rdv médical', 'voyage'];
+// Questions qui tournent (une par soir) : [clé, question, bas, haut]
+const ROTATING = [
+  ['focus', 'Ta concentration', 'dans le brouillard', 'au top'],
+  ['social', 'Ton envie de voir du monde', 'grotte', 'tous dehors'],
+  ['sensitive', 'À quel point tout te touche', 'carapace', 'éponge'],
+  ['confidence', 'Ta confiance en toi', 'en berne', 'au max'],
+  ['patience', 'Ta patience', 'mèche courte', 'zen absolu'],
+  ['libido', 'Ta libido', 'au point mort', 'en feu'],
+  ['productivity', 'Ta productivité', 'rien fait', 'machine'],
+  ['hunger', 'Ton appétit', 'aucun', 'ogre']
+];
+
+const pick = (arr, avoid) => { const c = arr.filter((x) => x !== avoid); return c[Math.floor(Math.random() * c.length)]; };
+// Couleur selon l'humeur : orange (dur) -> gris (neutre) -> bleu (bien)
+function moodClass(v) { if (!v) return ''; return v <= 1.5 ? 'v1' : v <= 2.5 ? 'v2' : v <= 4.4 ? 'v3' : v <= 5.4 ? 'v5' : 'v6'; }
+function dayMood(e) { if (!e) return null; const vs = [e.morning && e.morning.mood, e.evening && e.evening.mood].filter(Boolean); return vs.length ? vs.reduce((a, b) => a + b, 0) / vs.length : null; }
 
 function coach(day, len) {
   if (!day) return 'Note le premier jour de tes règles pour que je situe ton cycle.';
   const tips = {
-    regles: ['Règles : vas-y doucement, ton énergie peut être basse.', 'Bouillotte, plaid et zéro culpabilité aujourd’hui.'],
-    calme: ['Phase plutôt stable en général. Bonne journée en perspective.', 'Souvent ta phase la plus légère : profites-en pour ce qui demande de l’élan.'],
-    spm: ['Zone SPM : tu risques de prendre à cœur des trucs insignifiants. Respire avant de répondre.', 'Zone SPM : thé, air frais et indulgence. Rangez les verres !', 'Zone SPM : prévois une vraie pause dehors aujourd’hui.']
+    regles: ['Règles : vas-y doucement, ton énergie peut être basse.', 'Bouillotte, plaid et zéro culpabilité aujourd\u2019hui.'],
+    calme: ['Phase plutôt stable en général. Bonne journée en perspective.', 'Souvent ta phase la plus légère : profites-en pour ce qui demande de l\u2019élan.'],
+    spm: ['Zone SPM : tu risques de prendre à cœur des trucs insignifiants. Respire avant de répondre.', 'Zone SPM : thé, air frais et indulgence. Rangez les verres !', 'Zone SPM : prévois une vraie pause dehors aujourd\u2019hui.']
   };
   const k = day <= 5 ? 'regles' : day > len - 8 ? 'spm' : 'calme';
   const list = tips[k]; return list[day % list.length];
 }
 
+function face(m, size) {
+  const curve = Math.max(-4, (m - 3.5) * 5); const brow = '';
+  const fill = ['#f0a37f', '#f6c3a6', '#e4dfee', '#d6d0e6', '#a9c4ee', '#7fa8e6'][m - 1];
+  return '<svg viewBox="0 0 80 80" width="' + size + '" height="' + size + '" aria-hidden="true"><circle cx="40" cy="40" r="34" fill="' + fill + '"/>' + brow +
+    '<circle cx="30" cy="38" r="3.4" fill="#2b2540"/><circle cx="50" cy="38" r="3.4" fill="#2b2540"/><path d="M28 54 Q40 ' + (54 + curve) + ' 52 54" stroke="#2b2540" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>';
+}
 function persoSVG(mood, level, cls) {
-  const m = mood || 4; const curve = Math.max(-1.5, (m - 3.5) * 5); // sourire ou moue
+  const m = mood || 4; const curve = Math.max(-1.5, (m - 3.5) * 5);
   const size = 56 + Math.min(level, 10) * 1;
   const fill = m <= 2 ? '#b9b2cf' : m <= 4 ? '#9b8ac4' : '#8f7bd0';
   return '<svg class="perso ' + (cls || '') + '" viewBox="0 0 80 80" aria-hidden="true"><ellipse cx="40" cy="44" rx="' + (size / 2) + '" ry="' + (size / 2 - 3) + '" fill="' + fill + '"/>' +
@@ -168,7 +228,7 @@ function persoSVG(mood, level, cls) {
     '<path d="M31 53 Q40 ' + (53 + curve) + ' 49 53" stroke="#2b2540" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>';
 }
 function persoState(mood) { return !mood ? 'tout neuf' : mood <= 2 ? 'en mode cocon' : mood <= 4 ? 'tranquille' : 'pétillant'; }
-function lastMood() { const ds = Object.keys(db.entries).sort().reverse(); for (const d of ds) { const e = db.entries[d]; const v = (e.evening && e.evening.mood) || (e.morning && e.morning.mood); if (v) return v; } return null; }
+function lastMood() { const ds = Object.keys(db.entries).sort().reverse(); for (const d of ds) { const e = db.entries[d]; const v = (e.evening && e.evening.mood) || (e.morning && e.morning.mood); if (v) return Math.round(v); } return null; }
 
 // ---------- État de l'écran ----------
 let ui = { screen: 'home', toast: '' };
@@ -181,51 +241,96 @@ function render() {
 function go(screen, extra) { ui = Object.assign({ screen, toast: '' }, extra || {}); render(); }
 
 // ---------- Accueil ----------
+function moonMark(date) {
+  const a = moon(date).age; const syn = 29.530588853;
+  if (Math.abs(a - 14.765) < 0.5) return 'full';
+  if (a < 0.5 || a > syn - 0.5) return 'new';
+  return '';
+}
+const MOON_ICON = { full: '<svg viewBox="0 0 12 12" width="10" height="10" aria-label="pleine lune" role="img"><circle cx="6" cy="6" r="5" fill="#2b2540"/></svg>', new: '<svg viewBox="0 0 12 12" width="10" height="10" aria-label="nouvelle lune" role="img"><circle cx="6" cy="6" r="4.3" fill="none" stroke="#2b2540" stroke-width="1.4"/></svg>' };
+
+function missedDays(today) {
+  const first = Object.keys(db.entries).filter((d) => db.entries[d].morning || db.entries[d].evening).sort()[0];
+  if (!first) return [];
+  return [1, 2].map((n) => addDays(today, -n)).filter((d) => d >= first && !(db.entries[d] && db.entries[d].evening));
+}
+
+function cycleView(start, day, len, today) {
+  const n = Math.max(len, day); let moons = '', cells = '';
+  for (let i = 1; i <= n; i++) {
+    const ds = addDays(start, i - 1); const en = db.entries[ds]; const v = dayMood(en);
+    moons += '<i>' + (MOON_ICON[moonMark(ds)] || '') + '</i>';
+    let c = i === day ? 't ' : '';
+    if (ds <= today) c += v ? moodClass(v) : (i < day ? 'm' : '');
+    cells += '<i class="' + c + '"></i>';
+  }
+  const spm = Math.min(8, n - 5);
+  return `<div class="moons">${moons}</div><div class="cells" aria-label="Jours du cycle, colorés selon ton humeur">${cells}</div>
+    <div class="zones"><div style="flex:5;border-top:2px solid #b0a8c8">Règles</div><div style="flex:${n - 5 - spm}"></div><div style="flex:${spm};border-top:2px dashed #b0a8c8;text-align:right">Zone SPM probable</div></div>`;
+}
+
+function weekView(today) {
+  const d = parse(today); const dow = (d.getDay() + 6) % 7; const monday = addDays(today, -dow);
+  let rows = '';
+  for (let i = 0; i < 7; i++) {
+    const ds = addDays(monday, i); const e = db.entries[ds] || {}; const cd = cycleDay(ds); const future = ds > today;
+    const dot = (r) => '<span class="dot ' + (r ? moodClass(r.mood) : future || ds === today ? '' : 'm') + '" title="' + (r ? esc(r.word || '') : '') + '"></span>';
+    const words = [e.morning && e.morning.word, e.evening && e.evening.word].filter(Boolean).join(' → ');
+    const mk = moonMark(ds);
+    rows += `<div class="wk ${ds === today ? 'today' : ''}">
+      <div class="wk-d"><b>${parse(ds).toLocaleDateString('fr-FR', { weekday: 'short' })} ${parse(ds).getDate()}</b><span class="mute small">${cd ? 'J' + cd : ''}</span></div>
+      <div class="wk-m">${MOON_ICON[mk] || ''}</div>
+      <div class="wk-dots">${dot(e.morning)}${dot(e.evening)}</div>
+      <div class="wk-w small">${esc(words) || (future || ds === today ? '' : '<span class="mute">rien de noté</span>')}${e.weather ? '<div class="mute">' + esc(e.weather.label) + ', ' + e.weather.temp + ' °C</div>' : ''}</div>
+    </div>`;
+  }
+  return '<div class="week">' + rows + '</div><div class="mute small">Point de gauche : matin. Point de droite : soir.</div>';
+}
+
 function home() {
   if (!db.periods.length) return onboarding();
   const mo = moment(); const day = cycleDay(mo.date); const len = cycleLen(); const e = db.entries[mo.date] || {};
   const evening = mo.kind === 'evening';
   const mainDone = evening ? !!e.evening : !!e.morning;
   const otherDone = evening ? !!e.morning : !!e.evening;
-  const d = parse(mo.date);
-  const dateTxt = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const dateTxt = parse(mo.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
   const w = e.weather || weatherNow;
-  const wTxt = w ? w.label + ', ' + w.temp + ' °C · ' : (db.settings.lat == null ? '' : '');
-  // barre du cycle
-  const start = lastPeriod(mo.date); const n = Math.max(len, day);
-  let cells = '';
-  for (let i = 1; i <= n; i++) {
-    const ds = addDays(start, i - 1); const en = db.entries[ds]; const noted = en && (en.morning || en.evening);
-    let c = i === day ? 't' : ''; if (i < day) c += noted ? ' n' : ' m'; else if (i === day && noted) c += ' n';
-    cells += '<i class="' + c + '"></i>';
-  }
+  const wTxt = w ? w.label + ', ' + w.temp + ' °C · ' : '';
+  const start = lastPeriod(mo.date);
   let notedDays = 0; for (let i = 0; i < day; i++) { const en = db.entries[addDays(start, i)]; if (en && (en.morning || en.evening)) notedDays++; }
-  const spm = Math.min(8, n - 5);
   const level = Math.floor(totalCheckins() / 10) + 1;
+  const missed = missedDays(mo.date);
+  const view = db.settings.view || 'cycle';
   return `
   <div class="top"><div class="mute cap">${esc(dateTxt)}</div><button class="link" onclick="go('settings')">Réglages</button></div>
   <h1>Jour ${day} du cycle</h1>
   <div class="mute">${esc(wTxt)}${esc(moonText(mo.date))}${db.settings.lat == null ? ' · <button class="link" onclick="go(\'settings\')">ajouter ta ville pour la météo</button>' : ''}</div>
   ${ui.toast ? '<div class="toast">' + esc(ui.toast) + '</div>' : ''}
   <button class="big ${mainDone ? 'done' : ''}" onclick="startCheckin('${evening ? 'evening' : 'morning'}')">${evening ? 'Check-in du soir' : 'Check-in du matin'}${mainDone ? ' : fait, modifier' : ''}</button>
-  ${evening && !otherDone ? '<button class="link" onclick="startCheckin(\'morning\')">Rattraper le check-in du matin</button>' : ''}
+  ${(evening && !otherDone) || missed.length ? '<div class="chips">' +
+    (evening && !otherDone ? '<button class="chip" onclick="startCheckin(\'morning\')">Rattraper ce matin</button>' : '') +
+    missed.map((d) => `<button class="chip" onclick="startCheckin('evening','${d}')">Rattraper ${d === addDays(mo.date, -1) ? 'hier' : parse(d).toLocaleDateString('fr-FR', { weekday: 'long' })}</button>`).join('') + '</div>' : ''}
   <div class="card">
-    <div class="row" style="justify-content:space-between;font-size:15px"><b>Ce cycle : ${notedDays} jour${notedDays > 1 ? 's' : ''} noté${notedDays > 1 ? 's' : ''}</b><span class="mute">J${day} / ${len}</span></div>
-    <div class="cells" aria-label="Jours du cycle">${cells}</div>
-    <div class="zones"><div style="flex:5;border-top:2px solid #b0a8c8">Règles</div><div style="flex:${n - 5 - spm}"></div><div style="flex:${spm};border-top:2px dashed #b0a8c8;text-align:right">Zone SPM probable</div></div>
+    <div class="row" style="justify-content:space-between">
+      <div class="seg" role="tablist"><button role="tab" aria-selected="${view === 'cycle'}" class="${view === 'cycle' ? 'on' : ''}" onclick="setView('cycle')">Cycle</button><button role="tab" aria-selected="${view === 'week'}" class="${view === 'week' ? 'on' : ''}" onclick="setView('week')">Semaine</button></div>
+      <span class="mute small">${notedDays} j notés · J${day}/${len}</span>
+    </div>
+    ${view === 'cycle' ? cycleView(start, day, len, mo.date) : weekView(mo.date)}
+    <div class="legend small mute"><span><i class="sw v1"></i>dur</span><span><i class="sw v3"></i>neutre</span><span><i class="sw v6"></i>bien</span><span>${MOON_ICON.full} pleine lune</span></div>
   </div>
   <div class="card" style="flex-direction:row;align-items:center;gap:12px">
     ${persoSVG(lastMood(), level)}
     <div><b>Ton perso est ${persoState(lastMood())}</b><div class="mute">${esc(coach(day, len))}</div></div>
   </div>
-  ${e.events && e.events.length ? '<div class="mute">Aujourd’hui : ' + esc(e.events.join(', ')) + '</div>' : ''}
   ${backupAge() >= 14 ? '<button class="link" onclick="exportData()">Pense à sauvegarder tes données (2 secondes)</button>' : ''}
+  ${e.events && e.events.length ? '<div class="mute">Aujourd\u2019hui : ' + esc(e.events.join(', ')) + '</div>' : ''}
   <div class="grid3">
     <button class="btn" onclick="go('event',{draft:[]})">+ Événement</button>
     <button class="btn" onclick="periodToday()">Règles</button>
     <button class="btn" onclick="go('journal')">Journal</button>
   </div>`;
 }
+function setView(v) { db.settings.view = v; save(); render(); }
 
 function onboarding() {
   return `
@@ -256,89 +361,154 @@ function periodToday() {
 
 // ---------- Check-in pas à pas ----------
 let ci = null;
-function startCheckin(kind) {
-  const mo = moment(); const prevEntry = (db.entries[mo.date] || {})[kind];
-  db.fmtCounter = (db.fmtCounter || 0) + 1; save();
-  ci = Object.assign({ kind, date: mo.date, step: 0, fmt: db.fmtCounter % 3, mood: 4, word: '', sleep: 0, dream: '', energy: 0, tension: 0, tags: [], coffee: 0, food: [], kw: '' }, prevEntry ? structuredClone(prevEntry) : {});
-  ci.step = 0; ci.kind = kind; ci.date = mo.date;
+const STEPS = { morning: ['mood', 'night', 'energy'], evening: ['mood', 'emotions', 'tension', 'body', 'rotating', 'day'] };
+function steps() { return STEPS[ci.kind].filter((s) => !(s === 'emotions' && ci.fmt === 'cloud')); }
+
+function startCheckin(kind, date) {
+  const mo = moment(); const d = date || mo.date;
+  const prev = (db.entries[d] || {})[kind];
+  db.lastFmt = db.lastFmt || {};
+  const fmt = pick(MOOD_FMTS, db.lastFmt[kind]); db.lastFmt[kind] = fmt;
+  const scaleStyle = pick(SCALE_STYLES, db.lastScale); db.lastScale = scaleStyle;
+  db.rotIdx = ((db.rotIdx == null ? -1 : db.rotIdx) + 1) % ROTATING.length;
+  save();
+  // Nuage d'émotions : 12 mots mélangés, équilibrés entre bien / neutre / dur
+  const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((x) => x[1]);
+  const pos = shuffle(EMOTIONS.filter((x) => x[1] >= 5)).slice(0, 4), mid = shuffle(EMOTIONS.filter((x) => x[1] === 3 || x[1] === 4)).slice(0, 3), neg = shuffle(EMOTIONS.filter((x) => x[1] <= 2)).slice(0, 5);
+  ci = Object.assign({ mood: null, word: '', emotions: [], energy: null, sleep: null, dream: '', tension: null, irrit: null, body: [], rotVal: null, tags: [], coffee: 0, food: [], duel: {} }, prev ? structuredClone(prev) : {});
+  Object.assign(ci, { kind, date: d, step: 0, fmt, scaleStyle, rot: prev && prev.rot ? prev.rot.key : ROTATING[db.rotIdx][0], cloud: shuffle([...pos, ...mid, ...neg]), duel: {} });
+  if (prev && prev.rot) ci.rotVal = prev.rot.val;
   go('checkin');
 }
-const KEYS = { morning: ['mood', 'sleep', 'dream', 'energy'], evening: ['mood', 'tension', 'tags', 'food'] };
 
-function chipsSingle(key, list) { return '<div class="chips">' + list.map(([l, v]) => `<button class="chip ${ci[key] === v ? 'on' : ''}" onclick="setSingle(${J(key)},${J(v)})">${esc(l)}</button>`).join('') + '</div>'; }
-function chipsMulti(key, list) { return '<div class="chips">' + list.map((l) => `<button class="chip ${ci[key].includes(l) ? 'on' : ''}" onclick="toggleMulti(${J(key)},${J(l)})">${esc(l)}</button>`).join('') + '</div>'; }
-function nums(key) { return chipsSingle(key, [1, 2, 3, 4, 5, 6].map((v) => [String(v), v])); }
+const onCls = (on) => (on ? ' on' : '');
+function vdot(v) { return '<i class="sw ' + moodClass(v) + '"></i>'; }
 
-function block(key) {
-  if (key === 'mood') {
-    let body = '';
-    if (ci.fmt === 0) body = `<div class="bigword" id="mw">${esc(ci.word || WORDS[ci.mood - 1])}</div><input type="range" min="1" max="6" step="1" value="${ci.mood}" oninput="slide(this.value)" aria-label="Humeur">`;
-    if (ci.fmt === 1) body = '<div class="chips">' + CLOUD.map(([w, v]) => `<button class="chip ${ci.word === w ? 'on' : ''}" onclick="pickWord(${J(w)},${v})">${esc(w)}</button>`).join('') + '</div>';
-    if (ci.fmt === 2) body = '<div class="grid3">' + BARO.map(([w, v]) => `<button class="tile ${ci.word === w ? 'on' : ''}" onclick="pickWord(${J(w)},${v})">${esc(w)}</button>`).join('') + '</div>';
-    return `<div class="card"><div class="label"><span>Humeur</span><span></span></div>${body}</div>`;
-  }
-  if (key === 'sleep') return `<div class="card"><div class="label"><span>Ta nuit</span><span></span></div>${chipsSingle('sleep', SLEEP)}</div>`;
-  if (key === 'dream') return `<div class="card"><div class="label"><span>Rêves</span><span>facultatif</span></div>${chipsSingle('dream', DREAM)}</div>`;
-  if (key === 'energy') return `<div class="card"><div class="label"><span>Énergie</span><span>1 = batterie vide</span></div>${nums('energy')}</div>`;
-  if (key === 'tension') return `<div class="card"><div class="label"><span>Tension, angoisse</span><span>1 = zen</span></div>${nums('tension')}</div>`;
-  if (key === 'tags') return `<div class="card"><div class="label"><span>Hauts et bas du jour</span><span>plusieurs possibles</span></div>${chipsMulti('tags', [...TAGS, ...db.customTags])}
-    <div class="row"><label class="sr" for="kw">Autre mot-clé</label><input type="text" class="dash" id="kw" placeholder="+ Autre mot-clé…" enterkeyhint="done" onkeydown="if(event.key==='Enter')addKw()"><button class="chip" onclick="addKw()">Ajouter</button></div></div>`;
-  if (key === 'food') return `<div class="card"><div class="label"><span>Café et bouffe</span><span></span></div>
+function moodBlock() {
+  const f = ci.fmt; let body = '';
+  if (f === 'slider') body = `<div class="bigword" id="mw">${esc(ci.mood ? WORDS[Math.round(ci.mood) - 1] : 'Glisse le curseur')}</div><input type="range" min="1" max="6" step="1" value="${ci.mood || 4}" oninput="slideMood(this.value)" aria-label="Humeur">`;
+  if (f === 'cloud') body = '<div class="mute small">Touche tous les mots qui te parlent.</div><div class="chips">' + [...ci.cloud, ...db.customTags.filter((t) => t.startsWith('~')).map((t) => [t.slice(1), 3])].map(([w, v]) => `<button class="chip${onCls(ci.emotions.includes(w))}" onclick="toggleEmotion(${J(w)})">${vdot(v)}${esc(w)}</button>`).join('') + '</div>' + addInput('emo', '+ Autre humeur…');
+  if (f === 'baro') body = '<div class="grid3">' + BARO.map(([w, v]) => `<button class="tile${onCls(ci.word === w)}" onclick="pickMood(${J(w)},${v})">${esc(w)}</button>`).join('') + '</div>';
+  if (f === 'grid') body = '<div class="gridlbl small mute"><span>désagréable</span><span>agréable</span></div><div class="grid3">' + GRID.map((row) => row.map(([w, v, en]) => `<button class="tile${onCls(ci.word === w)}" onclick="pickGrid(${J(w)},${v},${en})">${esc(w)}</button>`).join('')).join('') + '</div><div class="mute small">En haut : pleine d\u2019énergie. En bas : à plat.</div>';
+  if (f === 'faces') body = '<div class="grid3">' + [1, 2, 3, 4, 5, 6].map((v) => `<button class="tile face${onCls(ci.mood === v && ci.word === WORDS[v - 1])}" aria-label="${esc(WORDS[v - 1])}" onclick="pickMood(${J(WORDS[v - 1])},${v})">${face(v, 52)}</button>`).join('') + '</div>';
+  if (f === 'duel') body = DUELS.map(([a, b], i) => `<div class="duel"><button class="chip${onCls(ci.duel[i] === 1)}" onclick="pickDuel(${i},1)">plutôt ${esc(a)}</button><span class="mute small">ou</span><button class="chip${onCls(ci.duel[i] === 0)}" onclick="pickDuel(${i},0)">plutôt ${esc(b)}</button></div>`).join('');
+  return `<div class="card"><div class="label"><span>${ci.kind === 'morning' ? 'Ton humeur au réveil' : 'Ton humeur globale'}</span><span>${FMT_NAMES[f]}</span></div>${body}</div>`;
+}
+
+function scale(key, title, lo, hi) {
+  const v = ci[key]; const st = ci.scaleStyle; let body = '';
+  if (st === 'chips') body = '<div class="nums">' + [1, 2, 3, 4, 5, 6].map((n) => `<button class="chip${onCls(v === n)}" onclick="setScale(${J(key)},${n})">${n}</button>`).join('') + `</div><div class="ends small mute"><span>${esc(lo)}</span><span>${esc(hi)}</span></div>`;
+  if (st === 'slider') body = `<div class="bigword" id="sw-${key}" style="font-size:18px">${v ? esc(LEVELS[v - 1]) : 'Glisse le curseur'}</div><input type="range" min="1" max="6" step="1" value="${v || 3}" oninput="slideScale(${J(key)},this.value)" aria-label="${esc(title)}"><div class="ends small mute"><span>${esc(lo)}</span><span>${esc(hi)}</span></div>`;
+  if (st === 'tiles') body = '<div class="grid3">' + LEVELS.map((l, i) => `<button class="tile${onCls(v === i + 1)}" onclick="setScale(${J(key)},${i + 1})">${esc(l)}</button>`).join('') + '</div>' + `<div class="ends small mute"><span>pas du tout = ${esc(lo)}</span><span></span></div>`;
+  return `<div class="card"><div class="label"><span>${esc(title)}</span><span></span></div>${body}</div>`;
+}
+function multi(key, list, extra) { return '<div class="chips">' + list.map((l) => `<button class="chip${onCls(ci[key].includes(l))}" onclick="toggleMulti(${J(key)},${J(l)})">${esc(l)}</button>`).join('') + '</div>' + (extra || ''); }
+function single(key, list) { return '<div class="chips">' + list.map(([l, v]) => `<button class="chip${onCls(ci[key] === v)}" onclick="setSingle(${J(key)},${J(v)})">${esc(l)}</button>`).join('') + '</div>'; }
+function addInput(id, ph) { return `<div class="row"><label class="sr" for="in-${id}">${esc(ph)}</label><input type="text" class="dash" id="in-${id}" placeholder="${esc(ph)}" enterkeyhint="done" onkeydown="if(event.key==='Enter')addCustom('${id}')"><button class="chip" onclick="addCustom('${id}')">Ajouter</button></div>`; }
+
+function stepBlock(s) {
+  if (s === 'mood') return moodBlock();
+  if (s === 'night') return `<div class="card"><div class="label"><span>Ta nuit</span><span></span></div>${single('sleep', SLEEP)}</div><div class="card"><div class="label"><span>Rêves</span><span>facultatif</span></div>${single('dream', DREAM)}</div>`;
+  if (s === 'energy') return scale('energy', 'Ton énergie', 'batterie vide', 'batterie pleine');
+  if (s === 'emotions') return '<div class="card"><div class="label"><span>Les humeurs de ta journée</span><span>plusieurs possibles</span></div><div class="chips">' +
+    [...EMOTIONS, ...db.customTags.filter((t) => t.startsWith('~')).map((t) => [t.slice(1), 3])].map(([w, v]) => `<button class="chip${onCls(ci.emotions.includes(w))}" onclick="toggleEmotion(${J(w)})">${vdot(v)}${esc(w)}</button>`).join('') + '</div>' + addInput('emo', '+ Autre humeur…') + '</div>';
+  if (s === 'tension') return scale('tension', 'Tension, angoisse', 'zen', 'au bord de l\u2019explosion') + scale('irrit', 'Irritabilité', 'patience d\u2019ange', 'tout m\u2019agace');
+  if (s === 'body') return `<div class="card"><div class="label"><span>Ton corps aujourd'hui</span><span>plusieurs possibles</span></div>${multi('body', BODY)}</div>`;
+  if (s === 'rotating') { const r = ROTATING.find((x) => x[0] === ci.rot); return scale('rotVal', r[1], r[2], r[3]).replace('<span></span></div>', '<span>question du jour</span></div>'); }
+  if (s === 'day') return `<div class="card"><div class="label"><span>Hauts et bas du jour</span><span>facultatif</span></div>${multi('tags', [...TAGS, ...db.customTags.filter((t) => !t.startsWith('~'))], addInput('tag', '+ Autre mot-clé…'))}</div>
+    <div class="card"><div class="label"><span>Café et bouffe</span><span></span></div>
     <div class="row"><span style="flex:1">Cafés</span><button class="chip" aria-label="Un café de moins" onclick="coffee(-1)">−</button><b style="min-width:24px;text-align:center;font-size:20px">${ci.coffee}</b><button class="chip" aria-label="Un café de plus" onclick="coffee(1)">+</button></div>
-    ${chipsMulti('food', FOOD)}</div>`;
+    ${multi('food', FOOD)}</div>`;
 }
 
 function checkin() {
-  const keys = KEYS[ci.kind]; const stepped = db.settings.mode === 'steps'; const last = keys.length - 1;
-  const shown = stepped ? [keys[ci.step]] : keys;
+  const ss = steps(); const stepped = db.settings.mode === 'steps'; const last = ss.length - 1;
+  if (ci.step > last) ci.step = last;
+  const shown = stepped ? [ss[ci.step]] : ss;
+  const today = moment().date;
+  const dayName = ci.date === today ? '' : ci.date === addDays(today, -1) ? ' d\u2019hier' : ' de ' + parse(ci.date).toLocaleDateString('fr-FR', { weekday: 'long' });
+  const title = ci.kind === 'morning' ? 'Comment tu te réveilles' + (ci.date === today ? '' : ' (' + dayName.trim() + ')') + ' ?' : 'Comment était ta journée' + dayName + ' ?';
+  const optional = ['emotions', 'day', 'body'].includes(ss[ci.step]);
   return `
   <div class="top"><button class="link" onclick="ciBack()">Retour</button></div>
-  <h2>${ci.kind === 'morning' ? 'Comment tu te réveilles ?' : 'Comment était ta journée ?'}</h2>
-  ${stepped ? '<div class="dots">' + keys.map((k, i) => '<i class="' + (i <= ci.step ? 'on' : '') + '"></i>').join('') + '<span class="mute small" style="margin-left:6px">' + (ci.step + 1) + ' sur ' + keys.length + '</span></div>' : ''}
-  ${shown.map(block).join('')}
-  ${stepped && ci.step < last ? '<button class="btn" style="min-height:56px;font-weight:600" onclick="ciNext()">' + (keys[ci.step] === 'dream' ? 'Passer' : 'Suivant') + '</button>' : ''}
-  ${!stepped || ci.step === last ? '<button class="btn primary" onclick="ciFinish()">C’est noté</button>' : ''}`;
+  <h2>${esc(title).replace(' ?', '\u00a0?')}</h2>
+  ${stepped ? '<div class="dots">' + ss.map((k, i) => '<i class="' + (i <= ci.step ? 'on' : '') + '"></i>').join('') + '<span class="mute small" style="margin-left:6px">' + (ci.step + 1) + ' sur ' + ss.length + '</span></div>' : ''}
+  ${shown.map(stepBlock).join('')}
+  ${stepped && ci.step < last ? '<button class="btn" style="min-height:56px;font-weight:600" onclick="ciNext()">' + (optional ? 'Suivant ou passer' : 'Suivant') + '</button>' : ''}
+  ${!stepped || ci.step === last ? '<button class="btn primary" onclick="ciFinish()">C\u2019est noté</button>' : ''}`;
 }
-function advance() { if (db.settings.mode === 'steps' && ci.step < KEYS[ci.kind].length - 1) setTimeout(() => { ci.step++; render(); }, 220); }
-function setSingle(k, v) { ci[k] = ci[k] === v && k === 'dream' ? '' : v; render(); advance(); }
-function toggleMulti(k, v) { ci[k] = ci[k].includes(v) ? ci[k].filter((x) => x !== v) : [...ci[k], v]; render(); }
-function pickWord(w, v) { ci.word = w; ci.mood = v; render(); advance(); }
-function slide(v) { ci.mood = +v; ci.word = WORDS[v - 1]; document.getElementById('mw').textContent = ci.word; }
-function otherFmt() { ci.fmt = (ci.fmt + 1) % 3; ci.word = ''; render(); }
+
+// Passe tout seul à l'écran suivant quand l'étape est complète
+function stepComplete() {
+  const s = steps()[ci.step];
+  if (s === 'mood') return ci.fmt !== 'cloud' && ci.fmt !== 'slider' && ci.mood != null && (ci.fmt !== 'duel' || Object.keys(ci.duel).length === DUELS.length);
+  if (s === 'night') return ci.sleep != null && ci.dream !== '';
+  if (s === 'energy') return ci.scaleStyle !== 'slider' && ci.energy != null;
+  if (s === 'tension') return ci.scaleStyle !== 'slider' && ci.tension != null && ci.irrit != null;
+  if (s === 'rotating') return ci.scaleStyle !== 'slider' && ci.rotVal != null;
+  return false;
+}
+function after() { render(); if (db.settings.mode === 'steps' && ci.step < steps().length - 1 && stepComplete()) setTimeout(() => { ci.step++; render(); }, 250); }
+function pickMood(w, v) { ci.word = w; ci.mood = v; after(); }
+function pickGrid(w, v, en) { ci.word = w; ci.mood = v; ci.energy = en; after(); }
+function pickDuel(i, val) {
+  ci.duel[i] = val;
+  if (Object.keys(ci.duel).length === DUELS.length) { const p = Object.values(ci.duel).reduce((a, b) => a + b, 0); ci.mood = [1, 3, 4, 6][p]; ci.word = DUELS.map(([a, b], k) => (ci.duel[k] ? a : b)).join(', '); }
+  after();
+}
+function slideMood(v) { ci.mood = +v; ci.word = WORDS[v - 1]; document.getElementById('mw').textContent = ci.word; }
+function slideScale(k, v) { ci[k] = +v; const el = document.getElementById('sw-' + k); if (el) el.textContent = LEVELS[v - 1]; }
+function setScale(k, v) { ci[k] = v; after(); }
+function setSingle(k, v) { ci[k] = ci[k] === v && k === 'dream' ? '' : v; after(); }
+function toggleMulti(k, v) {
+  let list = ci[k].includes(v) ? ci[k].filter((x) => x !== v) : [...ci[k], v];
+  if (k === 'body') list = v === 'rien de spécial' ? (list.includes(v) ? [v] : []) : list.filter((x) => x !== 'rien de spécial');
+  ci[k] = list; render();
+}
+function emoValence(w) { const f = EMOTIONS.find((x) => x[0] === w); return f ? f[1] : 3; }
+function toggleEmotion(w) {
+  ci.emotions = ci.emotions.includes(w) ? ci.emotions.filter((x) => x !== w) : [...ci.emotions, w];
+  if (ci.fmt === 'cloud') { ci.mood = ci.emotions.length ? Math.round(ci.emotions.reduce((a, x) => a + emoValence(x), 0) / ci.emotions.length * 10) / 10 : null; ci.word = ci.emotions.join(', '); }
+  render();
+}
+function addCustom(id) {
+  const el = document.getElementById('in-' + id); const k = el.value.trim(); if (!k) return;
+  if (id === 'emo') { if (!db.customTags.includes('~' + k)) db.customTags.push('~' + k); toggleEmotion(k); }
+  else { if (!db.customTags.includes(k) && !TAGS.includes(k)) db.customTags.push(k); if (!ci.tags.includes(k)) ci.tags.push(k); render(); }
+  save();
+}
 function coffee(d) { ci.coffee = Math.max(0, ci.coffee + d); render(); }
-function addKw() { const el = document.getElementById('kw'); const k = el.value.trim(); if (!k) return; if (!db.customTags.includes(k) && !TAGS.includes(k)) db.customTags.push(k); if (!ci.tags.includes(k)) ci.tags.push(k); save(); render(); }
 function setMode(m) { db.settings.mode = m; save(); render(); }
-function toggleMode() { db.settings.mode = db.settings.mode === 'steps' ? 'one' : 'steps'; ci.step = 0; save(); render(); }
-function ciNext() { ci.step = Math.min(KEYS[ci.kind].length - 1, ci.step + 1); render(); }
+function ciNext() { ci.step = Math.min(steps().length - 1, ci.step + 1); render(); }
 function ciBack() { if (db.settings.mode === 'steps' && ci.step > 0) { ci.step--; render(); } else go('home'); }
 function ciFinish() {
-  const before = totalCheckins(); const e = entry(ci.date); const kind = ci.kind;
-  const rec = { t: new Date().toISOString(), fmt: ci.fmt, mood: ci.mood, word: ci.word || WORDS[ci.mood - 1] };
-  if (kind === 'morning') Object.assign(rec, { sleep: ci.sleep || null, dream: ci.dream || null, energy: ci.energy || null });
-  else Object.assign(rec, { tension: ci.tension || null, tags: ci.tags, coffee: ci.coffee, food: ci.food });
-  if (weatherNow && !e.weather) e.weather = weatherNow;
+  const before = totalCheckins(); const e = entry(ci.date); const kind = ci.kind; const today = moment().date;
+  const rec = { t: new Date().toISOString(), late: ci.date !== today, fmt: ci.fmt, scaleStyle: ci.scaleStyle, mood: ci.mood, word: ci.word || (ci.mood ? WORDS[Math.round(ci.mood) - 1] : ''), emotions: ci.emotions };
+  if (kind === 'morning') Object.assign(rec, { sleep: ci.sleep, dream: ci.dream || null, energy: ci.energy });
+  else Object.assign(rec, { energy: ci.fmt === 'grid' ? ci.energy : (e.evening && e.evening.energy) || null, tension: ci.tension, irrit: ci.irrit, body: ci.body, rot: { key: ci.rot, val: ci.rotVal }, tags: ci.tags, coffee: ci.coffee, food: ci.food });
+  if (weatherNow && !e.weather && ci.date === today) e.weather = weatherNow;
   e.moon = moon(ci.date);
   e[kind] = rec; save();
-  const after = totalCheckins(); let milestone = '';
+  const total = totalCheckins(); let milestone = '';
   const daysNoted = Object.values(db.entries).filter((x) => x.morning || x.evening).length;
   const cycles = db.periods.length - 1;
-  const M = [[daysNoted >= 7, '7jours', '7 jours notés !'], [cycles >= 1 && daysNoted >= 20, '1cycle', 'Premier cycle complet : ton premier aperçu arrive bientôt.'], [cycles >= 2 && daysNoted >= 45, '2cycles', 'Deux cycles : de quoi voir de vraies tendances.'], [after >= 100, '100', '100 check-ins !']];
+  const M = [[daysNoted >= 7, '7jours', '7 jours notés !'], [cycles >= 1 && daysNoted >= 20, '1cycle', 'Premier cycle complet : ton premier aperçu arrive bientôt.'], [cycles >= 2 && daysNoted >= 45, '2cycles', 'Deux cycles : de quoi voir de vraies tendances.'], [total >= 100, '100', '100 check-ins !']];
   for (const [ok, id, txt] of M) if (ok && !db.milestones.includes(id)) { db.milestones.push(id); milestone = txt; save(); break; }
-  go('done', { kind, mood: ci.mood, milestone, first: before === 0 });
+  go('done', { kind, mood: Math.round(ci.mood || 4), milestone, late: ci.date !== today });
 }
 
 function done() {
   const level = Math.floor(totalCheckins() / 10) + 1;
-  const msgsLow = ['Merci de l’avoir noté, même un jour comme ça.', 'C’est noté. Les jours gris comptent autant que les autres.'];
-  const msgsHigh = ['Noté ! Garde un peu de cette énergie pour demain.', 'C’est noté, profite !'];
+  const msgsLow = ['Merci de l\u2019avoir noté, même un jour comme ça.', 'C\u2019est noté. Les jours gris comptent autant que les autres.'];
+  const msgsHigh = ['Noté ! Garde un peu de cette énergie pour demain.', 'C\u2019est noté, profite !'];
   const pool = ui.mood <= 2 ? msgsLow : msgsHigh;
   return `
   <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding-top:40px">
     <div style="width:130px;height:130px">${persoSVG(ui.mood, level, 'bounce').replace('class="perso', 'style="width:130px;height:130px" class="perso')}</div>
-    <h1>${ui.kind === 'morning' ? 'Bonne journée !' : 'Bonne nuit !'}</h1>
+    <h1>${ui.late ? 'Rattrapé !' : ui.kind === 'morning' ? 'Bonne journée !' : 'Bonne nuit !'}</h1>
     <div class="mute" style="font-size:16px">${esc(pool[totalCheckins() % pool.length])}</div>
     ${ui.milestone ? '<div class="card" style="align-items:center"><b>' + esc(ui.milestone) + '</b></div>' : ''}
-    <button class="btn" style="min-width:220px;min-height:52px" onclick="go('home')">Retour à l’accueil</button>
+    <button class="btn" style="min-width:220px;min-height:52px" onclick="go('home')">Retour à l\u2019accueil</button>
   </div>`;
 }
 
@@ -363,7 +533,7 @@ function journal() {
     const e = db.entries[d]; const cd = cycleDay(d);
     const parts = [];
     if (e.morning) parts.push('matin : ' + e.morning.word);
-    if (e.evening) parts.push('soir : ' + e.evening.word);
+    if (e.evening) parts.push('soir : ' + e.evening.word + (e.evening.emotions && e.evening.emotions.length && e.evening.fmt !== 'cloud' ? ' (' + e.evening.emotions.join(', ') + ')' : ''));
     if (e.events && e.events.length) parts.push(e.events.join(', '));
     if (!parts.length) return '';
     return `<div class="day"><div><b>${parse(d).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })}</b>${cd ? ' <span class="mute">J' + cd + '</span>' : ''}<div class="mute">${esc(parts.join(' · '))}</div></div><div class="mute small" style="text-align:right">${e.weather ? esc(e.weather.label) + '<br>' + e.weather.temp + ' °C' : ''}</div></div>`;
