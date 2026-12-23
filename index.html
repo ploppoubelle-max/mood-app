@@ -86,6 +86,12 @@ button.wk:active{background:#f1ece3}
 .cg i{display:flex;justify-content:center;height:12px}
 .cg i svg{width:8px;height:8px}
 .axis span{text-align:left;font-size:10px;white-space:nowrap}
+.band{height:26px;border-radius:13px;overflow:hidden;position:relative}
+.slices{display:grid;height:100%}
+.slices button,.slices i{height:100%;border:none;background:none;padding:0;display:block;border-right:1.5px solid rgba(255,255,255,.9)}
+.slices > :last-child{border-right:none}
+.slices .m{background:repeating-linear-gradient(45deg,rgba(255,255,255,.55) 0 2px,transparent 2px 5px)}
+.slices .t{box-shadow:inset 0 0 0 2px var(--ink);border-radius:4px}
 .cells2 button,.cells2 i{height:22px;border-radius:2px;border:1px solid var(--c,#d6d0c4);background:var(--c,#fff);padding:0;display:block}
 .cells2 .m{background:repeating-linear-gradient(45deg,#cfc8bb 0 2px,#f1ece3 2px 4px);border-color:#cfc8bb}
 .cells2 .f{background:#fff;border:1px dashed #d6d0c4}
@@ -136,7 +142,7 @@ button.wk:active{background:#f1ece3}
 <main id="app"></main>
 <script>
 'use strict';
-const APP_VERSION = 'V0.17'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.18'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -384,14 +390,25 @@ function cycleList(today) {
 }
 const gridCols = (n) => 'grid-template-columns:repeat(' + n + ',minmax(0,1fr))';
 function axisRow(maxLen) { return `<div class="cg axis small mute" style="${gridCols(maxLen)}">` + Array.from({ length: maxLen }, (_, i) => '<span>' + ((i + 1) === 1 || (i + 1) % 7 === 0 ? (i + 1) : '') + '</span>').join('') + '</div>'; }
+// couleur continue d'humeur (1 = dur … 6 = bien) pour les dégradés
+const MOOD_STOPS = [[1, [217, 101, 59]], [2, [240, 163, 127]], [3.5, [216, 211, 227]], [5, [143, 179, 230]], [6, [63, 118, 201]]];
+function moodColor(v) {
+  v = Math.max(1, Math.min(6, v));
+  for (let i = 1; i < MOOD_STOPS.length; i++) {
+    const [a, ca] = MOOD_STOPS[i - 1], [b, cb] = MOOD_STOPS[i];
+    if (v <= b) { const k = (v - a) / (b - a); return 'rgb(' + ca.map((x, j) => Math.round(x + (cb[j] - x) * k)).join(',') + ')'; }
+  }
+}
 function cycleRow(c, maxLen, today, header) {
-  let icons = '', cells = '', noted = 0, sum = 0, cnt = 0;
+  let icons = '', cells = '', noted = 0, sum = 0, cnt = 0; const stops = [];
   for (let i = 0; i < maxLen; i++) {
     const ds = addDays(c.start, i); const inCycle = i < c.len; const e = db.entries[ds]; const v = dayMood(e);
     if (v && inCycle) { noted++; sum += v; cnt++; }
     icons += '<i>' + (inCycle ? (isPeriod(ds) ? DROP : MOON_ICON[moonMark(ds)] || '') : '') + '</i>';
-    if (!inCycle) { cells += '<i class="out"></i>'; continue; }
-    const cls = (ds === today ? 't ' : '') + (ds > today ? 'f' : v ? moodClass(v) : 'm');
+    if (!inCycle) continue;
+    const pos = ((i + 0.5) / c.len * 100).toFixed(2) + '%';
+    stops.push((ds > today ? '#f4f0e8' : v ? moodColor(v) : '#e6e0d6') + ' ' + pos);
+    const cls = (ds === today ? 't' : '') + (ds > today ? ' f' : v ? '' : ' m');
     cells += ds > today ? '<i class="' + cls + '"></i>' : `<button class="${cls}" aria-label="Jour ${i + 1}, ${esc(parse(ds).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }))}" onclick="event.stopPropagation();go('day',{date:'${ds}',from:'${header ? 'cycles' : 'home'}'})"></button>`;
   }
   const moy = cnt ? sum / cnt : null; const fmt = (d) => esc(parse(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }));
@@ -399,7 +416,7 @@ function cycleRow(c, maxLen, today, header) {
       <span class="mute small">${c.current ? 'depuis le ' + fmt(c.start) + ' · J' + (diffDays(today, c.start) + 1) + ' sur ~' + c.len + ' · ' : c.len + ' j · '}${noted} notés${moy ? ' · humeur moyenne <i class="sw ' + moodClass(moy) + '"></i>' : ''}</span></div>` : '';
   return `<div class="cy">${head}
       <div class="cg" style="${gridCols(maxLen)}">${icons}</div>
-      <div class="cg cells2" style="${gridCols(maxLen)}">${cells}</div>
+      <div class="cg" style="${gridCols(maxLen)}"><div class="band" style="grid-column:1 / ${c.len + 1};background:linear-gradient(to right,${stops.join(',')})"><div class="slices" style="${gridCols(c.len)}">${cells}</div></div></div>
       <div class="cg" style="${gridCols(maxLen)}"><div class="cz" style="grid-column:${Math.max(1, c.len - 6)} / ${c.len + 1}"></div></div>
     </div>`;
 }
