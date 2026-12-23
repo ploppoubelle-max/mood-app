@@ -1,5 +1,5 @@
-const CACHE = 'mood-v24';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './avatar-star.webp'];
+const CACHE = 'mood-v25';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', ...[0,1,2,3,4,5,6,7,8].map((i) => './avatars/star/' + i + '.svg')];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
