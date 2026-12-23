@@ -86,9 +86,9 @@ button.wk:active{background:#f1ece3}
 .mycycle{cursor:pointer;gap:12px}
 .mycycle:active{background:#faf7f2}
 .chev{font-size:30px;color:var(--mute);line-height:1}
-.badges{display:flex;flex-wrap:wrap;gap:8px}
-.badge{display:inline-flex;align-items:center;gap:6px;border-radius:14px;padding:4px 10px;background:#f4f0e8;font-size:14px;border:none;font:inherit;font-size:14px;min-height:32px;color:var(--ink)}
-.badge.main{background:var(--acc);color:#fff;font-weight:700;font-size:16px}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:12px;padding:2px 9px;background:#f4f0e8;border:none;font:inherit;font-size:13px;min-height:26px;color:var(--ink)}
+.badge.main{background:var(--acc);color:#fff;font-weight:700}
 .badge.main svg path{fill:#fff}
 .wk.fut{min-height:44px}
 .wk-c{display:flex;flex-direction:column;gap:3px;min-width:0}
@@ -128,7 +128,7 @@ button.wk:active{background:#f1ece3}
 <main id="app"></main>
 <script>
 'use strict';
-const APP_VERSION = 'V0.14'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.15'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -422,14 +422,21 @@ function weatherSVG(code) {
   else if (code >= 95) inner = cloud(0, '#8d95a6') + '<path d="M12 17l-2 4h3l-2 3.5" stroke="#f2b33d" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
   else if ((code >= 71 && code <= 77) || code === 85 || code === 86) inner = cloud(0, '#b9c1cf') + '<g fill="#8fb3e6"><circle cx="9" cy="21" r="1.2"/><circle cx="13" cy="22" r="1.2"/><circle cx="17" cy="21" r="1.2"/></g>';
   else inner = cloud(0, '#a9b3c4') + drops;
-  return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">' + inner + '</svg>';
+  return '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">' + inner + '</svg>';
 }
-function moonSVG(date) {
-  const f = moon(date).age / 29.530588853; const r = 9, c = 12; const rx = Math.abs(Math.cos(2 * Math.PI * f)) * r;
-  let d;
-  if (f < 0.5) d = `M${c} ${c - r} A${r} ${r} 0 0 1 ${c} ${c + r} A${rx} ${r} 0 0 ${f < 0.25 ? 0 : 1} ${c} ${c - r}Z`;
-  else d = `M${c} ${c - r} A${r} ${r} 0 0 0 ${c} ${c + r} A${rx} ${r} 0 0 ${f > 0.75 ? 1 : 0} ${c} ${c - r}Z`;
-  return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#4a4260"/><path d="' + d + '" fill="#f6edc6"/></svg>';
+function moonSVG(date, size) {
+  // 8 phases façon sprite : partie cachée en noir, partie éclairée en blanc
+  const k = Math.round(moon(date).age / 29.530588853 * 8) % 8; const f = k / 8;
+  const r = 9, c = 12; const rx = Math.abs(Math.cos(2 * Math.PI * f)) * r; const s = size || 18;
+  let lit = '';
+  if (k === 4) lit = '<circle cx="12" cy="12" r="9" fill="#fff"/>';
+  else if (k !== 0) {
+    const d = f < 0.5
+      ? `M${c} ${c - r} A${r} ${r} 0 0 1 ${c} ${c + r} A${rx} ${r} 0 0 ${f < 0.25 ? 0 : 1} ${c} ${c - r}Z`
+      : `M${c} ${c - r} A${r} ${r} 0 0 0 ${c} ${c + r} A${rx} ${r} 0 0 ${f > 0.75 ? 1 : 0} ${c} ${c - r}Z`;
+    lit = '<path d="' + d + '" fill="#fff"/>';
+  }
+  return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#111"/>' + lit + '<circle cx="12" cy="12" r="9" fill="none" stroke="#111" stroke-width="1.2"/></svg>';
 }
 
 // ---------- Fiche d'un jour ----------
@@ -479,12 +486,11 @@ function home() {
   <div class="card mycycle" role="button" tabindex="0" onclick="go('cycles')" onkeydown="if(event.key==='Enter')go('cycles')" aria-label="Mon cycle, voir tous mes cycles">
     <div class="row" style="justify-content:space-between"><h1>Mon cycle</h1><span class="chev" aria-hidden="true">›</span></div>
     <div class="badges">
-      <span class="badge main">Jour ${day}${isPeriod(mo.date) ? ' ' + DROP : day > len - 8 ? ' · zone SPM' : ''}</span>
+      <span class="badge main">Jour ${day}${isPeriod(mo.date) ? ' ' + DROP : day > len - 8 ? ' · SPM' : ''}</span>
       ${w ? '<span class="badge">' + weatherSVG(w.code) + esc(w.temp + ' °C') + '</span>' : (db.settings.lat == null ? '<button class="badge" onclick="event.stopPropagation();go(\'settings\')">+ météo</button>' : '')}
       <span class="badge">${moonSVG(mo.date)}${esc(moonShort(mo.date))}</span>
     </div>
-    ${cycleRow({ start, len: Math.max(len, day), current: true }, Math.max(len, day), mo.date, false)}
-    <div class="mute small">${notedDays} jours notés sur ce cycle · touche pour comparer avec les précédents</div>
+    <div class="mute small">${notedDays} jours notés sur ce cycle</div>
   </div>
   ${ui.toast ? '<div class="toast">' + esc(ui.toast) + '</div>' : ''}
   <button class="big ${mainDone ? 'done' : ''}" onclick="startCheckin('${evening ? 'evening' : 'morning'}')">${evening ? 'Check-in du soir' : 'Check-in du matin'}${mainDone ? ' : fait, modifier' : ''}</button>
