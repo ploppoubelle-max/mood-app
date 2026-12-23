@@ -179,6 +179,17 @@ button.wk:active{background:#f7ede4}
 .stack{display:flex;flex-direction:column;gap:8px}.stack .chip{text-align:left;padding:0 16px}
 .skip{background:none;border:none;min-height:44px;color:var(--mute);font-size:15px;align-self:center;padding:0 16px}
 .duel{display:flex;align-items:center;gap:8px}.duel .chip{flex:1}
+.nuance{display:grid;grid-template-columns:72px 1fr 72px;align-items:center;gap:6px;margin-top:8px}
+.nl{text-align:right;font-weight:600}.nr{font-weight:600}
+.nd{display:flex;justify-content:space-between;align-items:center}
+.nk{border-radius:50%;border:2px solid var(--acc);background:#fff;padding:0;min-width:0}
+.nk.n0,.nk.n4{width:34px;height:34px}.nk.n1,.nk.n3{width:26px;height:26px}.nk.n2{width:18px;height:18px;border-color:#c9bfe6}
+.nk.on{background:var(--acc);box-shadow:0 0 0 4px var(--acc2)}
+.nsel{text-align:center;color:var(--acc);font-weight:600;min-height:18px}
+.dialw{display:flex;justify-content:center;padding:6px 0;touch-action:none}
+#dial:focus{outline:none}
+#dial:focus-visible{outline:2px solid var(--acc);border-radius:50%}
+#dial{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
 .nums{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.nums .chip{padding:0}
 .ends{display:flex;justify-content:space-between;gap:8px}
 .gridlbl{display:flex;justify-content:space-between}
@@ -202,7 +213,7 @@ button.wk:active{background:#f7ede4}
 <script src="lottie.min.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'V0.38'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.39'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -808,7 +819,7 @@ function moodBlock() {
   if (f === 'baro') body = '<div class="grid3">' + BARO.map(([w, v]) => `<button class="tile${onCls(ci.word === w)}" onclick="pickMood(${J(w)},${v})">${esc(w)}</button>`).join('') + '</div>';
   if (f === 'grid') body = '<div class="gridlbl small mute"><span>désagréable</span><span>agréable</span></div><div class="grid3">' + GRID.map((row) => row.map(([w, v, en]) => `<button class="tile${onCls(ci.word === w)}" onclick="pickGrid(${J(w)},${v},${en})">${esc(w)}</button>`).join('')).join('') + '</div><div class="mute small">En haut : pleine d\u2019énergie. En bas : à plat.</div>';
   if (f === 'faces') body = '<div class="grid3">' + [1, 2, 3, 4, 5, 6].map((v) => `<button class="tile face${onCls(ci.mood === v && ci.word === WORDS[v - 1])}" aria-label="${esc(WORDS[v - 1])}" onclick="pickMood(${J(WORDS[v - 1])},${v})">${face(v, 52)}</button>`).join('') + '</div>';
-  if (f === 'duel') body = DUELS.map(([a, b], i) => `<div class="duel"><button class="chip${onCls(ci.duel[i] === 1)}" onclick="pickDuel(${i},1)">plutôt ${esc(a)}</button><span class="mute small">ou</span><button class="chip${onCls(ci.duel[i] === 0)}" onclick="pickDuel(${i},0)">plutôt ${esc(b)}</button></div>`).join('');
+  if (f === 'duel') body = '<div class="mute small">Place-toi entre les deux, plus ou moins près de chaque mot.</div>' + DUELS.map(([a, b], i) => `<div class="nuance"><span class="nl">${esc(a)}</span><div class="nd">${[0, 1, 2, 3, 4].map((k) => `<button class="nk n${k}${ci.duel[i] === k ? ' on' : ''}" aria-label="${esc(duelTxt(a, b, k))}" onclick="pickDuel(${i},${k})"></button>`).join('')}</div><span class="nr">${esc(b)}</span></div><div class="nsel small">${ci.duel[i] != null ? esc(duelTxt(a, b, ci.duel[i])) : '&nbsp;'}</div>`).join('');
   return `<div class="card"><div class="label"><span>${ci.kind === 'morning' ? 'Ton humeur au réveil' : 'Ton humeur globale'}</span><span>${FMT_NAMES[f]}</span></div>${body}</div>`;
 }
 
@@ -827,6 +838,17 @@ function stepBlock(s) {
   if (s === 'mood') return moodBlock();
   if (s === 'night') return `<div class="card"><div class="label"><span>Ta nuit</span><span></span></div>${single('sleep', SLEEP)}</div><div class="card"><div class="label"><span>Rêves</span><span>facultatif</span></div>${single('dream', DREAM)}</div>`;
   if (s === 'energy') {
+    const pct = ci.energyPct != null ? ci.energyPct : ci.energy ? (ci.energy - 1) / 5 : 0;
+    return `<div class="card"><div class="label"><span>Ton énergie</span><span>tourne la roue</span></div>
+      <div class="dialw" onpointerdown="dialStart(event)" onpointermove="dialMove(event)" onpointerup="dialEnd(event)" onpointercancel="dialEnd(event)" onkeydown="dialKey(event)"><svg id="dial" viewBox="0 0 220 220" width="220" height="220" role="slider" aria-label="Ton énergie" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct * 100)}" tabindex="0">
+        <circle cx="110" cy="110" r="88" fill="none" stroke="rgba(43,37,64,.08)" stroke-width="20"/>
+        <circle id="dial-arc" cx="110" cy="110" r="88" fill="none" stroke="${energyColor(pct)}" stroke-width="20" stroke-linecap="round" transform="rotate(-90 110 110)" stroke-dasharray="${(2 * Math.PI * 88).toFixed(1)}" stroke-dashoffset="${(2 * Math.PI * 88 * (1 - pct)).toFixed(1)}"/>
+        <circle id="dial-knob" cx="${110 + 88 * Math.sin(2 * Math.PI * pct)}" cy="${110 - 88 * Math.cos(2 * Math.PI * pct)}" r="14" fill="#fff" stroke="rgba(43,37,64,.15)"/>
+        <path id="dial-bolt" d="M118 62 L86 118 H108 L100 158 L136 98 H113 Z" fill="${energyColor(pct)}" stroke="#2b2540" stroke-width="3" stroke-linejoin="round"/>
+      </svg></div>
+      <div class="bigword" id="dial-txt" style="font-size:20px">${ci.energy ? esc(ENERGY[ci.energy - 1]) : 'Tourne pour charger ta batterie'}</div></div>`;
+  }
+  if (s === 'energy_old') {
     const v = ci.energy; let body;
     if (ci.scaleStyle === 'slider') body = `<div class="bigword" id="sw-energy" style="font-size:20px">${v ? esc(ENERGY[v - 1]) : 'Glisse le curseur'}</div><input type="range" min="1" max="6" step="1" value="${v || 3}" oninput="slideScale('energy',this.value)" aria-label="Ton énergie"><div class="ends small mute"><span>à plat</span><span>pile électrique</span></div>`;
     else if (ci.scaleStyle === 'tiles') body = '<div class="grid3">' + ENERGY.map((l, i) => `<button class="tile${onCls(v === i + 1)}" onclick="setScale('energy',${i + 1})">${esc(l)}</button>`).join('') + '</div>';
@@ -879,12 +901,41 @@ function stepComplete() {
   if (s === 'rotating') return ci.scaleStyle !== 'slider' && ci.rotVal != null;
   return false;
 }
+// ---------- Roue d'énergie : rouge (à plat) → vert (chargée) ----------
+function energyColor(p) {
+  const st = [[0, [255, 107, 107]], [0.35, [255, 170, 102]], [0.6, [255, 214, 102]], [1, [76, 201, 138]]];
+  for (let i = 1; i < st.length; i++) if (p <= st[i][0]) { const [a, ca] = st[i - 1], [b, cb] = st[i]; const k = (p - a) / (b - a); return 'rgb(' + ca.map((x, j) => Math.round(x + (cb[j] - x) * k)).join(',') + ')'; }
+  return 'rgb(76,201,138)';
+}
+let dialOn = false;
+function dialPct(ev) { const r = document.getElementById('dial').getBoundingClientRect(); const x = ev.clientX - r.left - r.width / 2, y = ev.clientY - r.top - r.height / 2; let a = Math.atan2(x, -y) / (2 * Math.PI); if (a < 0) a += 1; return a; }
+function dialSet(p) {
+  const prev = ci.energyPct == null ? 0 : ci.energyPct;
+  if (Math.abs(p - prev) > 0.5) p = prev > 0.5 ? 1 : 0; // pas de saut de 100 % à 0 % en passant par le haut
+  ci.energyPct = Math.max(0, Math.min(1, p)); ci.energy = 1 + Math.round(ci.energyPct * 5);
+  const C = 2 * Math.PI * 88, col = energyColor(ci.energyPct);
+  const arc = document.getElementById('dial-arc'); arc.setAttribute('stroke-dashoffset', (C * (1 - ci.energyPct)).toFixed(1)); arc.setAttribute('stroke', col);
+  document.getElementById('dial-bolt').setAttribute('fill', col);
+  const k = document.getElementById('dial-knob'); k.setAttribute('cx', 110 + 88 * Math.sin(2 * Math.PI * ci.energyPct)); k.setAttribute('cy', 110 - 88 * Math.cos(2 * Math.PI * ci.energyPct));
+  document.getElementById('dial-txt').textContent = ENERGY[ci.energy - 1];
+  document.getElementById('dial').setAttribute('aria-valuenow', Math.round(ci.energyPct * 100));
+}
+function dialStart(ev) { dialOn = true; try { document.getElementById('dial').setPointerCapture(ev.pointerId); } catch (e) {} if (ci.energyPct == null) ci.energyPct = 0; dialSet(dialPct(ev)); }
+function dialMove(ev) { if (dialOn) dialSet(dialPct(ev)); }
+function dialEnd() { if (!dialOn) return; dialOn = false; after(); }
+function dialKey(ev) { const d = ev.key === 'ArrowRight' || ev.key === 'ArrowUp' ? 0.2 : ev.key === 'ArrowLeft' || ev.key === 'ArrowDown' ? -0.2 : 0; if (!d) return; ev.preventDefault(); if (ci.energyPct == null) ci.energyPct = 0; dialSet(ci.energyPct + d); }
 function after() { render(); if (db.settings.mode === 'steps' && ci.step < steps().length - 1 && stepComplete()) setTimeout(() => { ci.step++; render(); }, 250); }
 function pickMood(w, v) { ci.word = w; ci.mood = v; after(); }
 function pickGrid(w, v, en) { ci.word = w; ci.mood = v; ci.energy = en; after(); }
+function duelTxt(a, b, k) { return ['très ' + a, 'plutôt ' + a, 'entre les deux', 'plutôt ' + b, 'très ' + b][k]; }
 function pickDuel(i, val) {
+  if (typeof ci.duel[i] === 'number' && ci.duel[i] > 4) ci.duel = {};
   ci.duel[i] = val;
-  if (Object.keys(ci.duel).length === DUELS.length) { const p = Object.values(ci.duel).reduce((a, b) => a + b, 0); ci.mood = [1, 3, 4, 6][p]; ci.word = DUELS.map(([a, b], k) => (ci.duel[k] ? a : b)).join(', '); }
+  if (Object.keys(ci.duel).length === DUELS.length) {
+    const pos = Object.values(ci.duel).reduce((s, v) => s + (4 - v) / 4, 0) / DUELS.length;
+    ci.mood = Math.max(1, Math.min(6, Math.round(1 + pos * 5)));
+    ci.word = DUELS.map(([a, b], k) => duelTxt(a, b, ci.duel[k])).filter((w) => w !== 'entre les deux').join(', ') || 'entre les deux';
+  }
   after();
 }
 function slideMood(v) { ci.mood = +v; ci.word = WORDS[v - 1]; document.getElementById('mw').textContent = ci.word; }
@@ -922,8 +973,8 @@ function ciNext() { ci.step = Math.min(steps().length - 1, ci.step + 1); render(
 function ciBack() { if (db.settings.mode === 'steps' && ci.step > 0) { ci.step--; render(); } else go('home'); }
 function ciFinish() {
   const before = totalCheckins(); const e = entry(ci.date); const kind = ci.kind; const today = moment().date;
-  const rec = { t: new Date().toISOString(), late: ci.date !== today, fmt: ci.fmt, scaleStyle: ci.scaleStyle, mood: ci.mood, word: ci.word || (ci.mood ? WORDS[Math.round(ci.mood) - 1] : ''), emotions: ci.emotions };
-  if (kind === 'morning') Object.assign(rec, { sleep: ci.sleep, dream: ci.dream || null, energy: ci.energy });
+  const rec = { t: new Date().toISOString(), late: ci.date !== today, fmt: ci.fmt, scaleStyle: ci.scaleStyle, mood: ci.mood, word: ci.word || (ci.mood ? WORDS[Math.round(ci.mood) - 1] : ''), emotions: ci.emotions, duel: ci.fmt === 'duel' ? ci.duel : undefined };
+  if (kind === 'morning') Object.assign(rec, { sleep: ci.sleep, dream: ci.dream || null, energy: ci.energy, energyPct: ci.energyPct != null ? Math.round(ci.energyPct * 100) / 100 : null });
   else Object.assign(rec, { energy: ci.fmt === 'grid' ? ci.energy : (e.evening && e.evening.energy) || null, tension: ci.tension, irrit: ci.irrit, body: ci.body, rot: { key: ci.rot, val: ci.rotVal }, tags: ci.tags, coffee: ci.coffee, food: ci.food });
   if (kind === 'evening' && ci.showPeriod) {
     if (ci.periodAns === true) { setPeriod(ci.date, true); rec.period = { flow: ci.pflow, pain: ci.ppain, symptoms: ci.psym }; }
