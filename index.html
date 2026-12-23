@@ -80,7 +80,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes screenIn{from{opacity:0;transform:translateY(8px)}}
 .wt,.btn,.chip,.sheetopt,.tab,.avcard,.mycycle{transition:transform .15s ease}
 .wt:active,.btn:active,.chip:active,.sheetopt:active,.tab:active,.avcard:active,.mycycle:active{transform:scale(.96)}
-@media (prefers-reduced-motion:reduce){.sheet.enter,.sheet.leave,#app.screen-in{animation-duration:.01s}}
 .daysheet{max-height:85vh;overflow:auto;align-items:stretch}
 .tabav{width:60px;height:60px;border-radius:50%;border:none;padding:4px;background:none;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 4px 10px rgba(251,111,112,.35))}
 .avopt{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:2px solid transparent;border-radius:16px;padding:6px;font:inherit;color:var(--ink)}
@@ -203,7 +202,7 @@ button.wk:active{background:#f7ede4}
 <script src="lottie.min.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'V0.37'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.38'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
