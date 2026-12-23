@@ -44,6 +44,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:84px;padding:0 8px;background:none;border:none;font:inherit;font-size:11px;color:#6b6b6b}
 .tab.done span{color:#9a9a9a}
 .avcard{display:flex;padding:4px 2px;cursor:pointer}
+.wtiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wt{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 0 6px;border-radius:14px;border:1.5px solid transparent;background:#efeae1;font:inherit;color:var(--ink);min-height:84px}
+.wt-d{font-size:11px;text-transform:capitalize;opacity:.8}
+.wt-n{font-size:18px;line-height:1.1}
+.wt-j{font-size:10px;opacity:.75}
+.wt-i{display:flex;gap:2px;align-items:center;min-height:12px}
+.wt-i svg{width:8px;height:10px}
+.wt.dark{color:#fff}
+.wt.miss{background:repeating-linear-gradient(45deg,#e7e1d6 0 3px,#f4f0e8 3px 7px)}
+.wt.fut{background:none;border:1.5px dashed var(--line);color:var(--mute)}
+.wt.today{border-color:var(--ink)}
+.wt-half{width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.daysheet{max-height:85vh;overflow:auto;align-items:stretch}
 .tabav{width:60px;height:60px;border-radius:50%;border:none;padding:4px;background:none;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 4px 10px rgba(251,111,112,.35))}
 .avopt{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:2px solid transparent;border-radius:16px;padding:6px;font:inherit;color:var(--ink)}
 .avopt.on{border-color:var(--acc)}
@@ -165,7 +178,7 @@ button.wk:active{background:#f1ece3}
 <script src="lottie.min.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'V0.30'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.31'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -442,22 +455,19 @@ function daySummary(e) {
   return ['Journée neutre', 'v3'];
 }
 function weekView(today) {
+  // une rangée de 7 tuiles arrondies, colorées par l'humeur du jour
   const d = parse(today); const dow = (d.getDay() + 6) % 7; const monday = addDays(today, -dow);
-  let rows = '';
+  let tiles = '';
   for (let i = 0; i < 7; i++) {
-    const ds = addDays(monday, i); const e = db.entries[ds] || {}; const cd = cycleDay(ds); const future = ds > today;
-    const line = (r, name) => '<div class="wl"><span class="wl-n">' + name + '</span><span class="dot ' + (r ? moodClass(r.mood) : future || ds === today ? '' : 'm') + '"></span><span class="wl-w">' + (r ? esc(r.word || '') : '<span class="mute">' + (future || ds === today ? '' : 'oublié') + '</span>') + '</span></div>';
+    const ds = addDays(monday, i); const e = db.entries[ds] || {}; const cd = cycleDay(ds); const future = ds > today; const v = dayMood(e);
     const missing = !future && ds < today && (!e.evening || !e.morning);
-    const sum = daySummary(e);
-    const tags = (sum ? '<span class="tag ' + sum[1] + '">' + sum[0] + '</span>' : '') + (isPeriod(ds) ? '<span class="tag pr">' + DROP + ' règles</span>' : '') + (missing ? '<span class="catch">' + (e.morning || e.evening ? 'Compléter' : 'Rattraper') + '</span>' : '');
-    const icons = (MOON_ICON[moonMark(ds)] || '');
-    const inner = `
-      <div class="wk-d"><b>${parse(ds).toLocaleDateString('fr-FR', { weekday: 'short' })} ${parse(ds).getDate()}</b><span class="mute small">${cd ? 'J' + cd : ''}</span><span>${icons}</span></div>
-      <div class="wk-c">${future ? '' : line(e.morning, 'Matin') + line(e.evening, 'Soir')}${tags ? '<div class="tags">' + tags + '</div>' : ''}</div>
-      <div class="wk-go" aria-hidden="true">${future ? '' : '›'}</div>`;
-    rows += future ? `<div class="wk fut">${inner}</div>` : `<button class="wk ${ds === today ? 'today' : ''}" onclick="go('day',{date:'${ds}'})">${inner}</button>`;
+    const bg = future ? '' : v ? 'background:' + moodColor(v) : '';
+    const dark = v && (v <= 1.6 || v >= 5.5);
+    const cls = 'wt' + (future ? ' fut' : '') + (!future && !v && ds < today ? ' miss' : '') + (ds === today ? ' today' : '') + (dark ? ' dark' : '');
+    const inner = `<span class="wt-d">${parse(ds).toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')}</span><b class="wt-n">${parse(ds).getDate()}</b><span class="wt-j">${cd ? 'J' + cd : ''}</span><span class="wt-i">${isPeriod(ds) ? DROP : ''}${MOON_ICON[moonMark(ds)] || ''}${missing && (e.morning || e.evening) ? '<i class="wt-half"></i>' : ''}</span>`;
+    tiles += future ? `<div class="${cls}">${inner}</div>` : `<button class="${cls}" style="${bg}" aria-label="${esc(parse(ds).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric' }))}" onclick="ui.daysheet='${ds}';render()">${inner}</button>`;
   }
-  return '<div class="week">' + rows + '</div><div class="mute small">Touche un jour pour voir le détail ou le rattraper.</div>';
+  return '<div class="wtiles">' + tiles + '</div><div class="mute small">Touche un jour pour voir le détail ou le rattraper.</div>';
 }
 
 // ---------- Mes cycles : tous les cycles empilés, alignés sur le jour 1 ----------
@@ -587,7 +597,11 @@ const DROP_LINE = on => '<svg viewBox="0 0 24 24" width="18" height="18" aria-hi
 // ---------- Fiche d'un jour ----------
 function lbl(list, v) { const f = list.find((x) => x[1] === v); return f ? f[0] : ''; }
 function dayScreen() {
-  const ds = ui.date; const e = db.entries[ds] || {}; const today = moment().date; const cd = cycleDay(ds);
+  const ds = ui.date;
+  return `<div class="top"><button class="link" onclick="go(ui.from || 'home')">Retour</button></div>` + dayBody(ds);
+}
+function dayBody(ds) {
+  const e = db.entries[ds] || {}; const today = moment().date; const cd = cycleDay(ds);
   const m = e.morning, ev = e.evening;
   const line = (k, v) => (v || v === 0 ? '<div class="kv"><span class="mute">' + k + '</span><span>' + esc(v) + '</span></div>' : '');
   const lvl = (v) => (v ? LEVELS[v - 1] : '');
@@ -603,10 +617,11 @@ function dayScreen() {
   const part = (kind, title, rec, body) => `<div class="card"><div class="label"><span>${title}</span><span>${rec ? '<span class="dot ' + moodClass(rec.mood) + '" style="display:inline-block;vertical-align:middle"></span>' : ''}</span></div>
     ${rec ? body : '<div class="mute">Rien de noté.</div>'}
     <button class="btn ${rec ? '' : 'primary'}" onclick="startCheckin('${kind}','${ds}')">${rec ? 'Modifier' : (ds === today ? 'Remplir' : 'Rattraper')} le ${kind === 'morning' ? 'matin' : 'soir'}</button></div>`;
+  const sm = daySummary(e);
   return `
-  <div class="top"><button class="link" onclick="go(ui.from || 'home')">Retour</button></div>
   <h2 class="cap">${esc(parse(ds).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))}</h2>
   <div class="mute">${cd ? 'Jour ' + cd + ' du cycle · ' : ''}${esc(moonText(ds))}${e.weather ? ' · ' + esc(e.weather.label) + ', ' + e.weather.temp + ' °C' : ''}</div>
+  ${sm ? '<div class="tags"><span class="tag ' + sm[1] + '">' + sm[0] + '</span></div>' : ''}
   <button class="btn${isPeriod(ds) ? ' period' : ''}" onclick="setPeriod('${ds}', ${!isPeriod(ds)}); render()">${isPeriod(ds) ? DROP + ' Règles ce jour-là (toucher pour retirer)' : 'Marquer des règles ce jour-là'}</button>
   ${part('morning', 'Matin', m, mBody)}
   ${part('evening', 'Soir', ev, eBody)}
@@ -668,6 +683,12 @@ function home() {
     <button class="sheetopt" onclick="go('event',{draft:[]})"><span class="ico">✦</span><span><b>Événement</b><br><span class="mute small">Ce qui a marqué ta journée</span></span></button>
     <button class="sheetopt${isPeriod(mo.date) ? ' on' : ''}" onclick="periodToday()"><span class="ico">${DROP_LINE(isPeriod(mo.date))}</span><span><b>${isPeriod(mo.date) ? 'Règles notées aujourd’hui' : 'Règles'}</b><br><span class="mute small">${isPeriod(mo.date) ? 'Touche pour retirer' : 'Noter qu’elles sont là aujourd’hui'}</span></span></button>
     <button class="skip" onclick="ui.sheet=false;render()">Fermer</button>
+  </div>` : ''}
+  ${ui.daysheet ? `<div class="backdrop" onclick="ui.daysheet=null;render()"></div>
+  <div class="sheet daysheet" role="dialog" aria-label="Détail du jour">
+    <div class="grab"></div>
+    ${dayBody(ui.daysheet)}
+    <button class="skip" onclick="ui.daysheet=null;render()">Fermer</button>
   </div>` : ''}
   ${ui.avsheet ? `<div class="backdrop" onclick="ui.avsheet=false;render()"></div>
   <div class="sheet" role="dialog" aria-label="Mon avatar" style="align-items:center;text-align:center">
