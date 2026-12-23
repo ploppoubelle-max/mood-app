@@ -210,6 +210,7 @@ button.wk:active{background:#f7ede4}
 .nums{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.nums .chip{padding:0}
 .ends{display:flex;justify-content:space-between;gap:8px}
 .gridlbl{display:flex;justify-content:space-between}
+.avfaces{display:flex;justify-content:space-between;gap:6px}.avface{background:none;border:0;padding:3px;border-radius:22px;cursor:pointer;transition:transform .2s,opacity .2s;display:flex}.avfaces:has(.on) .avface:not(.on){opacity:.45}.avface.on{transform:scale(1.12)}
 .tile.face{display:flex;align-items:center;justify-content:center;min-height:72px}
 .tile.face.on{background:var(--acc2);color:var(--ink);border-color:var(--ink)}
 .zones{display:flex;font-size:11px;color:var(--mute);gap:2px}
@@ -230,7 +231,7 @@ button.wk:active{background:#f7ede4}
 <script src="lottie.min.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'V0.49'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.50'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -514,9 +515,9 @@ function avatarMood() {
 }
 // Avatars animés en Lottie (lecture en JavaScript, fiable sur iPhone)
 const AV_JSON = {}; let avAnims = [];
-function avatarHTML(size, id) {
+function avatarHTML(size, id, mood) {
   const aid = id || db.settings.avatar || 'star'; const av = AVATARS.find((a) => a.id === aid) || AVATARS[0];
-  const path = 'avatars/' + aid + '/' + avatarMood() + '.json';
+  const path = 'avatars/' + aid + '/' + (mood != null ? mood : avatarMood()) + '.json';
   return `<span class="avatar" data-av="${path}" role="img" aria-label="${esc(av.name)}" style="width:${size}px;height:${size}px;background:${av.bg};${av.fit || ''}"></span>`;
 }
 function mountAvatars() {
@@ -965,7 +966,7 @@ function moodBlock() {
   if (f === 'cloud') body = '<div class="mute small">Touche tous les mots qui te parlent.</div><div class="chips">' + [...ci.cloud, ...db.customTags.filter((t) => t.startsWith('~')).map((t) => [t.slice(1), db.tagMeta[t.slice(1)] || 3])].map(([w, v]) => `<button class="chip${onCls(ci.emotions.includes(w))}" onclick="toggleEmotion(${J(w)})">${vdot(v)}${esc(w)}</button>`).join('') + '</div>' + addInput('emo', '+ Autre humeur…') + catPrompt('emo');
   if (f === 'baro') body = '<div class="grid3">' + BARO.map(([w, v]) => `<button class="tile${onCls(ci.word === w)}" onclick="pickMood(${J(w)},${v})">${esc(w)}</button>`).join('') + '</div>';
   if (f === 'grid') body = '<div class="gridlbl small mute"><span>désagréable</span><span>agréable</span></div><div class="grid3">' + GRID.map((row) => row.map(([w, v, en]) => `<button class="tile${onCls(ci.word === w)}" onclick="pickGrid(${J(w)},${v},${en})">${esc(w)}</button>`).join('')).join('') + '</div><div class="mute small">En haut : pleine d\u2019énergie. En bas : à plat.</div>';
-  if (f === 'faces') body = '<div class="grid3">' + [1, 2, 3, 4, 5, 6].map((v) => `<button class="tile face${onCls(ci.mood === v && ci.word === WORDS[v - 1])}" aria-label="${esc(WORDS[v - 1])}" onclick="pickMood(${J(WORDS[v - 1])},${v})">${face(v, 52)}</button>`).join('') + '</div>';
+  if (f === 'faces') body = '<div class="avfaces">' + [[1, 0], [2, 3], [4, 4], [5, 6], [6, 7]].map(([v, a]) => `<button class="avface${onCls(ci.mood === v)}" aria-label="${esc(WORDS[v - 1])}" onclick="pickMood(${J(WORDS[v - 1])},${v})">${avatarHTML(56, null, a)}</button>`).join('') + '</div><div class="bigword" style="font-size:18px;margin-top:10px">' + (ci.mood ? esc(WORDS[ci.mood - 1]) : 'Touche celui qui te ressemble') + '</div>';
   if (f === 'duel') body = '<div class="mute small">Place-toi entre les deux, plus ou moins près de chaque mot.</div>' + DUELS.map(([a, b], i) => `<div class="nuance"><span class="nl">${esc(a)}</span><div class="nd">${[0, 1, 2, 3, 4].map((k) => `<button class="nk n${k}${ci.duel[i] === k ? ' on' : ''}" aria-label="${esc(duelTxt(a, b, k))}" onclick="pickDuel(${i},${k})"></button>`).join('')}</div><span class="nr">${esc(b)}</span></div><div class="nsel small">${ci.duel[i] != null ? esc(duelTxt(a, b, ci.duel[i])) : '&nbsp;'}</div>`).join('');
   return `<div class="card"><div class="label"><span>${ci.kind === 'morning' ? 'Ton humeur au réveil' : 'Ton humeur globale'}</span><span>${FMT_NAMES[f]}</span></div>${body}</div>`;
 }
