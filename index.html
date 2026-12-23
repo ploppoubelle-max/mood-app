@@ -618,7 +618,7 @@ function settings() {
     <div class="small">Dans l'app <b>Raccourcis</b> d'iPhone : Automatisation, Nouvelle, <b>Heure de la journée</b> (ex. 8 h), « Exécuter immédiatement », action <b>Ouvrir l'app</b> ou <b>Ouvrir l'URL</b> de Mood. Refais pareil pour le soir (ex. 21 h 30).</div>
   </div>
   <div class="card">
-    <div class="label"><span>Sauvegarde</span><span></span></div>
+    <div class="label"><span>Sauvegarde</span><span>version ${APP_VERSION}</span></div>
     <div class="mute small">Tes données restent uniquement sur ce téléphone. « Sauvegarder » ouvre le menu de partage : choisis « Enregistrer dans Fichiers » puis iCloud Drive. Pour restaurer, « Importer » et choisis ce fichier.${db.lastBackup ? ' Dernière sauvegarde : ' + parse(db.lastBackup).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) + '.' : ''}</div>
     <div class="row"><button class="btn" style="flex:1" onclick="exportData()">Sauvegarder</button><label class="btn" style="flex:1;display:flex;align-items:center;justify-content:center">Importer<input type="file" accept="application/json" class="sr" onchange="importData(this)"></label></div>
   </div>`;
@@ -651,7 +651,15 @@ render();
 fetchWeather().then((w) => { if (w && ui.screen === 'home') render(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && ui.screen === 'home') render(); });
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+const APP_VERSION = '9';
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+  }).catch(() => {});
+  // Une nouvelle version vient de s'installer : on recharge une fois (sauf en plein check-in)
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || ui.screen === 'checkin') return; reloaded = true; location.reload(); });
+}
 </script>
 </body>
 </html>
