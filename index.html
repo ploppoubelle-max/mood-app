@@ -247,6 +247,7 @@ button.wk:active{background:#f7ede4}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}
 .tag{display:inline-flex;align-items:center;gap:4px;border-radius:12px;padding:2px 10px;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--c,#ddd) 30%,#fff);color:var(--ink)}
 .tag.pr{--c:#d9465f}
+.link.reset{align-self:center;text-align:center}
 .btn.period{background:#fbe9ec;border-color:#e9a5b1}
 .wk-go{color:var(--mute);font-size:22px}
 .kv{display:flex;justify-content:space-between;gap:12px;font-size:15px;padding:2px 0}.kv span:last-child{text-align:right}
@@ -315,7 +316,7 @@ button.wk:active{background:#f7ede4}
 <script src="matter.min.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'V0.59'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.60'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -887,23 +888,36 @@ function dayScreen() {
   const ds = ui.date;
   return `<div class="top"><button class="link" onclick="navBack=true;go(ui.from || 'home')">Retour</button></div>` + dayBody(ds);
 }
+// Remise à zéro d'un check : on efface les réponses, le prochain passage propose un nouveau parcours
+function resetCheck(kind, ds) {
+  const e = db.entries[ds]; if (!e || !e[kind]) return;
+  ui.undo = { kind, ds, rec: e[kind] };
+  db.lastFmt = db.lastFmt || {}; if (e[kind].fmt) db.lastFmt[kind] = e[kind].fmt;
+  delete e[kind]; save(); render();
+}
+function undoReset() {
+  const u = ui.undo; if (!u) return;
+  entry(u.ds)[u.kind] = u.rec; ui.undo = null; save(); render();
+}
+
 function dayBody(ds) {
   const e = db.entries[ds] || {}; const today = moment().date; const cd = cycleDay(ds);
   const m = e.morning, ev = e.evening;
   const line = (k, v) => (v || v === 0 ? '<div class="kv"><span class="mute">' + k + '</span><span>' + esc(v) + '</span></div>' : '');
   const lvl = (v) => (v ? LEVELS[v - 1] : '');
   let mBody = '', eBody = '';
-  if (m) mBody = line('Humeur', m.word) + line('Nuit', lbl(SLEEP, m.sleep)) + line('Rêves', lbl(DREAM, m.dream)) + line('Énergie', m.energy ? ENERGY[m.energy - 1] : '');
+  if (m) mBody = line('Humeur', m.word) + line('Nuit', lbl(SLEEP, m.sleep)) + line('Rêves', lbl(DREAM, m.dream)) + line('Énergie', m.energy ? ENERGY[m.energy - 1] : '') + line('Charge mentale', m.charge ? CHARGE[m.charge - 1] : '');
   if (ev) {
     const r = ev.rot && ROTATING.find((x) => x[0] === ev.rot.key);
-    eBody = line('Humeur', ev.word) + line('Humeurs', ev.fmt !== 'cloud' && ev.emotions && ev.emotions.length ? ev.emotions.join(', ') : '') + line('Tension', lvl(ev.tension)) + line('Irritabilité', lvl(ev.irrit)) +
+    eBody = line('Humeur', ev.word) + line('Émotions', ev.fmt !== 'cloud' && ev.emotions && ev.emotions.length ? ev.emotions.join(', ') : '') + line('Tension', lvl(ev.tension)) + line('Irritabilité', lvl(ev.irrit)) +
       line('Corps', ev.body && ev.body.length ? ev.body.join(', ') : '') + (r && ev.rot.val ? line(r[1], lvl(ev.rot.val)) : '') + line('Hauts et bas', ev.tags && ev.tags.length ? ev.tags.join(', ') : '') +
       line('Café', ev.coffee ? ev.coffee + ' tasse' + (ev.coffee > 1 ? 's' : '') : '') + line('Bouffe', ev.food && ev.food.length ? ev.food.join(', ') : '') +
       (ev.period ? line('Flux', lbl(FLOW, ev.period.flow)) + line('Douleurs de règles', lbl(PAIN, ev.period.pain)) + line('Symptômes des règles', ev.period.symptoms && ev.period.symptoms.length ? ev.period.symptoms.join(', ') : '') : '');
   }
   const part = (kind, title, rec, body) => `<div class="card"><div class="label"><span>${title}</span><span>${rec ? '<span class="dot ' + moodClass(rec.mood) + '" style="display:inline-block;vertical-align:middle"></span>' : ''}</span></div>
     ${rec ? body : '<div class="mute">Rien de noté.</div>'}
-    <button class="btn ${rec ? '' : 'primary'}" onclick="startCheckin('${kind}','${ds}')">${rec ? 'Modifier' : (ds === today ? 'Remplir' : 'Rattraper')} le ${kind === 'morning' ? 'matin' : 'soir'}</button></div>`;
+    <button class="btn ${rec ? '' : 'primary'}" onclick="startCheckin('${kind}','${ds}')">${rec ? 'Modifier' : (ds === today ? 'Remplir' : 'Compléter')} le ${kind === 'morning' ? 'matin' : 'soir'}</button>
+    ${rec ? `<button class="link reset" onclick="resetCheck('${kind}','${ds}')">Remettre à zéro</button>` : (ui.undo && ui.undo.kind === kind && ui.undo.ds === ds ? `<button class="link reset" onclick="undoReset()">Annuler la remise à zéro</button>` : '')}</div>`;
   const sm = daySummary(e);
   return `
   <h2 class="cap">${esc(parse(ds).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))}</h2>
@@ -1483,7 +1497,7 @@ function ciFinish() {
   const before = totalCheckins(); const e = entry(ci.date); const kind = ci.kind; const today = moment().date;
   const rec = { t: new Date().toISOString(), late: ci.date !== today, fmt: ci.fmt, scaleStyle: ci.scaleStyle, mood: ci.mood, word: ci.word || (ci.mood ? WORDS[Math.round(ci.mood) - 1] : ''), emotions: ci.emotions, duel: ci.fmt === 'duel' ? ci.duel : undefined, cloud: ci.fmt === 'cloud' ? ci.cloud.map((c) => c[0]) : undefined };
   if (kind === 'morning') Object.assign(rec, { sleep: ci.sleep, dream: ci.dream || null, energy: ci.energy, energyPct: ci.energyPct != null ? Math.round(ci.energyPct * 100) / 100 : null, charge: ci.charge });
-  else Object.assign(rec, { energy: ci.fmt === 'grid' ? ci.energy : (e.evening && e.evening.energy) || null, tension: ci.tension, irrit: ci.irrit, body: ci.body, rot: { key: ci.rot, val: ci.rotVal }, tags: ci.tags, coffee: ci.coffee, food: ci.food });
+  else Object.assign(rec, { energy: ci.fmt === 'grid' ? ci.energy : (e.evening && e.evening.energy) || null, tension: ci.tension, irrit: ci.irrit, body: steps().includes('body') ? ci.body : [], rot: { key: ci.rot, val: ci.rotVal }, tags: ci.tags, coffee: ci.coffee, food: ci.food });
   if (kind === 'evening' && ci.showPeriod) {
     if (ci.periodAns === true) { setPeriod(ci.date, true); rec.period = { flow: ci.pflow, pain: ci.ppain, symptoms: ci.psym }; }
     else if (ci.periodAns === false) rec.period = null;
