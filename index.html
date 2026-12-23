@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Mood">
 <meta name="theme-color" content="#fff6ee">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="icon-star-180.png">
 <title>Mood</title>
 <style>
 :root{--bg:#fff6ee;--card:#fff;--ink:#2b2540;--mute:#6a6478;--line:#f1e4d8;--acc:#8b6cf6;--acc2:#efe8ff;--ok:#2b2540}
@@ -1033,7 +1033,8 @@ function onboarding() {
     <label class="label" for="ob-c">Ta ville, pour la météo</label>
     <input type="text" id="ob-c" placeholder="ex. Lyon" autocomplete="address-level2">
   </div>
-  <button class="btn primary" onclick="finishOnboarding()">C'est parti</button>`;
+  <button class="btn primary" onclick="finishOnboarding()">C'est parti</button>
+  <label class="btn" style="display:flex;align-items:center;justify-content:center;cursor:pointer">J’ai déjà une sauvegarde<input type="file" accept="application/json" class="sr" onchange="importData(this)"></label>`;
 }
 async function finishOnboarding() {
   const p = document.getElementById('ob-p').value; const c = document.getElementById('ob-c').value.trim();
@@ -1185,7 +1186,8 @@ const sleepCol = (v) => moodColor(v <= 2.5 ? 1 : v <= 3 ? 2 : v);
 const CHARGE = ['toute légère', 'tranquille', 'bien remplie', 'chargée', 'très chargée', 'au bord de la saturation'];
 const CHARGE_DESC = ['Rien qui pèse, la tête est libre.', 'Quelques trucs en tête, rien de lourd.', 'Une journée pleine, mais ça se gère.', 'Beaucoup de choses à penser en même temps.', 'Ça s’empile, pense à souffler entre deux.', 'Trop plein : le moindre truc en plus peut déborder.'];
 // Charge mentale : une grosse bulle qui se divise en deux, encore et encore, jusqu'à remplir tout le coussin
-const JAR = { b: [], raf: 0, lastPop: 0, W: 232, seq: 0 };
+const JAR = { b: [], raf: 0, lastPop: 0, W: 232 };
+const JAR_CUT = 260, JAR_OUT = 170; // durée d'une division et d'une fusion (ms) : rapide, pour ne jamais attendre entre deux crans
 const JAR_N = [1, 1, 2, 4, 7, 11, 16]; // nombre de bulles par cran
 const JAR_FILL = [0.2, 0.2, 0.32, 0.46, 0.6, 0.72, 0.84]; // part du coussin occupée
 // l'arbre des divisions, toujours le même : à chaque fois la plus grosse bulle se coupe en deux morceaux inégaux
@@ -1203,18 +1205,20 @@ function jarBorn(i, t) {
 const jarOut = (x, y, h) => Math.pow(Math.abs(x / h), 3.6) + Math.pow(Math.abs(y / h), 3.6);
 function jarStep(t) {
   const lvl = ci.charge || 0, W = JAR.W, H = W / 2 - 9, B = JAR.b;
-  if (B.length < JAR.want && t > JAR.next) { jarBorn(B.length, t); JAR.next = t + 130; }
-  if (B.length > JAR.want && t > JAR.next) { const o = B[B.length - 1]; if (!o.out) o.out = t; if (t - o.out > 260) { const p = B[JAR_TREE.par[B.length - 1]]; p.wob = 0.7; B.pop(); JAR.next = t + 20; } }
-  const w = JAR_TREE.hist[Math.max(0, B.length - 1)], area = JAR_FILL[lvl] * W * W;
+  if (B.length < JAR.want && t > JAR.next) { jarBorn(B.length, t); JAR.next = t + JAR.gap; }
+  // on recompose : toutes les bulles en trop rentrent en même temps dans celle dont elles viennent
+  B.forEach((a, i) => { if (i >= JAR.want) { if (!a.out) a.out = t; } else if (a.out) { a.out = 0; a.wob = 0.6; } });
+  if (B.length > JAR.want && t - B[JAR.want].out > JAR_OUT) { B.length = JAR.want; B.forEach((b) => { b.wob = Math.max(b.wob, 0.5); }); snd('pop', 0.7); }
+  const n = Math.min(B.length, JAR.want), w = JAR_TREE.hist[Math.max(0, n - 1)], full = JAR_TREE.hist[Math.max(0, B.length - 1)], area = JAR_FILL[lvl] * W * W;
   B.forEach((a, i) => {
-    let R = Math.sqrt(area * w[i] / Math.PI); if (a.out) R *= Math.max(0.2, 1 - (t - a.out) / 260);
+    let R = Math.sqrt(area * (i < n ? w[i] : full[i]) / Math.PI); if (a.out) R *= Math.max(0.2, 1 - (t - a.out) / JAR_OUT);
     a.vr = (a.vr + (R - a.r) * 0.09) * 0.78; a.r = Math.max(2, a.r + a.vr); a.wob *= 0.955;
-    if (a.out) { const p = B[JAR_TREE.par[i]]; a.vx += (p.x - a.x) * 0.05; a.vy += (p.y - a.y) * 0.05; }
+    if (a.out) { let k = i; while (k >= n) k = JAR_TREE.par[k]; const p = B[k]; a.vx += (p.x - a.x) * 0.07; a.vy += (p.y - a.y) * 0.07; }
     else { const k = 0.0016; a.vx -= a.x * k; a.vy -= a.y * k; a.vx += Math.sin(t / 900 + i * 1.7) * 0.012; a.vy += Math.cos(t / 1100 + i * 2.3) * 0.012; }
   });
   for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) {
     const a = B[i], b = B[j]; if (a.out || b.out) continue;
-    let dx = b.x - a.x, dy = b.y - a.y; const d = Math.hypot(dx, dy) || 0.01; const young = b.sib === a && t - b.born < 620;
+    let dx = b.x - a.x, dy = b.y - a.y; const d = Math.hypot(dx, dy) || 0.01; const young = b.sib === a && t - b.born < JAR_CUT + 60;
     const o = (a.r + b.r) * (young ? 1.1 : 0.98) - d; if (o <= 0) continue;
     dx /= d; dy /= d; const f = o * (young ? 0.02 : 0.05), ma = b.r * b.r / (a.r * a.r + b.r * b.r);
     a.vx -= dx * f * ma * 2; a.vy -= dy * f * ma * 2; b.vx += dx * f * (1 - ma) * 2; b.vy += dy * f * (1 - ma) * 2;
@@ -1224,7 +1228,7 @@ function jarStep(t) {
     if (d > lim) { const o = (d - lim) * 0.12; a.vx -= ux * o; a.vy -= uy * o; }
     a.vx *= 0.86; a.vy *= 0.86; a.x += a.vx; a.y += a.vy;
     // le fil entre les deux morceaux casse : petit « pop »
-    if (a.sib && !a.cut && t - a.born > 560) { a.cut = true; a.wob = 0.6; a.sib.wob = Math.max(a.sib.wob, 0.5); if (t - JAR.lastPop > 70) { JAR.lastPop = t; snd('pop', a.r / 60); haptic(); } }
+    if (a.sib && !a.cut && t - a.born > JAR_CUT) { a.cut = true; a.wob = 0.6; a.sib.wob = Math.max(a.sib.wob, 0.5); if (t - JAR.lastPop > 70) { JAR.lastPop = t; snd('pop', a.r / 60); haptic(); } }
   });
 }
 // contour d'une bulle : ronde, mais aplatie contre ses voisines et contre le bord, comme de la mousse
@@ -1236,7 +1240,7 @@ function jarShape(a, t) {
       if (b === a || b.out || a.out) continue;
       const kin = a.sib === b ? a : b.sib === a ? b : null; if (kin && !kin.cut) continue;
       const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.01, cs = (c * dx + s * dy) / d; if (cs <= 0.02) continue;
-      const gap = kin ? Math.min(1, (t - kin.born - 560) / 220) * 2 : 2;
+      const gap = kin ? Math.min(1, (t - kin.born - JAR_CUT) / 120) * 2 : 2;
       R = Math.min(R, Math.max(3, (d * d + a.r * a.r - b.r * b.r) / (2 * d) - gap) / cs);
     }
     if (jarOut(a.x + c * R, a.y + s * R, H) > 1) { let lo = 0, hi = R; for (let n = 0; n < 7; n++) { const m = (lo + hi) / 2; if (jarOut(a.x + c * m, a.y + s * m, H) > 1) hi = m; else lo = m; } R = lo; }
@@ -1247,28 +1251,29 @@ function jarShape(a, t) {
 }
 // le fil de matière entre deux moitiés qui se séparent
 function jarNeck(ctx, a, b, t) {
-  const k = Math.min(1, (t - b.born) / 560), dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d < 1) return;
+  const k = Math.min(1, (t - b.born) / JAR_CUT), dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d < 1) return;
   const ux = dx / d, uy = dy / d, nx = -uy, ny = ux, open = 0.95 - 0.55 * k, mid = Math.min(a.r, b.r) * 0.95 * Math.pow(1 - k, 0.8), m = (a.r + (d - a.r - b.r) / 2);
   const pt = (o, sg, dir) => [o.x + (ux * dir * Math.cos(open) + nx * sg * Math.sin(open)) * o.r, o.y + (uy * dir * Math.cos(open) + ny * sg * Math.sin(open)) * o.r];
   const A = pt(a, 1, 1), B = pt(b, 1, -1), C = pt(b, -1, -1), D = pt(a, -1, 1), mx = a.x + ux * m, my = a.y + uy * m;
   ctx.beginPath(); ctx.moveTo(...A); ctx.quadraticCurveTo(mx + nx * mid, my + ny * mid, ...B); ctx.lineTo(...C); ctx.quadraticCurveTo(mx - nx * mid, my - ny * mid, ...D); ctx.closePath(); ctx.fill();
 }
 // couleur des bulles : menthe quand c'est léger, corail pastel quand ça déborde (gris tant que rien n'est choisi)
-const jarRGB = () => ci.charge ? pastel(moodColor(7 - ci.charge), 0.18).match(/\d+/g).map(Number) : [205, 200, 194];
+const jarRGB = (lv) => ci.charge ? pastel(moodColor(7 - (lv || ci.charge)), 0.18).match(/\d+/g).map(Number) : [205, 200, 194];
 function jarMount() {
   const cv = document.getElementById('jarc'); if (!cv) return;
   cancelAnimationFrame(JAR.raf); const W = JAR.W, dpr = Math.min(3, devicePixelRatio || 1);
   cv.width = W * dpr; cv.height = W * dpr; cv.style.width = W + 'px'; cv.style.height = W + 'px';
-  JAR.want = JAR_N[ci.charge || 0]; JAR.next = 0; JAR.rgb = jarRGB(); JAR.b = [{ x: 0, y: 0, vx: 0, vy: 0, r: 20, vr: 0, wob: 0.6, born: 0 }];
+  JAR.want = JAR_N[ci.charge || 0]; JAR.next = 0; JAR.gap = 0; JAR.lv = ci.charge || 1; JAR.rgb = jarRGB(); JAR.b = [{ x: 0, y: 0, vx: 0, vy: 0, r: 20, vr: 0, wob: 0.6, born: 0 }];
   // on arrive directement dans l'état déjà choisi, sans rejouer les divisions
   let t = performance.now() - 6000; while (JAR.b.length < JAR.want) { jarBorn(JAR.b.length, t - 2000); JAR.b[JAR.b.length - 1].cut = true; }
   for (let n = 0; n < 260; n++) jarStep(t += 16); JAR.b.forEach((b) => { b.wob = 0.35; });
   const ctx = cv.getContext('2d'); let last = performance.now(), acc = 0;
   const loop = (now) => {
     if (!cv.isConnected) return;
-    acc = Math.min(64, acc + now - last); last = now; while (acc >= 16) { jarStep(now); acc -= 16; }
+    acc = Math.min(64, acc + now - last); last = now; while (acc >= 8) { jarStep(now); acc -= 8; } // deux pas de calcul par image : mouvement deux fois plus vif
     ctx.setTransform(dpr, 0, 0, dpr, W / 2 * dpr, W / 2 * dpr); ctx.clearRect(-W / 2, -W / 2, W, W);
-    const goal = jarRGB(); JAR.rgb = JAR.rgb.map((x, k) => x + (goal[k] - x) * 0.07); ctx.fillStyle = 'rgb(' + JAR.rgb.map(Math.round).join(',') + ')';
+    JAR.lv += ((ci.charge || 1) - JAR.lv) * 0.14; const goal = jarRGB(JAR.lv); JAR.rgb = JAR.rgb.map((x, k) => x + (goal[k] - x) * 0.5); // on suit l'échelle de couleurs, sans passer par le gris
+    ctx.fillStyle = 'rgb(' + JAR.rgb.map(Math.round).join(',') + ')';
     JAR.b.forEach((a) => {
       const P = jarShape(a, now), n = P.length; ctx.beginPath(); ctx.moveTo((P[n - 1][0] + P[0][0]) / 2, (P[n - 1][1] + P[0][1]) / 2);
       P.forEach((p, k) => { const q = P[(k + 1) % n]; ctx.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2); }); ctx.closePath(); ctx.fill();
@@ -1280,7 +1285,7 @@ function jarMount() {
 }
 function chargeSet(v) {
   const was = ci.charge || 0; if (was === v) return; ci.charge = v; snd('tick');
-  JAR.want = JAR_N[v]; JAR.next = 0; JAR.b.forEach((b) => { b.wob = Math.max(b.wob, 0.35); });
+  JAR.want = JAR_N[v]; JAR.next = 0; JAR.gap = Math.min(70, 200 / Math.max(1, JAR.want - JAR.b.length)); JAR.b.forEach((b) => { b.wob = Math.max(b.wob, 0.35); });
   document.getElementById('c-t').textContent = cap1(CHARGE[v - 1]); document.getElementById('c-d').textContent = CHARGE_DESC[v - 1];
   ciLive();
 }
@@ -1657,7 +1662,7 @@ async function exportData() {
 function backupAge() { if (!db.lastBackup) return totalCheckins() >= 10 ? 99 : 0; return diffDays(iso(new Date()), db.lastBackup); }
 function importData(input) {
   const f = input.files[0]; if (!f) return;
-  f.text().then((t) => { const j = JSON.parse(t); if (!j.entries) throw new Error(); db = Object.assign(structuredClone(DEFAULT), j); save(); go('home', { toast: 'Données importées.' }); }).catch(() => alertMsg('Fichier non reconnu.'));
+  f.text().then((t) => { const j = JSON.parse(t); if (!j.entries) throw new Error(); db = Object.assign(structuredClone(DEFAULT), j); db.tagMeta = db.tagMeta || {}; save(); go('home', { toast: 'Données importées.' }); }).catch(() => alertMsg('Fichier non reconnu.'));
 }
 function alertMsg(t) { ui.toast = t; go('home', { toast: t }); }
 
