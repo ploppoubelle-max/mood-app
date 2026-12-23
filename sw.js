@@ -1,4 +1,4 @@
-const CACHE = 'mood-v28';
+const CACHE = 'mood-v29';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './lottie.min.js', ...[0,1,2,3,4,5,6,7,8].map((i) => './avatars/star/' + i + '.json')];
 
 self.addEventListener('install', (e) => {

@@ -38,6 +38,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tabpill{display:flex;height:68px;border-radius:34px;background:rgba(255,227,213,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 4px 18px rgba(120,70,50,.10);padding:0 10px}
 .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:84px;padding:0 8px;background:none;border:none;font:inherit;font-size:11px;color:#6b6b6b}
 .tab.done span{color:#9a9a9a}
+.avcard{display:flex;padding:4px 2px;cursor:pointer}
 .tabav{width:60px;height:60px;border-radius:50%;border:none;padding:4px;background:none;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 4px 10px rgba(251,111,112,.35))}
 .avopt{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:2px solid transparent;border-radius:16px;padding:6px;font:inherit;color:var(--ink)}
 .avopt.on{border-color:var(--acc)}
@@ -159,7 +160,7 @@ button.wk:active{background:#f1ece3}
 <script src="lottie.min.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'V0.28'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.29'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -621,7 +622,7 @@ function home() {
   const missed = missedDays(mo.date);
   return `
   <div class="top" style="justify-content:flex-end"><button class="link" onclick="go('settings')">Réglages</button></div>
-  <div class="card avcard" role="button" tabindex="0" onclick="ui.avsheet=true;render()" style="flex-direction:row;align-items:center;gap:14px">
+  <div class="avcard" role="button" tabindex="0" onclick="ui.avsheet=true;render()" style="flex-direction:row;align-items:center;gap:14px">
     ${avatarHTML(72)}
     <div><b style="font-size:18px">${vousEtes(lastMood())}</b><div class="mute">${esc(coach(day, len))}</div></div>
   </div>
@@ -654,7 +655,6 @@ function home() {
       <button class="tab${mainDone ? ' done' : ''}" onclick="startCheckin('${evening ? 'evening' : 'morning'}')">${mainDone ? '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#FB6F70"/><path d="M7 12.5l3.2 3.5L17 8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 13l5.5 6L20 4" fill="none" stroke="#FB6F70" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'}<span>${evening ? 'Check du soir' : 'Check du matin'}${mainDone ? ' fait' : ''}</span></button>
       <button class="tab" onclick="ui.sheet=true;render()"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="#2b2b2b" stroke-width="3" stroke-linecap="round"/></svg><span>Événement</span></button>
     </div>
-    <button class="tabav" aria-label="Mon avatar" onclick="ui.avsheet=true;render()">${avatarHTML(52)}</button>
   </nav>
   ${ui.sheet ? `<div class="backdrop" onclick="ui.sheet=false;render()"></div>
   <div class="sheet" role="dialog" aria-label="Ajouter">
@@ -671,7 +671,7 @@ function home() {
     <b>${vousEtes(lastMood())}</b>
     <div class="mute">${esc(coach(day, len))}</div>
     <div class="mute small" style="margin-top:6px">Choisis ton avatar</div>
-    <div class="row" style="gap:12px;justify-content:center">${AVATARS.map((a) => `<button class="avopt${(db.settings.avatar || 'star') === a.id ? ' on' : ''}" ${a.ready ? `onclick="db.settings.avatar='${a.id}';save();render()"` : 'disabled'}>${a.ready ? avatarHTML(48, a.id) : '<span class="avsoon">bientôt</span>'}<span class="small">${esc(a.name)}</span></button>`).join('')}</div>
+    <div class="row" style="gap:12px;justify-content:center">${AVATARS.map((a) => `<button aria-label="${esc(a.name)}" class="avopt${(db.settings.avatar || 'star') === a.id ? ' on' : ''}" ${a.ready ? `onclick="db.settings.avatar='${a.id}';save();render()"` : 'disabled'}>${a.ready ? avatarHTML(48, a.id) : '<span class="avsoon">bientôt</span>'}</button>`).join('')}</div>
     <button class="skip" onclick="ui.avsheet=false;render()">Fermer</button>
   </div>` : ''}`;
 }
