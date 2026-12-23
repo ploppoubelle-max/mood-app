@@ -65,9 +65,22 @@ button{font:inherit;color:inherit;cursor:pointer}
 .wt-i svg{width:10px;height:12px}
 .wt.dark{color:#fff}
 .wt.miss{background:repeating-linear-gradient(45deg,#f1e4d8 0 3px,#fffaf5 3px 7px)}
-.wt.fut{background:rgba(255,255,255,.5);color:var(--mute)}
+.wt.fut{background:#e9e3dc;color:#8a8494}
 .wt.today .wt-n{background:var(--ink);color:#fff;border-radius:9px;padding:0 5px}
 .wt-half{width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.sheet.enter{animation:sheetIn .42s cubic-bezier(.2,.9,.25,1)}
+.sheet.leave{animation:sheetOut .23s ease-in forwards}
+.backdrop.enter{animation:fadeIn .3s ease-out}
+.backdrop.leave{animation:fadeOut .23s ease-in forwards}
+@keyframes sheetIn{from{transform:translateY(100%)}to{transform:none}}
+@keyframes sheetOut{to{transform:translateY(100%)}}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes fadeOut{to{opacity:0}}
+#app.screen-in{animation:screenIn .28s ease-out}
+@keyframes screenIn{from{opacity:0;transform:translateY(8px)}}
+.wt,.btn,.chip,.sheetopt,.tab,.avcard,.mycycle{transition:transform .15s ease}
+.wt:active,.btn:active,.chip:active,.sheetopt:active,.tab:active,.avcard:active,.mycycle:active{transform:scale(.96)}
+@media (prefers-reduced-motion:reduce){.sheet.enter,.sheet.leave,#app.screen-in{animation-duration:.01s}}
 .daysheet{max-height:85vh;overflow:auto;align-items:stretch}
 .tabav{width:60px;height:60px;border-radius:50%;border:none;padding:4px;background:none;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 4px 10px rgba(251,111,112,.35))}
 .avopt{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:2px solid transparent;border-radius:16px;padding:6px;font:inherit;color:var(--ink)}
@@ -190,7 +203,7 @@ button.wk:active{background:#f7ede4}
 <script src="lottie.min.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'V0.36'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.37'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -423,8 +436,18 @@ function render() {
   const wt = document.querySelector('.wtiles'), td = wt && wt.querySelector('.today'); if (wt && td && !wt.dataset.s) { wt.scrollLeft = Math.max(0, td.offsetLeft - wt.offsetLeft - wt.clientWidth / 2 + td.offsetWidth / 2); wt.dataset.s = 1; }
   // On ne remonte en haut que si l'écran ou l'étape change, pas quand on touche un choix
   const key = ui.screen + (ui.screen === 'checkin' && ci ? ':' + ci.step : '');
-  if (key !== lastView) window.scrollTo(0, 0);
+  if (key !== lastView) { window.scrollTo(0, 0); if (lastView) { $app.classList.remove('screen-in'); void $app.offsetWidth; $app.classList.add('screen-in'); } }
   lastView = key;
+  // fenêtres du bas : on n'anime qu'à l'ouverture, pas à chaque mise à jour
+  const sk = ui.sheet ? 'add' : ui.avsheet ? 'av' : ui.daysheet ? 'day' + ui.daysheet : '';
+  if (sk && sk !== lastSheet) document.querySelectorAll('.sheet,.backdrop').forEach((el) => el.classList.add('enter'));
+  lastSheet = sk;
+}
+let lastSheet = '';
+function closeSheet() {
+  const els = document.querySelectorAll('.sheet,.backdrop');
+  els.forEach((el) => { el.classList.remove('enter'); el.classList.add('leave'); });
+  setTimeout(() => { ui.sheet = false; ui.avsheet = false; ui.daysheet = null; render(); }, els.length ? 230 : 0);
 }
 function go(screen, extra) { ui = Object.assign({ screen, toast: '' }, extra || {}); render(); }
 
@@ -691,21 +714,21 @@ function home() {
       <button class="tab" onclick="ui.sheet=true;render()"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="#2b2b2b" stroke-width="3" stroke-linecap="round"/></svg><span>Événement</span></button>
     </div>
   </nav>
-  ${ui.sheet ? `<div class="backdrop" onclick="ui.sheet=false;render()"></div>
+  ${ui.sheet ? `<div class="backdrop" onclick="closeSheet()"></div>
   <div class="sheet" role="dialog" aria-label="Ajouter">
     <div class="grab"></div>
     <b>Ajouter pour aujourd’hui</b>
     <button class="sheetopt" onclick="go('event',{draft:[]})"><span class="ico">✦</span><span><b>Événement</b><br><span class="mute small">Ce qui a marqué ta journée</span></span></button>
     <button class="sheetopt${isPeriod(mo.date) ? ' on' : ''}" onclick="periodToday()"><span class="ico">${DROP_LINE(isPeriod(mo.date))}</span><span><b>${isPeriod(mo.date) ? 'Règles notées aujourd’hui' : 'Règles'}</b><br><span class="mute small">${isPeriod(mo.date) ? 'Touche pour retirer' : 'Noter qu’elles sont là aujourd’hui'}</span></span></button>
-    <button class="skip" onclick="ui.sheet=false;render()">Fermer</button>
+    <button class="skip" onclick="closeSheet()">Fermer</button>
   </div>` : ''}
-  ${ui.daysheet ? `<div class="backdrop" onclick="ui.daysheet=null;render()"></div>
+  ${ui.daysheet ? `<div class="backdrop" onclick="closeSheet()"></div>
   <div class="sheet daysheet" role="dialog" aria-label="Détail du jour">
     <div class="grab"></div>
     ${dayBody(ui.daysheet)}
-    <button class="skip" onclick="ui.daysheet=null;render()">Fermer</button>
+    <button class="skip" onclick="closeSheet()">Fermer</button>
   </div>` : ''}
-  ${ui.avsheet ? `<div class="backdrop" onclick="ui.avsheet=false;render()"></div>
+  ${ui.avsheet ? `<div class="backdrop" onclick="closeSheet()"></div>
   <div class="sheet" role="dialog" aria-label="Mon avatar" style="align-items:center;text-align:center">
     <div class="grab"></div>
     ${avatarHTML(120)}
@@ -713,7 +736,7 @@ function home() {
     <div class="mute">${esc(coach(day, len))}</div>
     <div class="mute small" style="margin-top:6px">Choisis ton avatar</div>
     <div class="row" style="gap:12px;justify-content:center">${AVATARS.map((a) => `<button aria-label="${esc(a.name)}" class="avopt${(db.settings.avatar || 'star') === a.id ? ' on' : ''}" ${a.ready ? `onclick="db.settings.avatar='${a.id}';save();render()"` : 'disabled'}>${a.ready ? avatarHTML(48, a.id) : '<span class="avsoon">bientôt</span>'}</button>`).join('')}</div>
-    <button class="skip" onclick="ui.avsheet=false;render()">Fermer</button>
+    <button class="skip" onclick="closeSheet()">Fermer</button>
   </div>` : ''}`;
 }
 function setView(v) { db.settings.view = v; save(); render(); }
