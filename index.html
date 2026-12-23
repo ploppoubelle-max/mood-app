@@ -90,6 +90,8 @@ html,body{overflow-x:hidden}
 .wt,.btn,.chip,.sheetopt,.tab,.avcard,.mycycle{transition:transform .15s ease}
 .wt:active,.btn:active,.chip:active,.sheetopt:active,.tab:active,.avcard:active,.mycycle:active{transform:scale(.96)}
 .daysheet{max-height:85vh;overflow:auto;align-items:stretch}
+.advice{font-size:14px;line-height:1.45;color:var(--ink);border-top:1px solid rgba(43,37,64,.08);padding-top:10px}
+.advice-t{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin-bottom:2px}
 .tabav{width:60px;height:60px;border-radius:50%;border:none;padding:4px;background:none;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 4px 10px rgba(251,111,112,.35))}
 .avopt{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:2px solid transparent;border-radius:16px;padding:6px;font:inherit;color:var(--ink)}
 .avopt.on{border-color:var(--acc)}
@@ -222,7 +224,7 @@ button.wk:active{background:#f7ede4}
 <script src="lottie.min.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'V0.42'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.43'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -380,6 +382,29 @@ const pick = (arr, avoid) => { const c = arr.filter((x) => x !== avoid); return 
 function moodClass(v) { if (!v) return ''; return v <= 1.5 ? 'v1' : v <= 2.5 ? 'v2' : v <= 4.4 ? 'v3' : v <= 5.4 ? 'v5' : 'v6'; }
 function dayMood(e) { if (!e) return null; const vs = [e.morning && e.morning.mood, e.evening && e.evening.mood].filter(Boolean); return vs.length ? vs.reduce((a, b) => a + b, 0) / vs.length : null; }
 
+// ---------- Conseil du jour : cycle + météo + lune (tendances générales, pas une règle) ----------
+function dayAdvice(date, w) {
+  const day = cycleDay(date), len = cycleLen(); const per = isPeriod(date);
+  const f = [], tips = []; let score = 0;
+  if (!day) return 'Note tes règles pour que je situe ton cycle.';
+  if (per && day <= 2) { f.push('règles J' + day); score -= 2; tips.push('chaleur sur le ventre'); }
+  else if (per || day <= 5) { f.push('fin des règles'); score += 0; tips.push('reprends doucement'); }
+  else if (day <= 12) { f.push('phase folliculaire'); score += 2; tips.push('lance ce qui demande de l’élan'); }
+  else if (day <= 16) { f.push('ovulation'); score += 2; tips.push('profite de ton pic d’énergie'); }
+  else if (day <= len - 7) { f.push('phase lutéale'); score -= 1; tips.push('garde des moments calmes'); }
+  else { f.push('SPM'); score -= 2; tips.push('respire avant de répondre'); }
+  if (w) {
+    const rain = w.code >= 51 && w.code <= 82; const grey = rain || w.code === 3 || w.code === 45 || w.code === 48 || w.code >= 95 || (w.sunH != null && w.sunH < 2);
+    if (grey) { f.push(rain ? 'pluie' : 'ciel gris'); score -= 1; tips.push('va chercher 20 min de lumière'); }
+    else if (w.code === 0 || w.code === 1) { f.push('soleil'); score += 1; tips.push('sors profiter du soleil'); }
+    if (w.tmax != null && w.tmax >= 28) { f.push('chaleur'); tips.push('hydrate-toi'); }
+  }
+  const age = moon(date).age;
+  if (Math.abs(age - 14.77) <= 1.5) { f.push('pleine lune'); score -= 0.5; tips.push('couche-toi tôt'); }
+  const mood = score <= -2 ? 'journée sensible, sois indulgente avec toi' : score < 0 ? 'humeur plutôt fragile' : score === 0 ? 'journée plutôt neutre' : 'bonne énergie en vue';
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  return cap(f.join(' + ')) + ' : ' + mood + '. ' + cap(tips.slice(0, 3).join(', ')) + '.';
+}
 function coach(day, len) {
   if (!day) return 'Note le premier jour de tes règles pour que je situe ton cycle.';
   const tips = {
@@ -745,6 +770,7 @@ function home() {
       ${w ? '<span class="badge" aria-label="' + esc(w.label + ' ' + w.temp + ' °C') + '">' + weatherSVG(w.code) + 'MÉTÉO</span>' : (db.settings.lat == null ? '<button class="badge" onclick="event.stopPropagation();go(\'settings\')">' + weatherSVG(2) + '+ MÉTÉO</button>' : '')}
       <span class="badge" aria-label="${esc(moonShort(mo.date))}">${moonSVG(mo.date)}LUNE</span>
     </div>
+    <div class="advice"><span class="advice-t">Conseil du jour</span>${esc(dayAdvice(mo.date, w))}</div>
   </div>
   ${ui.toast ? '<div class="toast">' + esc(ui.toast) + '</div>' : ''}
   ${(evening && !otherDone) || missed.length ? '<div class="chips">' +
