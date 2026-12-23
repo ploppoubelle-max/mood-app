@@ -1,5 +1,5 @@
-const CACHE = 'mood-v55';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './lottie.min.js', './fonts/manrope-latin-wght-normal.woff2', './fonts/fraunces-latin-full-normal.woff2', ...[0,1,2,3,4,5,6,7,8].map((i) => './avatars/star/' + i + '.json')];
+const CACHE = 'mood-v57';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './lottie.min.js', './matter.min.js', './fonts/manrope-latin-wght-normal.woff2', './fonts/fraunces-latin-full-normal.woff2', ...[0,1,2,3,4,5,6,7,8].map((i) => './avatars/star/' + i + '.json')];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));

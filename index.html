@@ -45,14 +45,22 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btn.primary{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600;min-height:56px;font-size:17px}
 .link{background:none;border:none;padding:0;min-height:44px;text-decoration:underline;color:var(--mute);font-size:14px;text-align:left}
 .row{display:flex;gap:8px;align-items:center}
+
+:root{--coussin-o:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='black' stroke-width='5' d='M50 0C62 0 70 1.5 76 4C87 8 94 15 96 23C98.5 32 100 41 100 50C100 59 98.5 68 96 77C94 85 87 92 76 96C70 98.5 62 100 50 100C38 100 30 98.5 24 96C13 92 6 85 4 77C1.5 68 0 59 0 50C0 41 1.5 32 4 23C6 15 13 8 24 4C30 1.5 38 0 50 0Z'/%3E%3C/svg%3E")}
 :root{--coussin:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 0C62 0 70 1.5 76 4C87 8 94 15 96 23C98.5 32 100 41 100 50C100 59 98.5 68 96 77C94 85 87 92 76 96C70 98.5 62 100 50 100C38 100 30 98.5 24 96C13 92 6 85 4 77C1.5 68 0 59 0 50C0 41 1.5 32 4 23C6 15 13 8 24 4C30 1.5 38 0 50 0Z'/%3E%3C/svg%3E")}
 .coussin,.avatar,.wt{-webkit-mask:var(--coussin) center/100% 100% no-repeat;mask:var(--coussin) center/100% 100% no-repeat}
 .avatar{display:block;flex:none;overflow:hidden;background:#FD6F6F}
 .avatar svg{display:block;transform:scale(var(--avs,1)) translate(var(--avx,0),var(--avy,0)) !important}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;justify-content:center;gap:20px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:none}
 .tabpill{display:flex;height:68px;border-radius:34px;background:rgba(255,236,226,.6);border:1px solid rgba(255,255,255,.85);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 4px 18px rgba(120,70,50,.10);padding:0 10px}
-.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:84px;padding:0 8px;background:none;border:none;font:inherit;font-size:11px;color:#6b6b6b}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:84px;max-width:140px;padding:0 8px;background:none;border:none;font:inherit;font-size:11px;color:#6b6b6b}
 .tab.done span{color:#9a9a9a}
+.tab.leaving{overflow:hidden;white-space:nowrap;animation:tabout .55s cubic-bezier(.5,0,.3,1) 1.05s forwards}
+.tab.leaving .tick circle{transform-origin:12px 12px;animation:tickc .3s cubic-bezier(.3,1.6,.5,1) .25s both}
+.tab.leaving .tick path{stroke-dasharray:16;animation:tickp .28s ease-out .45s both}
+@keyframes tickc{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes tickp{from{stroke-dashoffset:16}to{stroke-dashoffset:0}}
+@keyframes tabout{0%{transform:scale(1)}25%{transform:scale(1.18)}100%{transform:scale(0);opacity:0;min-width:0;max-width:0;padding:0}}
 .avcard{display:flex;padding:4px 2px;cursor:pointer}
 .wtiles{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 3 * 8px) / 4);gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -12px;padding:0 12px;scroll-padding:0 12px}
 .wtiles::-webkit-scrollbar{display:none}
@@ -66,7 +74,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .wt.dark{color:#fff}
 .wt.miss{background:repeating-linear-gradient(45deg,#f1e4d8 0 3px,#fffaf5 3px 7px)}
 .wt.fut{background:#e9e3dc;color:#8a8494}
-.wt.today .wt-n{background:var(--ink);color:#fff;border-radius:9px;padding:0 5px}
+.wt.today::after{content:'';position:absolute;inset:0;background:var(--o,#b9ab9b);-webkit-mask:var(--coussin-o) center/100% 100% no-repeat;mask:var(--coussin-o) center/100% 100% no-repeat;pointer-events:none}
 .wt-half{width:6px;height:6px;border-radius:50%;background:var(--acc)}
 .sheet.enter{animation:sheetIn .44s cubic-bezier(.3,.7,.2,1)}
 .sheet.leave{animation:sheetOut .23s ease-in forwards}
@@ -169,7 +177,13 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .ci-sub{font-size:13px;font-weight:600;color:var(--mute);text-align:center;margin-top:4px}
 .gauge{position:relative;width:300px;height:276px;touch-action:none;cursor:pointer;margin:0 auto;align-self:center}
 .gauge svg{width:100%;height:100%}
+.baro{display:flex;flex-direction:column;align-items:center;gap:2px;width:min(100%,300px);margin:0 auto}
+.baro-t{font-family:var(--titre);font-size:20px}.baro-t:empty{display:none}
+.ci-ctx{text-align:center;color:var(--mute);font-size:16px;line-height:1.4;margin:0 auto 6px;max-width:320px}
+.baro-d{width:100%;touch-action:none;cursor:pointer}
+.baro-e{display:flex;justify-content:space-between;align-items:baseline;width:100%;gap:8px;font-size:12px;color:var(--mute)}.baro-e b{font-size:16px;color:var(--ink);font-weight:600}
 .jar{position:relative;width:232px;height:232px;background:rgba(255,255,255,.55);flex:none}
+.jar canvas{display:block}
 .cube{position:absolute;width:29px;height:29px;transform:rotate(var(--r))}
 .cube.drop{animation:cubedrop .55s cubic-bezier(.3,1.5,.5,1) both}
 .cube.out{transition:transform .25s,opacity .25s;transform:translateY(-30px) rotate(var(--r)) scale(.6);opacity:0}
@@ -298,9 +312,10 @@ button.wk:active{background:#f7ede4}
 <body>
 <main id="app"></main>
 <script src="lottie.min.js"></script>
+<script src="matter.min.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'V0.55'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.57'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -456,14 +471,14 @@ const FOOD = ['bien mangé', 'léger', 'grignotage', 'sucre', 'gras', 'salé', '
 const EVENTS = ['dispute', 'bonne nouvelle', 'soirée', 'deadline', 'sport', 'rdv médical', 'voyage'];
 // Questions qui tournent (une par soir) : [clé, question, bas, haut]
 const ROTATING = [
-  ['focus', 'Ta concentration', 'dans le brouillard', 'au top'],
-  ['social', 'Ton envie de voir du monde', 'grotte', 'tous dehors'],
-  ['sensitive', 'À quel point tout te touche', 'carapace', 'éponge'],
-  ['confidence', 'Ta confiance en toi', 'en berne', 'au max'],
-  ['patience', 'Ta patience', 'mèche courte', 'zen absolu'],
-  ['libido', 'Ta libido', 'au point mort', 'en feu'],
-  ['productivity', 'Ta productivité', 'rien fait', 'machine'],
-  ['hunger', 'Ton appétit', 'aucun', 'ogre']
+  ['focus', 'Ta concentration', 'dans le brouillard', 'au top', 'Aujourd’hui, tu arrivais à rester sur ce que tu faisais ?'],
+  ['social', 'Ton envie de voir du monde', 'grotte', 'tous dehors', 'Tu avais envie de voir des gens, ou plutôt de rester dans ta bulle ?'],
+  ['sensitive', 'Ta sensibilité', 'carapace', 'éponge', 'Les remarques, les émotions des autres, un film… tout ça t’a touchée plus que d’habitude ?'],
+  ['confidence', 'Ta confiance en toi', 'en berne', 'au max', 'Tu te sentais sûre de toi et de tes choix aujourd’hui ?'],
+  ['patience', 'Ta patience', 'mèche courte', 'zen absolu', 'Les petits contretemps et les gens lents, tu les as pris comment ?'],
+  ['libido', 'Ta libido', 'au point mort', 'en feu', 'Ton envie de câlins, et plus si affinités.'],
+  ['productivity', 'Ta productivité', 'rien fait', 'machine', 'Tu as avancé sur ce que tu voulais faire aujourd’hui ?'],
+  ['hunger', 'Ton appétit', 'aucun', 'ogre', 'Petit appétit d’oiseau ou grosse fringale aujourd’hui ?']
 ];
 
 const pick = (arr, avoid) => { const c = arr.filter((x) => x !== avoid); return c[Math.floor(Math.random() * c.length)]; };
@@ -635,9 +650,9 @@ function render() { INFO_TXT.length = 0;
     setTimeout(() => { ghost.remove(); $app.classList.remove('in-left', 'in-right'); }, 460);
     navBack = false;
   }
-  mountAvatars();
+  mountAvatars(); tabOut();
   if (!document.getElementById('tint')) { const t = document.createElement('div'); t.id = 'tint'; document.body.prepend(t); const h = document.createElement('label'); h.id = 'hap'; h.setAttribute('aria-hidden', 'true'); h.innerHTML = '<input type="checkbox" switch tabindex="-1">'; document.body.appendChild(h); }
-  if (ui.screen === 'checkin' && db.settings.mode === 'steps') ciLive(); else if (ui.screen === 'done') setTint(moodColor(ui.mood || 4)); else { setTint(null); ui.pbar = null; }
+  if (ui.screen === 'checkin' && db.settings.mode === 'steps') { ciLive(); if (document.getElementById('jarc')) jarMount(); } else if (ui.screen === 'done') setTint(moodColor(ui.mood || 4)); else { setTint(null); ui.pbar = null; }
   const pb = document.querySelector('.pbar i[data-w]'); if (pb) requestAnimationFrame(() => requestAnimationFrame(() => { pb.style.width = pb.dataset.w + '%'; }));
   const wt = document.querySelector('.wtiles'), td = wt && wt.querySelector('.today'); if (wt && td && !wt.dataset.s) { wt.scrollLeft = Math.max(0, td.offsetLeft - wt.offsetLeft - wt.clientWidth / 2 + td.offsetWidth / 2); wt.dataset.s = 1; }
   // On ne remonte en haut que si l'écran ou l'étape change, pas quand on touche un choix
@@ -732,7 +747,7 @@ function weekView(today) {
   for (let i = 0; i < 7; i++) {
     const ds = addDays(monday, i); const e = db.entries[ds] || {}; const cd = cycleDay(ds); const future = ds > today; const v = dayMood(e);
     const missing = !future && ds < today && (!e.evening || !e.morning);
-    const bg = future ? '' : v ? 'background:' + moodColor(v) : '';
+    const base = v ? moodColor(v) : 'rgb(246,239,231)'; const bg = future ? '' : ds === today ? 'background:' + shade(base, 0.12) + ';--o:' + shade(base, 0.38) : v ? 'background:' + base : '';
     const dark = false;
     const cls = 'wt' + (future ? ' fut' : '') + (!future && !v && ds < today ? ' miss' : '') + (ds === today ? ' today' : '') + (dark ? ' dark' : '');
     const inner = `<span class="wt-d">${parse(ds).toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')}</span><b class="wt-n">${parse(ds).getDate()}</b><span class="wt-j">${cd ? 'J' + cd : ''}</span><span class="wt-i">${isPeriod(ds) ? DROP : ''}${MOON_ICON[moonMark(ds)] || ''}${missing && (e.morning || e.evening) ? '<i class="wt-half"></i>' : ''}</span>`;
@@ -945,7 +960,7 @@ function home() {
   <div style="height:84px"></div>
   <nav class="tabbar">
     <div class="tabpill">
-      <button class="tab${mainDone ? ' done' : ''}" onclick="startCheckin('${evening ? 'evening' : 'morning'}')">${mainDone ? '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#FB6F70"/><path d="M7 12.5l3.2 3.5L17 8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 13l5.5 6L20 4" fill="none" stroke="#FB6F70" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'}<span>${evening ? 'Check du soir' : 'Check du matin'}${mainDone ? ' fait' : ''}</span></button>
+      ${!mainDone || tabCelebrate ? `<button class="tab${mainDone ? ' done leaving' : ''}" onclick="startCheckin('${evening ? 'evening' : 'morning'}')">${mainDone ? '<svg class="tick" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#FB6F70"/><path d="M7 12.5l3.2 3.5L17 8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 13l5.5 6L20 4" fill="none" stroke="#FB6F70" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'}<span>${evening ? 'Check du soir' : 'Check du matin'}${mainDone ? ' fait' : ''}</span></button>` : ''}
       <button class="tab" onclick="ui.sheet=true;render()"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="#2b2b2b" stroke-width="3" stroke-linecap="round"/></svg><span>Événement</span></button>
     </div>
   </nav>
@@ -1014,7 +1029,7 @@ function periodRelevant() {
   const cd = cycleDay(ci.date); const len = cycleLen();
   return (cd && cd >= len - 3) || (cd && cd <= 7 && isPeriod(addDays(ci.date, -1)));
 }
-function steps() { return STEPS[ci.kind].filter((s) => !(s === 'emotions' && ci.fmt === 'cloud') && !(s === 'period' && !ci.showPeriod) && !((s === 'recap' || s === 'dreams' || s === 'charge') && db.settings.mode !== 'steps')); }
+function steps() { return STEPS[ci.kind].filter((s) => !(s === 'emotions' && ci.fmt === 'cloud') && !(s === 'period' && !ci.showPeriod) && !((s === 'recap' || s === 'dreams' || s === 'charge') && db.settings.mode !== 'steps') && !(s === 'body' && ci.showPeriod && ci.periodAns === true)); }
 
 function startCheckin(kind, date) {
   const mo = moment(); const d = date || mo.date;
@@ -1157,21 +1172,73 @@ const DREAM_VAL = { aucun: 3.5, oublies: 3.5, beaux: 6, bizarres: 2, recurrent: 
 const sleepCol = (v) => moodColor(v <= 2.5 ? 1 : v <= 3 ? 2 : v);
 const CHARGE = ['toute légère', 'tranquille', 'bien remplie', 'chargée', 'très chargée', 'au bord de la saturation'];
 const CHARGE_DESC = ['Rien qui pèse, la tête est libre.', 'Quelques trucs en tête, rien de lourd.', 'Une journée pleine, mais ça se gère.', 'Beaucoup de choses à penser en même temps.', 'Ça s’empile, pense à souffler entre deux.', 'Trop plein : le moindre truc en plus peut déborder.'];
-// le coussin se remplit de petits cubes, du bas vers le haut
-function jarCubes(n, from) {
-  const tot = n * 6; let h = '';
-  for (let i = 0; i < tot; i++) {
-    const r = Math.floor(i / 6), c = i % 6, rot = ((i * 37) % 17) - 8;
-    const col = moodColor(6 - r);
-    h += `<i class="cube coussin${i >= from * 6 ? ' drop' : ''}" style="left:${12 + c * 33 + (r % 2) * 6}px;bottom:${12 + r * 33}px;--r:${rot}deg;background:${col};animation-delay:${i >= from * 6 ? (i - from * 6) * 0.04 : 0}s"></i>`;
-  }
-  return h;
+// Charge mentale : de gros blocs gris tombent et s'empilent pour de vrai (moteur physique Matter.js)
+const JAR = { eng: null, blocks: [], raf: 0, lastSnd: 0, lastHap: 0, W: 232 };
+function jarBlockSize(i) { const r = ((i * 9301 + 49297) % 233280) / 233280, r2 = ((i * 4253 + 1931) % 1000) / 1000; return [48 + r * 34, 40 + r2 * 26]; }
+function jarDrop(i, instant) {
+  const M = window.Matter; if (!M || !JAR.eng) return;
+  const [w, h] = jarBlockSize(i); const x = 50 + ((i * 61) % 130), y = instant ? 190 - Math.floor(i / 2) * 42 : -60 - (i % 2) * 50;
+  const b = M.Bodies.rectangle(x, y, w, h, { chamfer: { radius: Math.min(w, h) * 0.28 }, angle: ((i * 37) % 60 - 30) * Math.PI / 180, restitution: 0.08, friction: 0.6, frictionStatic: 0.9, density: 0.002 });
+  b.born = performance.now(); M.Composite.add(JAR.eng.world, b); JAR.blocks.push(b);
+}
+function jarMount() {
+  const M = window.Matter, cv = document.getElementById('jarc'); if (!M || !cv) return;
+  cancelAnimationFrame(JAR.raf); const W = JAR.W, dpr = Math.min(3, devicePixelRatio || 1);
+  cv.width = W * dpr; cv.height = W * dpr; cv.style.width = W + 'px'; cv.style.height = W + 'px';
+  const eng = M.Engine.create({ gravity: { y: 1.1 } }); JAR.eng = eng; JAR.blocks = [];
+  const wall = (x, y, w, h, a) => M.Bodies.rectangle(x, y, w, h, { isStatic: true, angle: a || 0 });
+  M.Composite.add(eng.world, [wall(W / 2, W + 20, W * 2, 50), wall(-20, W / 2, 50, W * 3), wall(W + 20, W / 2, 50, W * 3), wall(14, W - 14, 50, 50, Math.PI / 4), wall(W - 14, W - 14, 50, 50, Math.PI / 4)]);
+  M.Events.on(eng, 'collisionStart', (ev) => {
+    const now = performance.now(); let v = 0;
+    ev.pairs.forEach((p) => { v = Math.max(v, Math.abs((p.bodyA.velocity.y || 0) - (p.bodyB.velocity.y || 0)) + Math.abs((p.bodyA.velocity.x || 0) - (p.bodyB.velocity.x || 0)) * 0.5); });
+    if (v > 2.2 && now - JAR.lastSnd > 45) { JAR.lastSnd = now; snd('thock', Math.min(1, v / 9)); }
+    if (v > 3.5 && now - JAR.lastHap > 90) { JAR.lastHap = now; haptic(); }
+  });
+  for (let i = 0; i < (ci.charge || 0) * 2; i++) jarDrop(i, true);
+  const ctx = cv.getContext('2d'); let last = performance.now();
+  const loop = (t) => {
+    if (!cv.isConnected) { M.Engine.clear(eng); JAR.eng = null; return; }
+    M.Engine.update(eng, Math.min(32, t - last)); last = t;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, W);
+    JAR.blocks.forEach((b) => {
+      ctx.globalAlpha = b.gone ? Math.max(0, 1 - (t - b.gone) / 250) : 1;
+      ctx.beginPath(); b.vertices.forEach((p, k) => (k ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.closePath();
+      ctx.fillStyle = '#cdc8c2'; ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    JAR.raf = requestAnimationFrame(loop);
+  };
+  JAR.raf = requestAnimationFrame(loop);
 }
 function chargeSet(v) {
-  const was = ci.charge || 0; if (was === v) return; ci.charge = v; haptic(); snd('tick');
-  const j = document.getElementById('jar'); if (j) { if (v > was) j.insertAdjacentHTML('beforeend', jarCubes(v, was).split('<i').slice(1 + was * 6).map((x) => '<i' + x).join('')); else [...j.children].slice(v * 6).forEach((el) => { el.classList.add('out'); setTimeout(() => el.remove(), 260); }); }
+  const was = ci.charge || 0; if (was === v) return; ci.charge = v; snd('tick');
+  if (JAR.eng) {
+    if (v > was) for (let i = was * 2; i < v * 2; i++) setTimeout(() => jarDrop(i), (i - was * 2) * 170);
+    else { const M = window.Matter; JAR.blocks.slice(v * 2).forEach((b) => { b.gone = performance.now(); setTimeout(() => { M.Composite.remove(JAR.eng.world, b); JAR.blocks = JAR.blocks.filter((x) => x !== b); }, 250); }); }
+  }
   document.getElementById('c-t').textContent = cap1(CHARGE[v - 1]); document.getElementById('c-d').textContent = CHARGE_DESC[v - 1];
   ciLive();
+}
+// Baromètre à aiguille (tension, irritabilité…) : on fait tourner l'aiguille au doigt
+const baroGood = (key) => key === 'rotVal' && ['focus', 'confidence', 'patience', 'productivity', 'social', 'libido'].includes(ci.rot);
+function baroSVG(key, v) {
+  const good = baroGood(key);
+  let seg = ''; for (let i = 0; i < 6; i++) { const a0 = Math.PI * (1 - i / 6), a1 = Math.PI * (1 - (i + 1) / 6) + 0.03; const p = (a, r) => (100 + r * Math.cos(a)).toFixed(1) + ' ' + (100 - r * Math.sin(a)).toFixed(1);
+    seg += `<path d="M${p(a0, 84)} A84 84 0 0 1 ${p(a1, 84)} L${p(a1, 64)} A64 64 0 0 0 ${p(a0, 64)}Z" fill="${pastel(moodColor(good ? i + 1 : 6 - i), v != null && i + 1 <= v ? 0.05 : 0.6)}"/>`; }
+  const ang = v == null ? 90 : 180 - (v - 0.5) * 30;
+  return `<svg viewBox="0 0 200 112" width="100%" aria-hidden="true">${seg}<g id="bn-${key}" style="transform:rotate(${90 - ang}deg);transform-origin:100px 100px;transition:transform .35s cubic-bezier(.3,1.4,.5,1)"><path d="M100 30 L104 100 L96 100Z" fill="var(--ink)"/></g><circle cx="100" cy="100" r="9" fill="var(--ink)"/><circle cx="100" cy="100" r="3" fill="#fff"/></svg>`;
+}
+function baro(key, title, lo, hi) {
+  const v = ci[key];
+  return `<div class="baro"><div class="baro-t">${esc(title)}</div><div class="baro-d" role="slider" tabindex="0" aria-label="${esc(title)}" aria-valuemin="1" aria-valuemax="6" aria-valuenow="${v || 0}" onpointerdown="baroOn=${J(key)};baroSet(event)" onpointermove="if(baroOn)baroSet(event)" onpointerup="baroOn=null" onpointercancel="baroOn=null">${baroSVG(key, v)}</div><div class="baro-e"><span>${esc(lo)}</span><b id="bw-${key}">${v ? esc(LEVELS[v - 1]) : '&nbsp;'}</b><span>${esc(hi)}</span></div></div>`;
+}
+let baroOn = null;
+function baroSet(ev) {
+  const el = ev.currentTarget || ev.target.closest('.baro-d'); try { el.setPointerCapture(ev.pointerId); } catch (e) {}
+  const r = el.getBoundingClientRect(); const x = ev.clientX - r.left - r.width / 2, y = r.top + r.height * (100 / 112) - ev.clientY;
+  let a = Math.atan2(Math.max(0, y), x) * 180 / Math.PI; const v = Math.max(1, Math.min(6, Math.ceil((180 - a) / 30) || 1));
+  const key = baroOn; if (!key || ci[key] === v) return; ci[key] = v; haptic(); snd('tick');
+  el.innerHTML = baroSVG(key, v); el.setAttribute('aria-valuenow', v); document.getElementById('bw-' + key).textContent = LEVELS[v - 1];
 }
 const cap1 = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 function sleepLabel(v) { const x = SLEEP.find((s) => s[1] === v); return x ? x[0] : SLEEP_OLD[v] || ''; }
@@ -1180,12 +1247,13 @@ function heroAv(size, idx) { return '<span class="ci-av" id="ci-av" data-i="' + 
 function ciState() {
   const s = steps()[ci.step];
   if (s === 'night') return { col: ci.sleep != null ? sleepCol(ci.sleep) : null, av: animOfSleep(ci.sleep), pill: ci.sleep != null ? sleepLabel(ci.sleep) : '' };
-  if (s === 'charge') return { col: ci.charge != null ? moodColor(7 - ci.charge) : null, av: ci.charge == null ? 4 : [6, 5, 4, 3, 1, 2][ci.charge - 1], pill: '' };
+  if (s === 'charge') return { col: null, av: ci.charge == null ? 4 : [6, 5, 4, 3, 1, 2][ci.charge - 1], pill: '' };
   if (s === 'dreams') return { col: ci.dream ? moodColor(DREAM_VAL[ci.dream] || 3.5) : ci.sleep != null ? sleepCol(ci.sleep) : null, av: ci.dream === 'cauchemars' ? 1 : ci.dream === 'beaux' ? 6 : animOfSleep(ci.sleep), pill: '' };
   if (s === 'energy') return { col: ci.energyPct != null ? energyColor(ci.energyPct) : null, av: animOfEnergy(ci.energyPct), pill: ci.energy ? ENERGY[ci.energy - 1] : '' };
   if (s === 'recap') { const t = recapTone(); return { col: moodColor(t), av: animOfMood(t), pill: '' }; }
   return { col: ci.mood != null ? moodColor(ci.mood) : null, av: animOfMood(ci.mood), pill: ci.mood != null ? (ci.word && ci.fmt !== 'cloud' && ci.fmt !== 'duel' ? ci.word : WORDS[Math.max(1, Math.min(6, Math.round(ci.mood))) - 1]) : '' };
 }
+function shade(col, k) { const m = /rgb\((\d+),\s*(\d+),\s*(\d+)\)/.exec(col || ''); if (!m) return col; return 'rgb(' + [1, 2, 3].map((i) => Math.round(+m[i] * (1 - k))).join(',') + ')'; }
 function pastel(col, k) { const m = /rgb\((\d+),(\d+),(\d+)\)/.exec(col || ''); if (!m) return col; k = k == null ? 0.55 : k; return 'rgb(' + [1, 2, 3].map((i) => Math.round(+m[i] + (255 - m[i]) * k)).join(',') + ')'; }
 function setTint(col) { const t = document.getElementById('tint'); if (!t) return; if (col) { t.style.backgroundColor = col; t.classList.add('on'); } else t.classList.remove('on'); }
 function ciLive() {
@@ -1238,7 +1306,7 @@ function checkinStep(ss, last) {
     ctl = `<div class="gword"><h3 id="g-t">${esc(ci.energy ? cap1(ENERGY[ci.energy - 1]) : 'Ta batterie')}</h3><p id="g-d">${esc(ci.energy ? ENERGY_DESC[ci.energy - 1] : 'Fais glisser le rond le long de la jauge.')}</p></div>`;
   } else if (s === 'charge') {
     eye = 'Charge mentale'; q = 'Ta tête est chargée comment ?';
-    hero = `<div class="jar coussin" id="jar">${jarCubes(ci.charge || 0, 0)}</div>`;
+    hero = `<div class="jar coussin" id="jar"><canvas id="jarc" width="232" height="232"></canvas></div>`;
     const v = ci.charge || 3;
     ctl = `<div class="gword"><h3 id="c-t">${esc(ci.charge ? cap1(CHARGE[ci.charge - 1]) : 'Ta charge du jour')}</h3><p id="c-d">${esc(ci.charge ? CHARGE_DESC[ci.charge - 1] : 'Glisse pour remplir le coussin.')}</p></div>
       <div class="sl-stoic"><input type="range" min="1" max="6" step="1" value="${v}" style="--f:${(v - 1) / 5}" oninput="chargeSet(+this.value);this.style.setProperty('--f',(this.value-1)/5)" aria-label="Charge mentale"><div class="ends small mute"><span>Légère</span><span>Débordée</span></div></div>`;
@@ -1250,8 +1318,12 @@ function checkinStep(ss, last) {
     const row = (k, v, c) => `<div class="rrow"><span>${k}</span><b class="rtag" style="background:${c}">${esc(v)}</b></div>`;
     ctl = '<div class="rlist">' + row('Humeur', mw, ci.mood != null ? pastel(moodColor(ci.mood)) : '#eee') + row('Nuit', ci.sleep != null ? sleepLabel(ci.sleep) : '–', ci.sleep != null ? pastel(sleepCol(ci.sleep)) : '#eee') + (ci.charge ? row('Charge', CHARGE[ci.charge - 1], pastel(moodColor(7 - ci.charge))) : '') + (ci.dream && ci.dream !== 'aucun' ? row('Rêves', (DREAM.find((d) => d[1] === ci.dream) || [''])[0], pastel(moodColor(DREAM_VAL[ci.dream] || 3.5))) : '') + row('Énergie', ci.energy ? ENERGY[ci.energy - 1] : '–', ci.energyPct != null ? pastel(energyColor(ci.energyPct)) : '#eee') + `</div><div class="ci-day">${esc(recapDay())}</div>`;
   } else {
-    eye = 'Ta journée' + (dayName ? ' · ' + dayName : ''); q = '';
-    hero = heroAv(84, st.av); ctl = stepBlock(s);
+    const rr = ROTATING.find((x) => x[0] === ci.rot) || ['', 'Question du jour'];
+    const T = { period: ['Règles', 'Tes règles sont là ?'], emotions: ['Émotions', 'Ce qui t’a traversée aujourd’hui'], tension: ['Nerfs', 'Tension et irritabilité'], body: ['Corps', 'Et ton corps, il dit quoi ?'], rotating: ['Question du jour', rr[1] + ' ?'], day: ['Ta journée', 'Les hauts et bas du jour'] }[s] || ['Ta journée', ''];
+    eye = T[0] + (dayName ? ' · ' + dayName : ''); q = T[1];
+    hero = s === 'tension' || s === 'emotions' || s === 'day' ? '' : heroAv(84, st.av);
+    ctl = s === 'tension' ? baro('tension', 'Tension, angoisse', 'zen', 'au bord de l’explosion') + baro('irrit', 'Irritabilité', 'patience d’ange', 'tout m’agace')
+      : s === 'rotating' ? '<p class="ci-ctx">' + esc(rr[4] || '') + '</p>' + baro('rotVal', '', rr[2], rr[3]) : stepBlock(s).replace(/<div class="label"><span>[^<]*<\/span>/, '<div class="label"><span></span>');
   }
   const optional = ['emotions', 'day', 'body', 'dreams'].includes(s);
   const showPill = ['mood', 'night'].includes(s);
@@ -1269,16 +1341,18 @@ function checkinStep(ss, last) {
 
 // ---------- Vibrations (iPhone : astuce du interrupteur) et petits sons ASMR, très discrets ----------
 const fx = { ctx: null };
+let tabCelebrate = false; // le bouton du check fait « tchic tchic, poup » puis s'efface au retour à l'accueil
+function tabOut() { if (!tabCelebrate || ui.screen !== 'home' || !document.querySelector('.tab.leaving')) return; tabCelebrate = false; setTimeout(() => snd('tick'), 420); setTimeout(() => snd('tick'), 560); setTimeout(() => { snd('pick'); haptic(); }, 1050); setTimeout(() => { const t = document.querySelector('.tab.leaving'); if (t) t.remove(); }, 1600); }
 function haptic() {
   if (db.settings.haptics === false) return;
   if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} return; }
   const l = document.getElementById('hap'); if (l) l.click();
 }
-function snd(kind) {
+function snd(kind, amp) {
   if (db.settings.sounds === false) return;
   try {
     const c = fx.ctx || (fx.ctx = new (window.AudioContext || window.webkitAudioContext)()); if (c.state === 'suspended') c.resume();
-    const N = { tick: [[1800, 1300, 0.03, 0.025, 0]], pick: [[620, 840, 0.11, 0.04, 0]], done: [[523, 523, 0.5, 0.035, 0], [659, 659, 0.5, 0.03, 0.09], [784, 784, 0.6, 0.03, 0.18]] }[kind] || [];
+    const N = { tick: [[1800, 1300, 0.03, 0.025, 0]], pick: [[620, 840, 0.11, 0.04, 0]], done: [[523, 523, 0.5, 0.035, 0], [659, 659, 0.5, 0.03, 0.09], [784, 784, 0.6, 0.03, 0.18]], thock: [[190, 95, 0.09, 0.02 + 0.06 * (amp || 0.5), 0]] }[kind] || [];
     N.forEach(([f0, f1, d, v, dl]) => {
       const t = c.currentTime + dl, o = c.createOscillator(), g = c.createGain();
       o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d);
@@ -1300,8 +1374,8 @@ function stepComplete() {
   if (s === 'dreams') return ci.dream !== '';
   if (s === 'period') return ci.periodAns === false;
   if (s === 'energy') return false;
-  if (s === 'tension') return ci.scaleStyle !== 'slider' && ci.tension != null && ci.irrit != null;
-  if (s === 'rotating') return ci.scaleStyle !== 'slider' && ci.rotVal != null;
+  if (s === 'tension') return db.settings.mode !== 'steps' && ci.scaleStyle !== 'slider' && ci.tension != null && ci.irrit != null;
+  if (s === 'rotating') return db.settings.mode !== 'steps' && ci.scaleStyle !== 'slider' && ci.rotVal != null;
   return false;
 }
 // ---------- Roue d'énergie : rouge (à plat) → vert (chargée) ----------
@@ -1406,7 +1480,7 @@ function ciFinish() {
   const cycles = db.periods.length - 1;
   const M = [[daysNoted >= 7, '7jours', '7 jours notés !'], [cycles >= 1 && daysNoted >= 20, '1cycle', 'Premier cycle complet : ton premier aperçu arrive bientôt.'], [cycles >= 2 && daysNoted >= 45, '2cycles', 'Deux cycles : de quoi voir de vraies tendances.'], [total >= 100, '100', '100 check-ins !']];
   for (const [ok, id, txt] of M) if (ok && !db.milestones.includes(id)) { db.milestones.push(id); milestone = txt; save(); break; }
-  snd('done'); haptic();
+  snd('done'); haptic(); tabCelebrate = true;
   go('done', { kind, mood: Math.round(ci.mood || 4), milestone, late: ci.date !== today });
 }
 
