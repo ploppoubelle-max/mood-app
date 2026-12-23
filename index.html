@@ -32,7 +32,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btn.primary{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600;min-height:56px;font-size:17px}
 .link{background:none;border:none;padding:0;min-height:44px;text-decoration:underline;color:var(--mute);font-size:14px;text-align:left}
 .row{display:flex;gap:8px;align-items:center}
-.avatar{display:block;flex:none;border-radius:50%;overflow:hidden;background:#FD6F6F}
+.avatar{display:block;flex:none;border-radius:50%;overflow:hidden}
 .avatar svg{display:block}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;justify-content:center;gap:20px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 55%,rgba(247,243,236,0))}
 .tabpill{display:flex;height:68px;border-radius:34px;background:rgba(255,227,213,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 4px 18px rgba(120,70,50,.10);padding:0 10px}
@@ -156,9 +156,10 @@ button.wk:active{background:#f1ece3}
 </head>
 <body>
 <main id="app"></main>
+<script src="lottie.min.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'V0.26'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.27'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -342,7 +343,7 @@ function persoSVG(mood, level, cls) {
     '<path d="M31 53 Q40 ' + (53 + curve) + ' 49 53" stroke="#2b2540" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>';
 }
 // ---------- Avatar : planche de 9 expressions (3 x 3) ----------
-const AVATARS = [{ id: 'star', name: 'L’étoile', ready: true }, { id: 'otter', name: 'La loutre', ready: false }, { id: 'sphere', name: 'La sphère', ready: false }];
+const AVATARS = [{ id: 'star', name: 'L’étoile', ready: true }, { id: 'loutre', name: 'La loutre', ready: true }, { id: 'bulle', name: 'La bulle', ready: true }];
 function avatarName() { const a = AVATARS.find((x) => x.id === (db.settings.avatar || 'star')); return a ? a.name : 'Ton avatar'; }
 // 0 larmes, 1 agacée, 2 fatiguée, 3 bof, 4 neutre, 5 sourire, 6 sereine, 7 joie, 8 pleine d'énergie
 function avatarMood() {
@@ -358,19 +359,21 @@ function avatarMood() {
   }
   return 5;
 }
-// Les SVG sont insérés directement dans la page (et non en <img>) pour que l'animation se joue aussi sur iPhone
-const AV_SVG = {};
-function loadAvatar(path) {
-  if (AV_SVG[path] !== undefined) return; AV_SVG[path] = null;
-  fetch(path).then((r) => r.ok ? r.text() : Promise.reject()).then((txt) => {
-    AV_SVG[path] = txt.replace(/<svg /, '<svg width="100%" height="100%" aria-hidden="true" ');
-    document.querySelectorAll('[data-av="' + path + '"]').forEach((el) => { el.innerHTML = AV_SVG[path]; });
-  }).catch(() => { delete AV_SVG[path]; });
-}
+// Avatars animés en Lottie (lecture en JavaScript, fiable sur iPhone)
+const AV_JSON = {}; let avAnims = [];
 function avatarHTML(size, id) {
-  const path = 'avatars/' + (id || db.settings.avatar || 'star') + '/' + avatarMood() + '.svg';
-  loadAvatar(path);
-  return `<span class="avatar" data-av="${path}" role="img" aria-label="${esc(avatarName())}" style="width:${size}px;height:${size}px">${AV_SVG[path] || ''}</span>`;
+  const path = 'avatars/' + (id || db.settings.avatar || 'star') + '/' + avatarMood() + '.json';
+  return `<span class="avatar" data-av="${path}" role="img" aria-label="${esc(avatarName())}" style="width:${size}px;height:${size}px"></span>`;
+}
+function mountAvatars() {
+  avAnims.forEach((a) => a.destroy()); avAnims = [];
+  if (!window.lottie) return;
+  document.querySelectorAll('.avatar[data-av]').forEach((el) => {
+    const path = el.dataset.av;
+    const play = (txt) => { if (!el.isConnected) return; avAnims.push(lottie.loadAnimation({ container: el, renderer: 'svg', loop: true, autoplay: true, animationData: JSON.parse(txt), rendererSettings: { preserveAspectRatio: 'xMidYMid meet' } })); };
+    if (AV_JSON[path]) play(AV_JSON[path]);
+    else fetch(path).then((r) => r.ok ? r.text() : Promise.reject()).then((txt) => { AV_JSON[path] = txt; play(txt); }).catch(() => {});
+  });
 }
 function persoState(mood) { return !mood ? 'tout neuf' : mood <= 2 ? 'en mode cocon' : mood <= 4 ? 'tranquille' : 'pétillant'; }
 function lastMood() { const ds = Object.keys(db.entries).sort().reverse(); for (const d of ds) { const e = db.entries[d]; const v = (e.evening && e.evening.mood) || (e.morning && e.morning.mood); if (v) return Math.round(v); } return null; }
@@ -382,6 +385,7 @@ let lastView = '';
 function render() {
   const fns = { home, checkin, done, event, settings, journal, onboarding, day: dayScreen, cycles: cyclesScreen };
   $app.innerHTML = fns[ui.screen]();
+  mountAvatars();
   // On ne remonte en haut que si l'écran ou l'étape change, pas quand on touche un choix
   const key = ui.screen + (ui.screen === 'checkin' && ci ? ':' + ci.step : '');
   if (key !== lastView) window.scrollTo(0, 0);
