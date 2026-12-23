@@ -224,7 +224,7 @@ button.wk:active{background:#f7ede4}
 <script src="lottie.min.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'V0.44'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.45'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -309,6 +309,7 @@ async function fetchWeather() {
     const r = await fetch(u); const j = await r.json();
     weatherNow = { code: j.current.weather_code, label: WMO[j.current.weather_code] || 'Météo', temp: Math.round(j.current.temperature_2m), clouds: j.current.cloud_cover, precip: j.current.precipitation, sunH: Math.round((j.daily.sunshine_duration[0] || 0) / 360) / 10, dayH: Math.round((j.daily.daylight_duration[0] || 0) / 360) / 10, tmax: j.daily.temperature_2m_max[0], tmin: j.daily.temperature_2m_min[0], precipDay: j.daily.precipitation_sum ? j.daily.precipitation_sum[0] : null, codeDay: j.daily.weather_code ? j.daily.weather_code[0] : null, city: s.city, at: new Date().toISOString() };
     const e = entry(moment().date); e.weather = weatherNow; save();
+    fetchPressure();
     return weatherNow;
   } catch (err) { return null; }
 }
@@ -329,6 +330,17 @@ async function backfillWeather() {
     });
     save();
   } catch (err) { /* hors ligne : on réessaiera à la prochaine ouverture */ }
+}
+// Pression atmosphérique moyenne d'hier et d'aujourd'hui (une chute nette peut jouer sur les maux de tête chez certaines personnes)
+async function fetchPressure() {
+  const s = db.settings; if (s.lat == null) return;
+  try {
+    const j = await (await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + s.lat + '&longitude=' + s.lon + '&hourly=pressure_msl&timezone=auto&past_days=1&forecast_days=1')).json();
+    const H = j.hourly; if (!H || !H.pressure_msl) return;
+    const mean = (d) => { const v = H.time.map((x, i) => x.startsWith(d) ? H.pressure_msl[i] : null).filter((x) => x != null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; };
+    const today = moment().date; const e = entry(today); if (!e.weather) return;
+    e.weather.press = mean(today); e.weather.pressPrev = mean(addDays(today, -1)); save();
+  } catch (err) { /* sans pression, pas grave */ }
 }
 async function geocode(name) {
   const r = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=fr&name=' + encodeURIComponent(name));
@@ -362,8 +374,8 @@ const FLOW = [['quelques traces', 1], ['léger', 2], ['moyen', 3], ['abondant', 
 const PAIN = [['aucune', 0], ['légères', 1], ['fortes', 2], ['très fortes', 3]];
 const PERIOD_SYM = ['crampes', 'mal de dos', 'fatigue', 'nausées', 'migraine', 'transit perturbé', 'besoin de chaud'];
 const BODY = ['rien de spécial', 'ballonnée', 'seins sensibles', 'crampes', 'mal de dos', 'mal de tête', 'fringales', 'peau qui tire', 'jambes lourdes'];
-const TAGS = ['bonne nouvelle', 'fou rire', 'sport', 'temps pour moi', 'vu des amis', 'dispute', 'stress boulot', 'angoisse', 'larmes', 'conflit'];
-const FOOD = ['grignotage', 'sucre', 'repas sauté', 'bien mangé', 'alcool'];
+const TAGS = ['bonne nouvelle', 'fou rire', 'sport', 'balade', 'temps pour moi', 'vu des amis', 'dispute', 'stress boulot', 'angoisse', 'larmes', 'conflit'];
+const FOOD = ['bien mangé', 'léger', 'grignotage', 'sucre', 'gras', 'salé', 'resto', 'alcool', 'repas sauté'];
 const EVENTS = ['dispute', 'bonne nouvelle', 'soirée', 'deadline', 'sport', 'rdv médical', 'voyage'];
 // Questions qui tournent (une par soir) : [clé, question, bas, haut]
 const ROTATING = [
@@ -383,37 +395,73 @@ function moodClass(v) { if (!v) return ''; return v <= 1.5 ? 'v1' : v <= 2.5 ? '
 function dayMood(e) { if (!e) return null; const vs = [e.morning && e.morning.mood, e.evening && e.evening.mood].filter(Boolean); return vs.length ? vs.reduce((a, b) => a + b, 0) / vs.length : null; }
 
 // ---------- Conseil du jour : cycle + météo + lune (tendances générales, pas une règle) ----------
+// Conseil du jour : chaque facteur est un « curseur » pondéré (contexte du jour, veille, 7 derniers jours).
+// Effets retenus = ceux qui sont documentés (voir l'étude, section « Conseil du jour »), formulés comme des tendances.
 function dayAdvice(date, w) {
   const day = cycleDay(date), len = cycleLen(); const per = isPeriod(date);
   if (!day) return 'Note tes règles pour que je situe ton cycle.';
-  // facteurs du jour : [nom naturel, effet (-2..+2), conseils possibles]
-  const neg = [], pos = [], tips = []; const seed = [...date].reduce((a, c) => a + c.charCodeAt(0), 0); const pick = (arr) => arr[seed % arr.length]; const tip = (...a) => tips.push(pick(a));
-  if (per && day <= 2) { neg.push(day === 1 ? 'le premier jour des règles' : 'les règles'); tip('une bouillotte sur le ventre', 'un programme allégé', 'des aliments riches en fer'); }
-  else if (per || day <= 5) { tip('ce qui te fait du bien'); }
-  else if (day <= 12) { pos.push('la phase folliculaire'); tip('les projets qui demandent de l’élan', 'un moment entre amis'); }
-  else if (day <= 16) { pos.push('l’ovulation'); tip('ce qui te tient à cœur', 'une séance de sport'); }
-  else if (day <= len - 7) { neg.push('la phase lutéale'); tip('des moments calmes', 'un vrai repas plutôt que du grignotage'); }
-  else { neg.push('le SPM'); tip('une grande respiration avant de répondre', 'un thé sous un plaid', 'zéro grande discussion'); }
+  const seed = [...date].reduce((a, c) => a + c.charCodeAt(0), 0); const pick = (arr) => arr[seed % arr.length];
+  const neg = [], pos = [], F = []; // F : facteurs d'habitudes [poids, phrase, conseil]
+  const T = []; const tip = (w8, ...a) => T.push([w8, pick(a)]);
+  // --- contexte du jour : cycle
+  if (per && day === 1) { neg.push('le premier jour des règles'); tip(3, 'de la chaleur sur le ventre', 'une bouillotte sur le ventre'); tip(2, 'bouger doucement, la marche aide les crampes'); }
+  else if (per && day <= 3) { neg.push('les règles'); tip(3, 'une bouillotte sur le ventre'); tip(2, 'une marche tranquille, ça aide les crampes'); tip(1, 'des aliments riches en fer (lentilles, épinards)'); }
+  else if (per || day <= 5) { pos.push('la fin des règles'); tip(1, 'reprendre doucement le sport'); }
+  else if (day <= 12) { pos.push('la phase folliculaire'); tip(1, 'les projets qui demandent de l’élan', 'un moment entre amis'); }
+  else if (day <= 16) { pos.push('l’ovulation'); tip(1, 'ce qui te tient à cœur', 'une vraie séance de sport'); }
+  else if (day <= len - 7) { neg.push('la phase lutéale'); tip(2, 'des glucides complets (pain complet, légumineuses) pour éviter les coups de pompe'); }
+  else { neg.push('le SPM'); tip(3, 'moins de sel, de sucre et de café', 'des petits repas réguliers plutôt que du grignotage'); tip(2, 'un laitage ou des légumes verts (le calcium aide le SPM)', '30 minutes de marche'); }
+  // --- météo et lune
   if (w) {
     const rain = (w.code >= 51 && w.code <= 82) || w.code >= 95; const grey = rain || w.code === 3 || w.code === 45 || w.code === 48 || (w.sunH != null && w.sunH < 2);
-    if (grey) { neg.push(rain ? 'la pluie' : 'le ciel gris'); tip('20 minutes de lumière dehors'); }
-    else if (w.code === 0 || w.code === 1) { pos.push('le soleil'); tip('une balade au soleil'); }
-    if (w.tmax != null && w.tmax >= 28) { neg.push('la chaleur'); tip('beaucoup d’eau'); }
+    if (grey) { neg.push(rain ? 'la pluie' : 'le ciel gris'); tip(2, '20 minutes de lumière dehors en journée'); }
+    else if (w.code === 0 || w.code === 1) { pos.push('le soleil'); tip(2, 'une balade au soleil'); }
+    if (w.tmax != null && w.tmax >= 28) { neg.push('la chaleur'); tip(2, 'beaucoup d’eau'); }
+    if (w.press != null && w.pressPrev != null && w.pressPrev - w.press >= 6) { neg.push('la chute de pression'); tip(1, 'de l’eau et des pauses écran si la tête serre'); }
   }
   const age = moon(date).age;
-  if (Math.abs(age - 14.77) <= 1.5) { neg.push(age < 14.77 ? 'l’arrivée de la pleine lune' : 'la pleine lune'); tip('un coucher plus tôt'); }
+  if (age >= 10.5 && age <= 16) { neg.push(age < 14.77 ? 'l’approche de la pleine lune' : 'la pleine lune'); tip(1, 'un coucher plus tôt (on dort souvent moins juste avant la pleine lune)'); }
+  // --- la veille et cette nuit
+  const y = db.entries[addDays(date, -1)] || {}; const ye = y.evening || {}; const m = (db.entries[date] || {}).morning || {};
+  const yf = ye.food || [], yt = ye.tags || [];
+  if (yf.includes('alcool')) F.push([3, 'l’alcool d’hier', 'le moral et l’anxiété peuvent en pâtir ce matin', 'de l’eau et un vrai petit-déj']);
+  if (m.sleep && m.sleep <= 3) F.push([3, 'ta nuit courte', 'tout peut paraître plus dur et plus douloureux, c’est physiologique', 'une sieste de 20 minutes ou un coucher plus tôt']);
+  const junk = ['sucre', 'grignotage', 'gras', 'resto'].filter((x) => yf.includes(x));
+  if (junk.length) F.push([1 + junk.length / 2, (junk.includes('resto') ? 'le resto' : junk.includes('sucre') ? 'le sucre' : junk.includes('gras') ? 'le gras' : 'le grignotage') + ' d’hier', 'un petit coup de mou ou un ventre plus lourd est possible', 'des repas simples et réguliers aujourd’hui']);
+  if (yf.includes('salé')) F.push([1.5, 'le salé d’hier', 'tu peux te sentir plus gonflée', 'de l’eau et moins de sel aujourd’hui']);
+  if (yf.includes('repas sauté')) F.push([1.5, 'le repas sauté d’hier', 'la fatigue peut se faire sentir', 'ne pas sauter de repas aujourd’hui']);
+  if (ye.coffee >= 4) F.push([2, 'tes ' + ye.coffee + ' cafés d’hier', 'tension, nervosité et ventre sensible sont possibles', 'le dernier café avant 14 h']);
+  if (yt.some((x) => ['stress boulot', 'angoisse', 'dispute', 'conflit'].includes(x)) || (ye.tension || 0) >= 5) F.push([2, 'le stress d’hier', 'ça peut laisser des traces aujourd’hui', 'une marche de 10 minutes pour décrocher']);
+  // --- tendances des 7 derniers jours
+  const last = [1, 2, 3, 4, 5, 6, 7].map((k) => (db.entries[addDays(date, -k)] || {}).evening).filter(Boolean);
+  if (last.length >= 4) {
+    const cafe = last.reduce((s, e) => s + (e.coffee || 0), 0) / last.length;
+    if (cafe >= 3 && !(ye.coffee >= 4)) F.push([1.5, 'tes ' + Math.round(cafe) + ' cafés par jour cette semaine', 'ça peut jouer sur la tension, le sommeil et le ventre', 'un café en moins, surtout l’après-midi']);
+    const moves = last.filter((e) => (e.tags || []).some((x) => x === 'sport' || x === 'balade')).length;
+    if (moves >= 3) F.push([-1, 'tes ' + moves + ' sorties sport ou balade cette semaine', 'elles aident vraiment ton moral, continue', null]);
+    else if (moves === 0 && last.length >= 5) tip(2, '30 minutes de marche, même lentement');
+  }
+  // --- rédaction
   const list = (a) => a.length < 2 ? a[0] || '' : a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1];
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   let intro;
-  if (neg.length >= 3) intro = pick(['Aujourd’hui, sacré combo : ', 'Triple dose aujourd’hui : ', 'Le cocktail du jour est corsé : ']) + list(neg) + '. ' + pick(['Sois indulgente avec toi.', 'Si tout te semble plus lourd, c’est normal.', 'Journée à prendre avec douceur.']);
+  if (neg.length >= 3) intro = pick(['Aujourd’hui, sacré combo : ', 'Triple dose aujourd’hui : ', 'Le cocktail du jour est corsé : ']) + list(neg.slice(0, 3)) + '. ' + pick(['Sois indulgente avec toi.', 'Si tout te semble plus lourd, c’est normal.', 'Journée à prendre avec douceur.']);
   else if (neg.length === 2 && !pos.length) intro = pick(['Petit duo pas évident aujourd’hui : ', 'Double peine aujourd’hui : ']) + list(neg) + '. ' + pick(['Ton moral peut tanguer un peu.', 'Ménage-toi.']);
   else if (neg.length && pos.length) intro = cap(list(pos)) + ' devrai' + (pos.length > 1 ? 'ent' : 't') + ' compenser un peu ' + list(neg) + '.';
   else if (neg.length === 1) intro = cap(neg[0]) + pick([' risque de peser un peu sur ton moral.', ' peut te rendre plus sensible aujourd’hui.']);
   else if (pos.length > 1) intro = pick(['Belle combinaison : ', 'Tout est aligné : ']) + list(pos) + ', l’énergie est de ton côté.';
   else if (pos.length) intro = cap(pos[0]) + ' joue en ta faveur, l’énergie est de ton côté.';
   else intro = 'Rien de particulier aujourd’hui, écoute simplement ton corps.';
-  const tt = tips.length ? ' Au programme : ' + list(tips) + '.' : '';
-  return intro + tt;
+  F.sort((a, b) => Math.abs(b[0]) - Math.abs(a[0]));
+  const top = F.slice(0, 2); let habits = '';
+  if (top.length) {
+    const bad = top.filter((f) => f[0] > 0), good = top.filter((f) => f[0] < 0);
+    if (bad.length) habits += ' Avec ' + list(bad.map((f) => f[1])) + ', ' + bad[0][2] + '.';
+    if (good.length) habits += ' ' + cap(good[0][1]) + ' : ' + good[0][2] + '.';
+    bad.forEach((f) => f[3] && T.push([f[0] + 0.5, f[3]]));
+  }
+  T.sort((a, b) => b[0] - a[0]); const tips = [...new Set(T.map((x) => x[1]))].slice(0, 3);
+  return intro + habits + (tips.length ? ' Au programme : ' + list(tips) + '.' : '');
 }
 function coach(day, len) {
   if (!day) return 'Note le premier jour de tes règles pour que je situe ton cycle.';
