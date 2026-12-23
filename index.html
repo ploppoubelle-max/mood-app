@@ -224,7 +224,7 @@ button.wk:active{background:#f7ede4}
 <script src="lottie.min.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'V0.46'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.47'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -405,12 +405,12 @@ function dayAdvice(date, w) {
   const T = []; const tip = (w8, ...a) => T.push([w8, pick(a)]);
   // --- contexte du jour : cycle
   if (per && day === 1) { neg.push('le premier jour des règles'); tip(3, 'de la chaleur sur le ventre', 'une bouillotte sur le ventre'); tip(2, 'bouger doucement, la marche aide les crampes'); }
-  else if (per && day <= 3) { neg.push('les règles'); tip(3, 'une bouillotte sur le ventre'); tip(2, 'une marche tranquille, ça aide les crampes'); tip(1, 'des aliments riches en fer (lentilles, épinards)'); }
+  else if (per && day <= 3) { neg.push('les règles'); tip(3, 'une bouillotte sur le ventre'); tip(2, 'une marche tranquille, ça aide les crampes'); }
   else if (per || day <= 5) { pos.push('la fin des règles'); tip(1, 'reprendre doucement le sport'); }
   else if (day <= 12) { pos.push('la phase folliculaire'); tip(1, 'les projets qui demandent de l’élan', 'un moment entre amis'); }
   else if (day <= 16) { pos.push('l’ovulation'); tip(1, 'ce qui te tient à cœur', 'une vraie séance de sport'); }
-  else if (day <= len - 7) { neg.push('la phase lutéale'); tip(2, 'des glucides complets (pain complet, légumineuses) pour éviter les coups de pompe'); }
-  else { neg.push('le SPM'); tip(3, 'moins de sel, de sucre et de café', 'des petits repas réguliers plutôt que du grignotage'); tip(2, 'un laitage ou des légumes verts (le calcium aide le SPM)', '30 minutes de marche'); }
+  else if (day <= len - 7) { neg.push('la phase lutéale'); tip(1, 'des pauses quand l’énergie baisse', 'te coucher à heure fixe'); }
+  else { neg.push('le SPM'); tip(3, '30 minutes de marche', 'une marche au grand air'); tip(2, 'un moment rien que pour toi', 'te coucher un peu plus tôt'); }
   // --- météo et lune
   if (w) {
     const rain = (w.code >= 51 && w.code <= 82) || w.code >= 95; const grey = rain || w.code === 3 || w.code === 45 || w.code === 48 || (w.sunH != null && w.sunH < 2);
@@ -424,21 +424,20 @@ function dayAdvice(date, w) {
   // --- la veille et cette nuit
   const y = db.entries[addDays(date, -1)] || {}; const ye = y.evening || {}; const m = (db.entries[date] || {}).morning || {};
   const yf = ye.food || [], yt = ye.tags || [];
-  if (yf.includes('alcool')) F.push([3, 'l’alcool d’hier', 'le moral et l’anxiété peuvent en pâtir ce matin', 'de l’eau et un vrai petit-déj']);
+  if (yf.includes('alcool')) F.push([3, 'l’alcool d’hier', 'le moral et l’anxiété peuvent en pâtir ce matin', null]);
   if (m.sleep && m.sleep <= 3) F.push([3, 'ta nuit courte', 'tout peut paraître plus dur et plus douloureux, c’est physiologique', 'une sieste de 20 minutes ou un coucher plus tôt']);
   const junk = ['sucre', 'grignotage', 'gras', 'resto'].filter((x) => yf.includes(x));
-  if (junk.length) F.push([1 + junk.length / 2, (junk.includes('resto') ? 'le resto' : junk.includes('sucre') ? 'le sucre' : junk.includes('gras') ? 'le gras' : 'le grignotage') + ' d’hier', 'un petit coup de mou ou un ventre plus lourd est possible', 'des repas simples et réguliers aujourd’hui']);
-  if (yf.includes('dîner lourd') || (yf.includes('gras') && m.sleep && m.sleep <= 3)) F.push([2.2, yf.includes('dîner lourd') ? 'le dîner lourd d’hier soir' : 'le gras d’hier soir', 'la digestion a pu alléger ton sommeil profond', 'un dîner léger ce soir, 3 h avant le coucher (viande rouge et fromage plutôt le midi)']);
-  else if (!yf.includes('léger') && neg.includes('le SPM')) tip(1, 'un dîner léger et pas trop tard (garde viande rouge et fromage pour le midi)');
-  if (yf.includes('salé')) F.push([1.5, 'le salé d’hier', 'tu peux te sentir plus gonflée', 'de l’eau et moins de sel aujourd’hui']);
-  if (yf.includes('repas sauté')) F.push([1.5, 'le repas sauté d’hier', 'la fatigue peut se faire sentir', 'ne pas sauter de repas aujourd’hui']);
-  if (ye.coffee >= 4) F.push([2, 'tes ' + ye.coffee + ' cafés d’hier', 'tension, nervosité et ventre sensible sont possibles', 'le dernier café avant 14 h']);
+  if (junk.length) F.push([1 + junk.length / 2, (junk.includes('resto') ? 'le resto' : junk.includes('sucre') ? 'le sucre' : junk.includes('gras') ? 'le gras' : 'le grignotage') + ' d’hier', 'un petit coup de mou ou un ventre plus lourd est possible', null]);
+  if (yf.includes('dîner lourd') || (yf.includes('gras') && m.sleep && m.sleep <= 3)) F.push([2.2, yf.includes('dîner lourd') ? 'le dîner lourd d’hier soir' : 'le gras d’hier soir', 'la digestion a pu alléger ton sommeil profond', null]);
+  if (yf.includes('salé')) F.push([1.5, 'le salé d’hier', 'tu peux te sentir plus gonflée', null]);
+  if (yf.includes('repas sauté')) F.push([1.5, 'le repas sauté d’hier', 'la fatigue peut se faire sentir', null]);
+  if (ye.coffee >= 4) F.push([2, 'tes ' + ye.coffee + ' cafés d’hier', 'tension, nervosité et ventre sensible sont possibles', null]);
   if (yt.some((x) => ['stress boulot', 'angoisse', 'dispute', 'conflit'].includes(x)) || (ye.tension || 0) >= 5) F.push([2, 'le stress d’hier', 'ça peut laisser des traces aujourd’hui', 'une marche de 10 minutes pour décrocher']);
   // --- tendances des 7 derniers jours
   const last = [1, 2, 3, 4, 5, 6, 7].map((k) => (db.entries[addDays(date, -k)] || {}).evening).filter(Boolean);
   if (last.length >= 4) {
     const cafe = last.reduce((s, e) => s + (e.coffee || 0), 0) / last.length;
-    if (cafe >= 3 && !(ye.coffee >= 4)) F.push([1.5, 'tes ' + Math.round(cafe) + ' cafés par jour cette semaine', 'ça peut jouer sur la tension, le sommeil et le ventre', 'un café en moins, surtout l’après-midi']);
+    if (cafe >= 3 && !(ye.coffee >= 4)) F.push([1.5, 'tes ' + Math.round(cafe) + ' cafés par jour cette semaine', 'ça peut jouer sur la tension, le sommeil et le ventre', null]);
     const moves = last.filter((e) => (e.tags || []).some((x) => x === 'sport' || x === 'balade')).length;
     if (moves >= 3) F.push([-1, 'tes ' + moves + ' sorties sport ou balade cette semaine', 'elles aident vraiment ton moral, continue', null]);
     else if (moves === 0 && last.length >= 5) tip(2, '30 minutes de marche, même lentement');
