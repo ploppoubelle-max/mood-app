@@ -325,7 +325,7 @@ button.wk:active{background:#f7ede4}
 <script src="lottie.min.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'V0.61'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.62'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -1102,7 +1102,7 @@ function moodBlock(bare) {
   const f = ci.fmt; let body = '';
   if (f === 'slider' && bare) body = `<div class="sl-stoic"><input type="range" min="1" max="6" step="1" value="${ci.mood || 3}" style="--f:${((ci.mood || 3) - 1) / 5}" oninput="slideMood(this.value);this.style.setProperty('--f',(this.value-1)/5)" aria-label="Humeur"><div class="ends small mute"><span>Pas top</span><span>Au top</span></div></div>`;
   else if (f === 'slider') body = `<div class="bigword" id="mw">${esc(ci.mood ? WORDS[Math.round(ci.mood) - 1] : 'Glisse le curseur')}</div><input type="range" min="1" max="6" step="1" value="${ci.mood || 4}" oninput="slideMood(this.value)" aria-label="Humeur">`;
-  if (f === 'cloud') { const extra = ci.emotions.filter((w) => !ci.cloud.some((c) => c[0] === w)).map((w) => [w, emoValence(w)]); body = '<div class="mute small">Touche tous les mots qui te parlent.</div><div class="ptiles">' + [...ci.cloud, ...extra].sort((a, b) => b[1] - a[1]).map(([w, v]) => `<button class="ptile coussin sq${onCls(ci.emotions.includes(w))}" onclick="toggleEmotion(${J(w)})"><i class="emodot" style="background:${moodColor(v)}"></i><span>${esc(w)}</span></button>`).join('') + '</div>' + (ci.addEmo ? addInput('emo', 'Ton mot…') + catPrompt('emo') : '<button class="skip" onclick="ci.addEmo=true;render()">+ Un autre mot</button>'); }
+  if (f === 'cloud') { const extra = ci.emotions.filter((w) => !ci.cloud.some((c) => c[0] === w)).map((w) => [w, emoValence(w)]); let drop = extra.length; const base = [...ci.cloud].reverse().filter((c) => ci.emotions.includes(c[0]) || drop-- <= 0); /* jamais plus de 9 cases : un mot perso prend la place d'un mot non choisi */ body = '<div class="mute small">Touche tous les mots qui te parlent.</div><div class="ptiles">' + [...base, ...extra].sort((a, b) => b[1] - a[1]).map(([w, v]) => `<button class="ptile coussin sq${onCls(ci.emotions.includes(w))}" onclick="toggleEmotion(${J(w)})"><i class="emodot" style="background:${moodColor(v)}"></i><span>${esc(w)}</span></button>`).join('') + '</div>' + (ci.addEmo ? catPrompt('emo') || addInput('emo', 'Ton mot…') : '<button class="skip" onclick="ci.addEmo=true;render()">+ Un autre mot</button>'); }
   if (f === 'baro') body = '<div class="ptiles">' + BARO.map(([w, v]) => `<button class="ptile coussin sq${onCls(ci.word === w)}" onclick="pickMood(${J(w)},${v})">${WX_ICO[w] || ''}<span>${esc(w)}</span></button>`).join('') + '</div>';
   if (f === 'grid') body = '<div class="ptiles">' + GRID.map((row) => row.map(([w, v, en]) => `<button class="ptile coussin sq${onCls(ci.word === w)}" onclick="pickGrid(${J(w)},${v},${en})">${GRID_ICO[w] || ''}<span>${esc(w)}</span></button>`).join('')).join('') + '</div>';
   if (f === 'faces' && bare) { const k = ci.mood == null ? 2 : [1, 2, 4, 5, 6].indexOf(ci.mood); body = `<div class="sl-tilmo"><input type="range" min="0" max="4" step="1" value="${k < 0 ? 2 : k}" oninput="slideFace(this.value)" aria-label="Humeur"><div class="ticks">${'<i></i>'.repeat(5)}</div><div class="ends"><span>Très dur</span><span>Très bien</span></div></div>`; }
@@ -1308,11 +1308,13 @@ function jarNeck(ctx, a, b, t) {
   const A = pt(a, 1, 1), B = pt(b, 1, -1), C = pt(b, -1, -1), D = pt(a, -1, 1), mx = a.x + ux * m, my = a.y + uy * m;
   ctx.beginPath(); ctx.moveTo(...A); ctx.quadraticCurveTo(mx + nx * mid, my + ny * mid, ...B); ctx.lineTo(...C); ctx.quadraticCurveTo(mx - nx * mid, my - ny * mid, ...D); ctx.closePath(); ctx.fill();
 }
+// couleur des bulles : menthe quand c'est léger, corail pastel quand ça déborde (gris tant que rien n'est choisi)
+const jarRGB = () => ci.charge ? pastel(moodColor(7 - ci.charge), 0.18).match(/\d+/g).map(Number) : [205, 200, 194];
 function jarMount() {
   const cv = document.getElementById('jarc'); if (!cv) return;
   cancelAnimationFrame(JAR.raf); const W = JAR.W, dpr = Math.min(3, devicePixelRatio || 1);
   cv.width = W * dpr; cv.height = W * dpr; cv.style.width = W + 'px'; cv.style.height = W + 'px';
-  JAR.want = JAR_N[ci.charge || 0]; JAR.next = 0; JAR.b = [{ x: 0, y: 0, vx: 0, vy: 0, r: 20, vr: 0, wob: 0.6, born: 0 }];
+  JAR.want = JAR_N[ci.charge || 0]; JAR.next = 0; JAR.rgb = jarRGB(); JAR.b = [{ x: 0, y: 0, vx: 0, vy: 0, r: 20, vr: 0, wob: 0.6, born: 0 }];
   // on arrive directement dans l'état déjà choisi, sans rejouer les divisions
   let t = performance.now() - 6000; while (JAR.b.length < JAR.want) { jarBorn(JAR.b.length, t - 2000); JAR.b[JAR.b.length - 1].cut = true; }
   for (let n = 0; n < 260; n++) jarStep(t += 16); JAR.b.forEach((b) => { b.wob = 0.35; });
@@ -1320,7 +1322,8 @@ function jarMount() {
   const loop = (now) => {
     if (!cv.isConnected) return;
     acc = Math.min(64, acc + now - last); last = now; while (acc >= 16) { jarStep(now); acc -= 16; }
-    ctx.setTransform(dpr, 0, 0, dpr, W / 2 * dpr, W / 2 * dpr); ctx.clearRect(-W / 2, -W / 2, W, W); ctx.fillStyle = '#cdc8c2';
+    ctx.setTransform(dpr, 0, 0, dpr, W / 2 * dpr, W / 2 * dpr); ctx.clearRect(-W / 2, -W / 2, W, W);
+    const goal = jarRGB(); JAR.rgb = JAR.rgb.map((x, k) => x + (goal[k] - x) * 0.07); ctx.fillStyle = 'rgb(' + JAR.rgb.map(Math.round).join(',') + ')';
     JAR.b.forEach((a) => {
       const P = jarShape(a, now), n = P.length; ctx.beginPath(); ctx.moveTo((P[n - 1][0] + P[0][0]) / 2, (P[n - 1][1] + P[0][1]) / 2);
       P.forEach((p, k) => { const q = P[(k + 1) % n]; ctx.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2); }); ctx.closePath(); ctx.fill();
@@ -1352,9 +1355,14 @@ function askSet(s, v) {
   const a = askOf(s), was = ci[a.key]; ci[a.key] = v; if (was !== v) { haptic(); snd('tick'); }
   const t = document.getElementById('g-t'); if (t) t.textContent = askWord(a, v); ciLive();
 }
+// la barre en dégradé, menthe → corail : la même pour la charge, la tension et l'irritabilité
+function gradBar(v, col, label, ends, set, colJs) {
+  const n = v || 3;
+  return `<div class="sl-stoic grad"><input type="range" min="1" max="6" step="1" value="${n}" style="--f:${(n - 1) / 5};--k:${col || '#d9d2ea'};--c0:${pastel(moodColor(6), 0.2)};--cm:${pastel(moodColor(3.5), 0.1)};--c1:${pastel(moodColor(1), 0.2)}" onpointerup="this.oninput()" oninput="${set};this.style.setProperty('--f',(this.value-1)/5);this.style.setProperty('--k',${colJs})" aria-label="${esc(label)}"><div class="ends small mute"><span>${ends[0]}</span><span>${ends[1]}</span></div></div>`;
+}
 function askBar(s) {
-  const a = askOf(s), v = ci[a.key], n = v || 3;
-  return `<div class="sl-stoic grad"><input type="range" min="1" max="6" step="1" value="${n}" style="--f:${(n - 1) / 5};--k:${v ? askCol(a, v) : '#d9d2ea'};--c0:${pastel(moodColor(6), 0.2)};--cm:${pastel(moodColor(3.5), 0.1)};--c1:${pastel(moodColor(1), 0.2)}" onpointerup="this.oninput()" oninput="askSet('${s}',+this.value);this.style.setProperty('--f',(this.value-1)/5);this.style.setProperty('--k',askCol(askOf('${s}'),+this.value))" aria-label="${esc(a.q)}"><div class="ends small mute"><span>${a.ends[0]}</span><span>${a.ends[1]}</span></div></div>`;
+  const a = askOf(s), v = ci[a.key];
+  return gradBar(v, v ? askCol(a, v) : '', a.q, a.ends, `askSet('${s}',+this.value)`, `askCol(askOf('${s}'),+this.value)`);
 }
 const cap1 = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 function sleepLabel(v) { const x = SLEEP.find((s) => s[1] === v); return x ? x[0] : SLEEP_OLD[v] || ''; }
@@ -1363,7 +1371,7 @@ function heroAv(size, idx) { return '<span class="ci-av" id="ci-av" data-i="' + 
 function ciState() {
   const s = steps()[ci.step];
   if (s === 'night') return { col: ci.sleep != null ? sleepCol(ci.sleep) : null, av: animOfSleep(ci.sleep), pill: ci.sleep != null ? sleepLabel(ci.sleep) : '' };
-  if (s === 'charge') return { col: null, av: ci.charge == null ? 4 : [6, 5, 4, 3, 1, 2][ci.charge - 1], pill: '' };
+  if (s === 'charge') return { col: ci.charge != null ? moodColor(7 - ci.charge) : null, av: ci.charge == null ? 4 : [6, 5, 4, 3, 1, 2][ci.charge - 1], pill: '' };
   if (s === 'dreams') return { col: ci.dream ? moodColor(DREAM_VAL[ci.dream] || 3.5) : ci.sleep != null ? sleepCol(ci.sleep) : null, av: ci.dream === 'cauchemars' ? 1 : ci.dream === 'beaux' ? 6 : animOfSleep(ci.sleep), pill: '' };
   if (s === 'energy') return { col: ci.energyPct != null ? energyColor(ci.energyPct) : null, av: animOfEnergy(ci.energyPct), pill: ci.energy ? ENERGY[ci.energy - 1] : '' };
   if (s === 'tension' || s === 'irrit' || s === 'rotating') { const a = askOf(s), v = ci[a.key]; return { col: v ? askCol(a, v) : null, av: v ? (s === 'rotating' ? animOfMood(a.good ? v : 7 - v) : [6, 5, 4, 3, 1, 1][v - 1]) : 4, pill: '' }; }
@@ -1452,7 +1460,7 @@ function checkinStep(ss, last) {
     hero = `<div class="jar coussin" id="jar"><canvas id="jarc" width="232" height="232"></canvas></div>`;
     const v = ci.charge || 3;
     ctl = `<div class="gword"><h3 id="c-t">${esc(ci.charge ? cap1(CHARGE[ci.charge - 1]) : 'Ta charge du jour')}</h3><p id="c-d">${esc(ci.charge ? CHARGE_DESC[ci.charge - 1] : 'Glisse pour remplir le coussin.')}</p></div>
-      <div class="sl-stoic"><input type="range" min="1" max="6" step="1" value="${v}" style="--f:${(v - 1) / 5}" oninput="chargeSet(+this.value);this.style.setProperty('--f',(this.value-1)/5)" aria-label="Charge mentale"><div class="ends small mute"><span>Légère</span><span>Débordée</span></div></div>`;
+      ${gradBar(ci.charge, ci.charge ? moodColor(7 - ci.charge) : '', 'Charge mentale', ['Légère', 'Débordée'], 'chargeSet(+this.value)', 'moodColor(7-this.value)')}`;
   } else if (s === 'recap') {
     const t = recapTone();
     eye = 'Ce matin'; q = t <= 2.3 ? 'Un réveil tout en douceur' : t <= 3.6 ? 'Un matin à ton rythme' : t <= 4.8 ? 'Un bon petit matin' : 'Un réveil plein d’élan';
