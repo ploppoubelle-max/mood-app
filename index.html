@@ -153,14 +153,14 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 #app:has(>.ci){height:100dvh;min-height:0;overflow:hidden;padding-bottom:calc(env(safe-area-inset-bottom) + 12px)}
 .ci{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
 .ci>*{flex:none}
-.ci .ptiles{width:min(100%,calc(100dvh - 430px));margin:0 auto}
-.ci .chips{justify-content:center;gap:7px}.ci .chip{min-height:42px;border:0;background:rgba(255,255,255,.75)}.ci .chip.on{background:var(--ink)}
+.ci .ptiles{width:min(100%,var(--tw));margin:0 auto}
+.ci .chips{justify-content:center;gap:7px}.ci .chip{min-height:38px;padding:0 13px;font-size:14.5px;border:0;background:rgba(255,255,255,.75)}.ci .chip.on{background:var(--ink)}
 .ci .chips.two .chip{min-width:130px}.ci .chip.plus{background:none;color:var(--mute)}
-.chip.cof{display:inline-flex;align-items:center;padding:0;overflow:hidden}.chip.cof button{border:0;background:none;width:40px;height:42px;font-size:19px}.chip.cof span{min-width:44px;text-align:center}
+.chip.cof{display:inline-flex;align-items:center;padding:0;overflow:hidden}.chip.cof button{border:0;background:none;width:34px;height:38px;font-size:19px}.chip.cof span{min-width:44px;text-align:center}
 .ci-ctl .card{padding:14px}
 @media (max-height:700px){.ci{gap:7px}.ci .ci-eye{margin-top:0}.ci h2.ci-q{font-size:25px}.ci .ci-ctl{gap:8px}.ci .chips{gap:6px}.ci .chip{min-height:36px;padding:0 12px;font-size:14px}.ci .chip.cof{padding:0}.ci .chip.cof button{height:36px}
-.ci .vlist{gap:6px}.ci .vitem{min-height:40px}.ci .rrow{min-height:40px}.ci .ci-day{padding:10px 14px;font-size:15px}.ci .ci-bot{min-height:60px;margin-top:0}.ci .gword{min-height:80px}.ci-sub{font-size:18px}
-.ci .ptiles{width:min(100%,calc(100dvh - 345px));gap:6px}.ci .ptile{font-size:12.5px;padding:4px;gap:3px}.ci .ptile svg{width:20px;height:20px;flex:none}.ci .emodot{width:16px;height:16px;flex:none}}
+.ci .vlist{gap:5px}.ci .vitem{min-height:36px;font-size:15px}.ci .ptile.dtile{font-size:11.5px}.ci .rrow{min-height:40px}.ci .ci-day{padding:10px 14px;font-size:15px}.ci .ci-bot{min-height:60px;margin-top:0}.ci .gword{min-height:80px}.ci-sub{font-size:18px}
+.ci .ptiles{gap:6px}.ci .ptile{font-size:12.5px;padding:4px;gap:3px}.ci .ptile svg{width:20px;height:20px;flex:none}.ci .emodot{width:16px;height:16px;flex:none}}
 .ci-top{display:flex;align-items:center;gap:14px;min-height:44px}
 .ci-ic{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.65);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:grid;place-items:center;color:var(--ink);cursor:pointer}
 .pbar{flex:1;height:6px;border-radius:3px;background:rgba(139,108,246,.16);overflow:hidden}
@@ -168,7 +168,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .ci-eye{text-align:center;font-size:13px;font-weight:600;color:var(--mute);letter-spacing:.08em;text-transform:uppercase;margin-top:8px}
 .ci h2.ci-q{text-align:center;font-size:28px;line-height:1.15;margin:0 8px}
 .ci>.ci-hero{flex:1 1 0;min-height:56px;display:flex;align-items:center;justify-content:center}.ci>.ci-hero.none{min-height:0}
-.ci-fit{flex:none;display:flex;flex-direction:column;align-items:center;gap:14px}.ci-fit .ci-pill{white-space:nowrap;max-width:none}
+.ci-fit{flex:none;display:flex;flex-direction:column;align-items:center;gap:8px}.ci-fit .ci-pill{white-space:nowrap;max-width:none}
 .ci-av{display:flex;animation:avpop .45s cubic-bezier(.3,1.4,.5,1)}
 @keyframes avpop{from{transform:scale(.86);opacity:.4}to{transform:none;opacity:1}}
 .ci-pill{padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.32);border:1px solid rgba(255,255,255,.75);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-weight:500;font-size:15px;text-align:center;max-width:90%;min-height:32px}
@@ -262,7 +262,6 @@ button.wk:active{background:#f7ede4}
 .catq{display:flex;flex-direction:column;gap:6px;background:#f6f2fb;border-radius:12px;padding:10px}
 .stack{display:flex;flex-direction:column;gap:8px}.stack .chip{text-align:left;padding:0 16px}
 .skip{background:none;border:none;min-height:44px;color:var(--mute);font-size:15px;align-self:center;padding:0 16px}
-.duel{display:flex;align-items:center;gap:8px}.duel .chip{flex:1}
 .nuance{display:grid;grid-template-columns:72px 1fr 72px;align-items:center;gap:6px;margin-top:8px}
 .nl{text-align:right;font-weight:600}.nr{font-weight:600}
 .nd{display:flex;justify-content:space-between;align-items:center}
@@ -277,16 +276,17 @@ button.wk:active{background:#f7ede4}
 .nums{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.nums .chip{padding:0}
 .ends{display:flex;justify-content:space-between;gap:8px}
 .gridlbl{display:flex;justify-content:space-between}
-.avatar.nobg{-webkit-mask:none;mask:none;background:transparent!important}
+.avatar.nobg{-webkit-mask:none;mask:none;background:transparent!important;overflow:visible}
+.avatar.nobg[data-av*=star]{--avs:1.2!important}.avatar.nobg svg{overflow:visible}
 .ptile.sq{aspect-ratio:1;min-height:0;border-radius:0;padding:6px}
 .ptile.dtile{aspect-ratio:1;min-height:0;border-radius:0;font-size:14px}
 .emodot{width:22px;height:22px;border-radius:50%;display:block;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
 .ptile.on .emodot{box-shadow:0 0 0 2px #fff}
-.vlist{display:flex;flex-direction:column;gap:8px;width:min(100%,320px);margin:0 auto}
-.vitem{min-height:48px;border-radius:999px;border:0;background:rgba(255,255,255,.75);font-size:16px;color:var(--ink);cursor:pointer;transition:background .25s,color .25s,transform .15s}
+.vlist{display:flex;flex-direction:column;gap:7px;width:min(100%,320px);margin:0 auto}
+.vitem{min-height:44px;border-radius:999px;border:0;background:rgba(255,255,255,.75);font-size:16px;color:var(--ink);cursor:pointer;transition:background .25s,color .25s,transform .15s}
 .vitem:active{transform:scale(.97)}.vitem.on{background:var(--ink);color:#fff}
 .sl-stoic{width:min(82%,310px);margin:0 auto;display:flex;flex-direction:column;gap:4px}
-.sl-stoic input,.sl-tilmo input{-webkit-appearance:none;appearance:none;width:100%;margin:0;background:transparent;height:48px}
+.sl-stoic input{-webkit-appearance:none;appearance:none;width:100%;margin:0;background:transparent;height:48px}
 /* le rond dépasse toujours de la barre : 42 px sur une barre de 26 px */
 .sl-stoic input{--t:rgba(255,255,255,.9);--p:calc(21px + var(--f,.4) * (100% - 42px));--fill:linear-gradient(90deg,var(--ink) var(--p),var(--t) 0)}
 .sl-stoic.grad input{--t:#f8f3ee;--fill:linear-gradient(90deg,transparent var(--p),var(--t) 0),linear-gradient(90deg,var(--c0),var(--cm),var(--c1))}
@@ -295,16 +295,9 @@ button.wk:active{background:#f7ede4}
 .sl-stoic input::-webkit-slider-thumb{-webkit-appearance:none;width:42px;height:42px;margin-top:-8px;border:0;border-radius:50%;background:#fff;box-shadow:0 3px 10px rgba(43,37,64,.22)}
 .sl-stoic input::-moz-range-thumb{width:42px;height:42px;border:0;border-radius:50%;background:#fff;box-shadow:0 3px 10px rgba(43,37,64,.22)}
 .sl-stoic.grad input::-webkit-slider-thumb{border:5px solid var(--k)}.sl-stoic.grad input::-moz-range-thumb{box-sizing:border-box;border:5px solid var(--k)}
-.sl-tilmo{position:relative;width:100%;padding:0 4px}
-.sl-tilmo input::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:rgba(43,37,64,.18)}
-.sl-tilmo input::-webkit-slider-thumb{-webkit-appearance:none;width:52px;height:30px;margin-top:-13.5px;border-radius:16px;background:rgba(255,255,255,.75);border:1.5px solid rgba(43,37,64,.25);box-shadow:0 4px 12px rgba(43,37,64,.15)}
-.sl-tilmo input::-moz-range-track{height:3px;background:rgba(43,37,64,.18)}.sl-tilmo input::-moz-range-thumb{width:52px;height:30px;border-radius:16px;background:#fff;border:1.5px solid rgba(43,37,64,.25)}
-.sl-tilmo .ticks{display:flex;justify-content:space-between;padding:0 30px;margin-top:-4px;pointer-events:none}.sl-tilmo .ticks i{width:3px;height:3px;border-radius:50%;background:rgba(43,37,64,.3)}
-.sl-tilmo .ends{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-top:8px}
 .rlist{display:flex;flex-direction:column;gap:2px;background:rgba(255,255,255,.55);border-radius:20px;padding:6px 16px}
-.rrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}.rrow+.rrow{border-top:1px solid rgba(43,37,64,.08)}
+.rrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:42px}.rrow+.rrow{border-top:1px solid rgba(43,37,64,.08)}
 .rrow span{color:var(--mute);font-size:15px}.rtag{padding:5px 13px;border-radius:999px;font-size:15px;font-weight:500;text-align:right;border:1px solid rgba(255,255,255,.8)}
-.avfaces{display:flex;justify-content:space-between;gap:6px}.avface{background:none;border:0;padding:3px;border-radius:22px;cursor:pointer;transition:transform .2s,opacity .2s;display:flex}.avfaces:has(.on) .avface:not(.on){opacity:.45}.avface.on{transform:scale(1.12)}
 .tile.face{display:flex;align-items:center;justify-content:center;min-height:72px}
 .tile.face.on{background:var(--acc2);color:var(--ink);border-color:var(--ink)}
 .zones{display:flex;font-size:11px;color:var(--mute);gap:2px}
@@ -325,14 +318,14 @@ button.wk:active{background:#f7ede4}
 <script src="lottie.min.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'V0.63'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.64'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // ---------- Données ----------
-const DEFAULT = { settings: { city: '', lat: null, lon: null, cycleLen: 28, mode: 'steps' }, periods: [], entries: {}, customTags: [], customEvents: [], fmtCounter: 0, milestones: [] };
+const DEFAULT = { settings: { city: '', lat: null, lon: null, cycleLen: 28 }, periods: [], entries: {}, customTags: [], customEvents: [], fmtCounter: 0, milestones: [] };
 let db;
 try { db = Object.assign(structuredClone(DEFAULT), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { db = structuredClone(DEFAULT); }
 const save = () => localStorage.setItem(KEY, JSON.stringify(db));
@@ -463,10 +456,7 @@ const GRID = [
   [['agacée', 2, 3], ['neutre', 4, 3], ['bien', 5, 3]],
   [['vidée', 1, 1], ['calme plat', 3, 1], ['sereine', 5, 1]]
 ];
-const DUELS = [['légère', 'lourde'], ['sereine', 'tendue'], ['motivée', 'à plat']];
 const MOOD_FMTS = ['slider', 'cloud', 'baro', 'grid'];
-const FMT_NAMES = { slider: 'un mot et un curseur', cloud: 'tes humeurs du moment', baro: 'ta météo intérieure', grid: 'énergie et ressenti', faces: 'la tête du jour', duel: 'plutôt ceci ou cela' };
-const SCALE_STYLES = ['chips', 'slider', 'tiles'];
 const LEVELS = ['pas du tout', 'un peu', 'moyen', 'assez', 'beaucoup', 'à fond'];
 const SLEEP = [['nuit blanche', 1], ['agitée / hachée', 2.5], ['courte', 3], ['correcte', 4], ['bonne', 5], ['réparatrice', 6]];
 const SLEEP_OLD = { 2: 'très agitée', 3.5: 'hachée' };
@@ -592,8 +582,10 @@ function persoSVG(mood, level, cls) {
     '<path d="M31 53 Q40 ' + (53 + curve) + ' 49 53" stroke="#2b2540" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>';
 }
 // ---------- Avatar : planche de 9 expressions (3 x 3) ----------
-const AVATARS = [{ id: 'star', name: 'L’étoile', ready: true, bg: '#D9C9F4', fit: '--avs:.86;--avx:0%;--avy:1%' }, { id: 'loutre', name: 'La loutre', ready: true, bg: '#D9C9F4' }, { id: 'bulle', name: 'La bulle', ready: true, bg: '#D9C9F4' }];
+const AVATARS = [{ id: 'star', name: 'L’étoile', ready: true, n: 18, bg: '#D9C9F4', fit: '--avs:1;--avx:0%;--avy:1%' }, { id: 'loutre', name: 'La loutre', ready: true, n: 9, bg: '#D9C9F4' }, { id: 'bulle', name: 'La bulle', ready: true, n: 9, bg: '#D9C9F4' }];
 function avatarName() { const a = AVATARS.find((x) => x.id === (db.settings.avatar || 'star')); return a ? a.name : 'Ton avatar'; }
+// 9 surprise, 10 anxieuse, 11 perplexe, 12 dégoûtée, 13 amoureuse, 14 gênée, 15 submergée, 16 soulagée, 17 taquine (n = nombre d'expressions disponibles)
+const AV_NEAR = { 9: 8, 10: 1, 11: 3, 12: 1, 13: 7, 14: 3, 15: 0, 16: 6, 17: 5 }; // la plus proche parmi les 9 premières
 // 0 larmes, 1 agacée, 2 fatiguée, 3 bof, 4 neutre, 5 sourire, 6 sereine, 7 joie, 8 pleine d'énergie
 function avatarMood() {
   const ds = Object.keys(db.entries).sort().reverse();
@@ -612,7 +604,8 @@ function avatarMood() {
 const AV_JSON = {}; let avAnims = [];
 function avatarHTML(size, id, mood) {
   const aid = id || db.settings.avatar || 'star'; const av = AVATARS.find((a) => a.id === aid) || AVATARS[0];
-  const path = 'avatars/' + aid + '/' + (mood != null ? mood : avatarMood()) + '.json';
+  let k = mood != null ? mood : avatarMood(); if (k >= (av.n || 9)) k = AV_NEAR[k];
+  const path = 'avatars/' + aid + '/' + k + '.json';
   return `<span class="avatar" data-av="${path}" role="img" aria-label="${esc(av.name)}" style="width:${size}px;height:${size}px;background:${av.bg};${av.fit || ''}"></span>`;
 }
 function mountAvatars() {
@@ -662,7 +655,7 @@ function render() { INFO_TXT.length = 0;
   }
   mountAvatars(); tabOut();
   if (!document.getElementById('tint')) { const t = document.createElement('div'); t.id = 'tint'; document.body.prepend(t); const h = document.createElement('label'); h.id = 'hap'; h.setAttribute('aria-hidden', 'true'); h.innerHTML = '<input type="checkbox" switch tabindex="-1">'; document.body.appendChild(h); }
-  if (ui.screen === 'checkin' && db.settings.mode === 'steps') { ciLive(); ciFit(); if (document.getElementById('jarc')) jarMount(); } else if (ui.screen === 'done') setTint(moodColor(ui.mood || 4)); else { setTint(null); ui.pbar = null; }
+  if (ui.screen === 'checkin') { ciLive(); ciFit(); if (document.getElementById('jarc')) jarMount(); } else if (ui.screen === 'done') setTint(moodColor(ui.mood || 4)); else { setTint(null); ui.pbar = null; }
   const pb = document.querySelector('.pbar i[data-w]'); if (pb) requestAnimationFrame(() => requestAnimationFrame(() => { pb.style.width = pb.dataset.w + '%'; }));
   const wt = document.querySelector('.wtiles'), td = wt && wt.querySelector('.today'); if (wt && td && !wt.dataset.s) { wt.scrollLeft = Math.max(0, td.offsetLeft - wt.offsetLeft - wt.clientWidth / 2 + td.offsetWidth / 2); wt.dataset.s = 1; }
   // On ne remonte en haut que si l'écran ou l'étape change, pas quand on touche un choix
@@ -1068,22 +1061,22 @@ function periodRelevant() {
   const cd = cycleDay(ci.date); const len = cycleLen();
   return (cd && cd >= len - 3) || (cd && cd <= 7 && isPeriod(addDays(ci.date, -1)));
 }
-function steps() { return STEPS[ci.kind].filter((s) => !(s === 'period' && !ci.showPeriod) && !((s === 'recap' || s === 'dreams' || s === 'charge') && db.settings.mode !== 'steps') && !(s === 'rotating' && ci.vari !== 'rotating') && !(s === 'body' && (ci.vari !== 'body' || (ci.showPeriod && ci.periodAns === true)))); }
+function steps() { return STEPS[ci.kind].filter((s) => !(s === 'period' && !ci.showPeriod) && !(s === 'rotating' && ci.vari !== 'rotating') && !(s === 'body' && (ci.vari !== 'body' || (ci.showPeriod && ci.periodAns === true)))); }
 
 function startCheckin(kind, date) {
   const mo = moment(); const d = date || mo.date;
   const prev = (db.entries[d] || {})[kind];
   db.lastFmt = db.lastFmt || {};
   // en modification, on rejoue exactement le même parcours (même format, mêmes mots, même question du jour)
-  let fmt, scaleStyle;
-  if (prev && MOOD_FMTS.includes(prev.fmt)) { fmt = prev.fmt; scaleStyle = prev.scaleStyle || 'chips'; }
-  else { fmt = pick(MOOD_FMTS, db.lastFmt[kind]); db.lastFmt[kind] = fmt; scaleStyle = pick(SCALE_STYLES, db.lastScale); db.lastScale = scaleStyle; }
+  let fmt;
+  if (prev && MOOD_FMTS.includes(prev.fmt)) fmt = prev.fmt;
+  else { fmt = pick(MOOD_FMTS, db.lastFmt[kind]); db.lastFmt[kind] = fmt; }
   save();
   // Nuage d'émotions : 12 mots mélangés, équilibrés entre bien / neutre / dur
   const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((x) => x[1]);
   const pos = shuffle(EMOTIONS.filter((x) => x[1] >= 5)).slice(0, 3), mid = shuffle(EMOTIONS.filter((x) => x[1] === 3 || x[1] === 4)).slice(0, 3), neg = shuffle(EMOTIONS.filter((x) => x[1] <= 2)).slice(0, 3);
-  ci = Object.assign({ mood: null, word: '', emotions: [], energy: null, sleep: null, dream: '', tension: null, irrit: null, body: [], rotVal: null, tags: [], coffee: 0, food: [], duel: {}, charge: null }, prev ? structuredClone(prev) : {});
-  Object.assign(ci, { kind, date: d, step: 0, fmt, scaleStyle, periodAns: isPeriod(d) ? true : null, pflow: prev && prev.period ? prev.period.flow : null, ppain: prev && prev.period ? prev.period.pain : null, psym: prev && prev.period ? prev.period.symptoms || [] : [], rot: prev && prev.rot ? prev.rot.key : ROTATING[db.rotIdx || 0][0], cloud: [...pos, ...mid, ...neg].sort((a, b) => b[1] - a[1]), duel: {} });
+  ci = Object.assign({ mood: null, word: '', emotions: [], energy: null, sleep: null, dream: '', tension: null, irrit: null, body: [], rotVal: null, tags: [], coffee: 0, food: [], charge: null }, prev ? structuredClone(prev) : {});
+  Object.assign(ci, { kind, date: d, step: 0, fmt, periodAns: isPeriod(d) ? true : null, pflow: prev && prev.period ? prev.period.flow : null, ppain: prev && prev.period ? prev.period.pain : null, psym: prev && prev.period ? prev.period.symptoms || [] : [], rot: prev && prev.rot ? prev.rot.key : ROTATING[db.rotIdx || 0][0], cloud: [...pos, ...mid, ...neg].sort((a, b) => b[1] - a[1]) });
   if (prev && prev.rot) ci.rotVal = prev.rot.val;
   if (prev && prev.cloud && prev.cloud.length) ci.cloud = prev.cloud.map((w) => [w, emoValence(w)]).sort((a, b) => b[1] - a[1]);
   else if (prev && prev.emotions && prev.emotions.length) { const sel = prev.emotions.slice(0, 9); ci.emotions = sel; ci.cloud = [...sel.map((w) => [w, emoValence(w)]), ...ci.cloud.filter((c) => !sel.includes(c[0]))].slice(0, 9).sort((a, b) => b[1] - a[1]); }
@@ -1098,74 +1091,25 @@ function startCheckin(kind, date) {
 const onCls = (on) => (on ? ' on' : '');
 function vdot(v) { return '<i class="sw ' + moodClass(v) + '"></i>'; }
 
-function moodBlock(bare) {
+function moodBlock() {
   const f = ci.fmt; let body = '';
-  if (f === 'slider' && bare) body = `<div class="sl-stoic"><input type="range" min="1" max="6" step="1" value="${ci.mood || 3}" style="--f:${((ci.mood || 3) - 1) / 5}" oninput="slideMood(this.value);this.style.setProperty('--f',(this.value-1)/5)" aria-label="Humeur"><div class="ends small mute"><span>Pas top</span><span>Au top</span></div></div>`;
-  else if (f === 'slider') body = `<div class="bigword" id="mw">${esc(ci.mood ? WORDS[Math.round(ci.mood) - 1] : 'Glisse le curseur')}</div><input type="range" min="1" max="6" step="1" value="${ci.mood || 4}" oninput="slideMood(this.value)" aria-label="Humeur">`;
-  if (f === 'cloud') { const extra = ci.emotions.filter((w) => !ci.cloud.some((c) => c[0] === w)).map((w) => [w, emoValence(w)]); let drop = extra.length; const base = [...ci.cloud].reverse().filter((c) => ci.emotions.includes(c[0]) || drop-- <= 0); /* jamais plus de 9 cases : un mot perso prend la place d'un mot non choisi */ body = '<div class="mute small">Touche tous les mots qui te parlent.</div><div class="ptiles">' + [...base, ...extra].sort((a, b) => b[1] - a[1]).map(([w, v]) => `<button class="ptile coussin sq${onCls(ci.emotions.includes(w))}" onclick="toggleEmotion(${J(w)})"><i class="emodot" style="background:${moodColor(v)}"></i><span>${esc(w)}</span></button>`).join('') + '</div>' + (ci.addEmo ? catPrompt('emo') || addInput('emo', 'Ton mot…') : '<button class="skip" onclick="ci.addEmo=true;render()">+ Un autre mot</button>'); }
+  if (f === 'slider') body = `<div class="sl-stoic"><input type="range" min="1" max="6" step="1" value="${ci.mood || 3}" style="--f:${((ci.mood || 3) - 1) / 5}" oninput="slideMood(this.value);this.style.setProperty('--f',(this.value-1)/5)" aria-label="Humeur"><div class="ends small mute"><span>Pas top</span><span>Au top</span></div></div>`;
+  if (f === 'cloud') { const extra = ci.emotions.filter((w) => !ci.cloud.some((c) => c[0] === w)).map((w) => [w, emoValence(w)]); let drop = extra.length; const base = [...ci.cloud].reverse().filter((c) => ci.emotions.includes(c[0]) || drop-- <= 0); /* jamais plus de 9 cases : un mot perso prend la place d'un mot non choisi */ body = ci.addEmo ? catPrompt('emo') || addInput('emo', 'Ton mot…') : '<div class="ptiles">' + [...base, ...extra].sort((a, b) => b[1] - a[1]).map(([w, v]) => `<button class="ptile coussin sq${onCls(ci.emotions.includes(w))}" onclick="toggleEmotion(${J(w)})"><i class="emodot" style="background:${moodColor(v)}"></i><span>${esc(w)}</span></button>`).join('') + '</div>'; }
   if (f === 'baro') body = '<div class="ptiles">' + BARO.map(([w, v]) => `<button class="ptile coussin sq${onCls(ci.word === w)}" onclick="pickMood(${J(w)},${v})">${WX_ICO[w] || ''}<span>${esc(w)}</span></button>`).join('') + '</div>';
   if (f === 'grid') body = '<div class="ptiles">' + GRID.map((row) => row.map(([w, v, en]) => `<button class="ptile coussin sq${onCls(ci.word === w)}" onclick="pickGrid(${J(w)},${v},${en})">${GRID_ICO[w] || ''}<span>${esc(w)}</span></button>`).join('')).join('') + '</div>';
-  if (f === 'faces' && bare) { const k = ci.mood == null ? 2 : [1, 2, 4, 5, 6].indexOf(ci.mood); body = `<div class="sl-tilmo"><input type="range" min="0" max="4" step="1" value="${k < 0 ? 2 : k}" oninput="slideFace(this.value)" aria-label="Humeur"><div class="ticks">${'<i></i>'.repeat(5)}</div><div class="ends"><span>Très dur</span><span>Très bien</span></div></div>`; }
-  else if (f === 'faces') body = '<div class="avfaces">' + [[1, 0], [2, 3], [4, 4], [5, 6], [6, 7]].map(([v, a]) => `<button class="avface${onCls(ci.mood === v)}" aria-label="${esc(WORDS[v - 1])}" onclick="pickMood(${J(WORDS[v - 1])},${v})">${avatarHTML(56, null, a)}</button>`).join('') + '</div>' + (bare ? '' : '<div class="bigword" style="font-size:18px;margin-top:10px">' + (ci.mood ? esc(WORDS[ci.mood - 1]) : 'Touche celui qui te ressemble') + '</div>');
-  if (f === 'duel') body = '<div class="mute small">Place-toi entre les deux, plus ou moins près de chaque mot.</div>' + DUELS.map(([a, b], i) => `<div class="nuance"><span class="nl">${esc(a)}</span><div class="nd">${[0, 1, 2, 3, 4].map((k) => `<button class="nk n${k}${ci.duel[i] === k ? ' on' : ''}" aria-label="${esc(duelTxt(a, b, k))}" onclick="pickDuel(${i},${k})"></button>`).join('')}</div><span class="nr">${esc(b)}</span></div><div class="nsel small">${ci.duel[i] != null ? esc(duelTxt(a, b, ci.duel[i])) : '&nbsp;'}</div>`).join('');
-  if (bare) return body.replace(/<div class="(?:mute small|gridlbl small mute)">(?:(?!<\/div>).)*<\/div>/g, (m) => m.includes('gridlbl') ? m : '');
-  return `<div class="card"><div class="label"><span>${ci.kind === 'morning' ? 'Ton humeur au réveil' : 'Ton humeur globale'}</span><span>${FMT_NAMES[f]}</span></div>${body}</div>`;
+  return body;
 }
 
-function scale(key, title, lo, hi) {
-  const v = ci[key]; const st = ci.scaleStyle; let body = '';
-  if (st === 'chips') body = '<div class="nums">' + [1, 2, 3, 4, 5, 6].map((n) => `<button class="chip${onCls(v === n)}" onclick="setScale(${J(key)},${n})">${n}</button>`).join('') + `</div><div class="ends small mute"><span>${esc(lo)}</span><span>${esc(hi)}</span></div>`;
-  if (st === 'slider') body = `<div class="bigword" id="sw-${key}" style="font-size:18px">${v ? esc(LEVELS[v - 1]) : 'Glisse le curseur'}</div><input type="range" min="1" max="6" step="1" value="${v || 3}" oninput="slideScale(${J(key)},this.value)" aria-label="${esc(title)}"><div class="ends small mute"><span>${esc(lo)}</span><span>${esc(hi)}</span></div>`;
-  if (st === 'tiles') body = '<div class="grid3">' + LEVELS.map((l, i) => `<button class="tile${onCls(v === i + 1)}" onclick="setScale(${J(key)},${i + 1})">${esc(l)}</button>`).join('') + '</div>' + `<div class="ends small mute"><span>pas du tout = ${esc(lo)}</span><span></span></div>`;
-  return `<div class="card"><div class="label"><span>${esc(title)}</span><span></span></div>${body}</div>`;
-}
 function multi(key, list, extra) { return '<div class="chips">' + list.map((l) => `<button class="chip${onCls(ci[key].includes(l))}" onclick="toggleMulti(${J(key)},${J(l)})">${key === 'tags' && db.tagMeta[l] ? vdot(db.tagMeta[l]) : ''}${esc(l)}</button>`).join('') + '</div>' + (extra || ''); }
 function single(key, list) { return '<div class="chips">' + list.map(([l, v]) => `<button class="chip${onCls(ci[key] === v)}" onclick="setSingle(${J(key)},${J(v)})">${esc(l)}</button>`).join('') + '</div>'; }
 function addInput(id, ph) { return `<div class="row"><label class="sr" for="in-${id}">${esc(ph)}</label><input type="text" class="dash" id="in-${id}" placeholder="${esc(ph)}" enterkeyhint="done" onkeydown="if(event.key==='Enter')addCustom('${id}')"><button class="chip" onclick="addCustom('${id}')">Ajouter</button></div>`; }
-
-function stepBlock(s) {
-  if (s === 'mood') return moodBlock();
-  if (s === 'night') return `<div class="card"><div class="label"><span>Ta nuit</span><span></span></div>${single('sleep', SLEEP)}</div><div class="card"><div class="label"><span>Rêves</span><span>facultatif</span></div>${single('dream', DREAM)}</div>`;
-  if (s === 'energy') {
-    const pct = ci.energyPct != null ? ci.energyPct : ci.energy ? (ci.energy - 1) / 5 : 0;
-    return `<div class="card"><div class="label"><span>Ton énergie</span><span>tourne la roue</span></div>
-      <div class="dialw" onpointerdown="dialStart(event)" onpointermove="dialMove(event)" onpointerup="dialEnd(event)" onpointercancel="dialEnd(event)" onkeydown="dialKey(event)"><svg id="dial" viewBox="0 0 220 220" width="220" height="220" role="slider" aria-label="Ton énergie" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct * 100)}" tabindex="0">
-        <circle cx="110" cy="110" r="88" fill="none" stroke="rgba(43,37,64,.08)" stroke-width="20"/>
-        <circle id="dial-arc" cx="110" cy="110" r="88" fill="none" stroke="${energyColor(pct)}" stroke-width="20" stroke-linecap="round" transform="rotate(-90 110 110)" stroke-dasharray="${(2 * Math.PI * 88).toFixed(1)}" stroke-dashoffset="${(2 * Math.PI * 88 * (1 - pct)).toFixed(1)}"/>
-        <circle id="dial-knob" cx="${110 + 88 * Math.sin(2 * Math.PI * pct)}" cy="${110 - 88 * Math.cos(2 * Math.PI * pct)}" r="14" fill="#fff" stroke="rgba(43,37,64,.15)"/>
-        <path id="dial-bolt" d="M118 62 L86 118 H108 L100 158 L136 98 H113 Z" fill="${energyColor(pct)}" stroke="#2b2540" stroke-width="3" stroke-linejoin="round"/>
-      </svg></div>
-      <div class="bigword" id="dial-txt" style="font-size:20px">${ci.energy ? esc(ENERGY[ci.energy - 1]) : 'Tourne pour charger ta batterie'}</div></div>`;
-  }
-  if (s === 'energy_old') {
-    const v = ci.energy; let body;
-    if (ci.scaleStyle === 'slider') body = `<div class="bigword" id="sw-energy" style="font-size:20px">${v ? esc(ENERGY[v - 1]) : 'Glisse le curseur'}</div><input type="range" min="1" max="6" step="1" value="${v || 3}" oninput="slideScale('energy',this.value)" aria-label="Ton énergie"><div class="ends small mute"><span>à plat</span><span>pile électrique</span></div>`;
-    else if (ci.scaleStyle === 'tiles') body = '<div class="grid3">' + ENERGY.map((l, i) => `<button class="tile${onCls(v === i + 1)}" onclick="setScale('energy',${i + 1})">${esc(l)}</button>`).join('') + '</div>';
-    else body = '<div class="stack">' + ENERGY.map((l, i) => i).reverse().map((i) => `<button class="chip${onCls(v === i + 1)}" onclick="setScale('energy',${i + 1})">${esc(ENERGY[i])}</button>`).join('') + '</div>';
-    return `<div class="card"><div class="label"><span>Ton énergie</span><span></span></div>${body}</div>`;
-  }
-  if (s === 'emotions') return '<div class="card"><div class="label"><span>Les humeurs de ta journée</span><span>plusieurs possibles</span></div><div class="chips">' +
-    [...EMOTIONS, ...db.customTags.filter((t) => t.startsWith('~')).map((t) => [t.slice(1), db.tagMeta[t.slice(1)] || 3])].map(([w, v]) => `<button class="chip${onCls(ci.emotions.includes(w))}" onclick="toggleEmotion(${J(w)})">${vdot(v)}${esc(w)}</button>`).join('') + '</div>' + addInput('emo', '+ Autre humeur…') + catPrompt('emo') + '</div>';
-  if (s === 'tension') return scale('tension', 'Tension, angoisse', 'zen', 'au bord de l\u2019explosion');
-  if (s === 'irrit') return scale('irrit', 'Irritabilité', 'patience d\u2019ange', 'tout m\u2019agace');
-  if (s === 'period') {
-    const ask = !isPeriod(ci.date);
-    let h = '';
-    if (ask) h += `<div class="card"><div class="label"><span>Tes règles sont là ?</span><span></span></div><div class="chips"><button class="chip${onCls(ci.periodAns === true)}" onclick="setSingle('periodAns',true)">oui</button><button class="chip${onCls(ci.periodAns === false)}" onclick="setSingle('periodAns',false)">pas encore</button></div></div>`;
-    if (ci.periodAns) h += `<div class="card"><div class="label"><span>${DROP} Flux</span><span></span></div>${single('pflow', FLOW)}</div><div class="card"><div class="label"><span>Douleurs de règles</span><span></span></div>${single('ppain', PAIN)}</div>`;
-    return h;
-  }
-  if (s === 'body') return `<div class="card"><div class="label"><span>Ton corps aujourd'hui</span><span>plusieurs possibles</span></div>${multi('body', BODY)}</div>`;
-  if (s === 'rotating') { const r = ROTATING.find((x) => x[0] === ci.rot); return scale('rotVal', r[1], r[2], r[3]).replace('<span></span></div>', '<span>question du jour</span></div>'); }
-  if (s === 'day') return '<div class="card">' + dayTags() + '</div><div class="card">' + dayFood() + '</div>';
-}
 
 // Journée : deux sections, pas plus. Les mots perso passent devant, le reste se retrouve derrière « + Autre »
 const withOn = (list, on) => [...new Set([...list, ...on])];
 function dayTags() {
   const mine = db.customTags.filter((t) => !t.startsWith('~')), top = withOn([...mine.slice(-2), ...TAGS].slice(0, 9), ci.tags);
   const all = withOn([...TAGS, ...mine], ci.tags);
-  return '<div class="ci-sub">Ce qui a marqué ta journée</div>' + (ci.moreTag ? multi('tags', all) + addInput('tag', 'Ton mot…') + catPrompt('tag') + '<button class="skip" onclick="ci.moreTag=false;render()">Moins de choix</button>'
+  return '<div class="ci-sub">Ce qui a marqué ta journée</div>' + (ci.moreTag ? multi('tags', all) + (catPrompt('tag') || addInput('tag', 'Ton mot…')) + '<button class="skip" onclick="ci.moreTag=false;render()">Moins de choix</button>'
     : multi('tags', top).replace(/<\/div>$/, '<button class="chip plus" onclick="ci.moreTag=true;render()">+ Autre</button></div>'));
 }
 function dayFood() {
@@ -1184,21 +1128,8 @@ const BODY_ICO = () => ({
 });
 
 function checkin() {
-  const ss = steps(); const stepped = db.settings.mode === 'steps'; const last = ss.length - 1;
-  if (ci.step > last) ci.step = last;
-  if (stepped) return checkinStep(ss, last);
-  const shown = stepped ? [ss[ci.step]] : ss;
-  const today = moment().date;
-  const dayName = ci.date === today ? '' : ci.date === addDays(today, -1) ? ' d\u2019hier' : ' de ' + parse(ci.date).toLocaleDateString('fr-FR', { weekday: 'long' });
-  const title = ci.kind === 'morning' ? 'Comment tu te réveilles' + (ci.date === today ? '' : ' (' + dayName.trim() + ')') + ' ?' : 'Comment était ta journée' + dayName + ' ?';
-  const optional = ['emotions', 'day', 'body'].includes(ss[ci.step]);
-  return `
-  <div class="top"><button class="link" onclick="navBack=true;ciBack()">Retour</button></div>
-  <h2>${esc(title).replace(' ?', '\u00a0?')}</h2>
-  ${stepped ? '<div class="dots">' + ss.map((k, i) => '<i class="' + (i <= ci.step ? 'on' : '') + '"></i>').join('') + '<span class="mute small" style="margin-left:6px">' + (ci.step + 1) + ' sur ' + ss.length + '</span></div>' : ''}
-  ${shown.map(stepBlock).join('')}
-  ${stepped && ci.step < last ? '<button class="btn primary" onclick="ciNext()">Suivant</button>' + (optional ? '<button class="skip" onclick="ciNext()">Passer</button>' : '') : ''}
-  ${!stepped || ci.step === last ? '<button class="btn primary" onclick="ciFinish()">C\u2019est noté</button>' : ''}`;
+  const ss = steps(), last = ss.length - 1; if (ci.step > last) ci.step = last;
+  return checkinStep(ss, last);
 }
 
 // ---------- Check-in pas à pas : un écran centré, un héros qui réagit, l'action sous le pouce ----------
@@ -1232,7 +1163,20 @@ const DREAM_ICO = {
   cauchemars: ICO('<path d="M5 21V11a7 7 0 0 1 14 0v10l-2.4-1.8L14.3 21 12 19.2 9.7 21l-2.3-1.8z"/><path d="M9.5 11h.01M14.5 11h.01" stroke-width="2.4"/><path d="M10.5 14.5c.9-.7 2.1-.7 3 0"/>')
 };
 const animOfMood = (v) => v == null ? 4 : [0, 0, 3, 4, 5, 6, 7][Math.max(1, Math.min(6, Math.round(v)))];
-const animOfSleep = (v) => v == null ? 4 : v <= 2 ? 2 : v <= 3.5 ? 3 : v <= 4 ? 4 : v <= 5 ? 6 : 7;
+const animOfSleep = (v) => v == null ? 4 : v <= 2 ? 2 : v <= 2.5 ? 12 : v <= 3.5 ? 3 : v <= 4 ? 5 : v <= 5 ? 6 : 16;
+// chaque mot a sa réaction : l'avatar répond au dernier choix touché
+const WORD_AV = {
+  'joyeuse': 7, 'pétillante': 8, 'fière': 17, 'reconnaissante': 6, 'sereine': 6, 'motivée': 8, 'légère': 16, 'amoureuse': 13, 'neutre': 4, 'calme': 6, 'pensive': 11, 'nostalgique': 3, 'ailleurs': 11, 'fatiguée': 2,
+  'tendue': 10, 'stressée': 15, 'irritable': 1, 'anxieuse': 10, 'à fleur de peau': 0, 'débordée': 15, 'frustrée': 1, 'seule': 3, 'triste': 0, 'en mode serpillière': 2, 'sous ma couette mentale': 0,
+  'sous pression': 15, 'speed': 9, 'agacée': 1, 'bien': 5, 'vidée': 2, 'calme plat': 3,
+  'rien de spécial': 5, 'ballonnée': 14, 'seins sensibles': 10, 'crampes': 12, 'mal de dos': 3, 'mal de tête': 15, 'fringales': 17, 'peau qui tire': 11, 'jambes lourdes': 2,
+  'bonne nouvelle': 9, 'fou rire': 7, 'sport': 8, 'balade': 6, 'temps pour moi': 16, 'vu des amis': 17, 'dispute': 1, 'stress boulot': 15, 'larmes': 0,
+  'bien mangé': 6, 'grignotage': 17, 'sucre': 7, 'dîner lourd': 12, 'alcool': 14, 'repas sauté': 3
+};
+const lastAv = (list, def) => { const w = list.includes(ci.last) ? ci.last : list[list.length - 1]; return w == null ? def : WORD_AV[w] != null ? WORD_AV[w] : animOfMood(db.tagMeta[w]); };
+const DREAM_AV = { aucun: 4, oublies: 11, beaux: 13, bizarres: 9, recurrent: 3, cauchemars: 10 };
+// question du jour : une réaction de « pas du tout » à « à fond » pour chacune
+const ROT_AV = { focus: [11, 3, 4, 5, 6, 8], social: [2, 3, 4, 5, 17, 7], sensitive: [6, 5, 4, 14, 10, 0], confidence: [14, 3, 4, 5, 17, 8], patience: [1, 12, 4, 5, 6, 16], libido: [2, 3, 4, 14, 17, 13], productivity: [2, 3, 4, 5, 7, 8], hunger: [12, 3, 4, 5, 17, 9] };
 const animOfEnergy = (p) => p == null ? 4 : p < 0.2 ? 2 : p < 0.45 ? 3 : p < 0.65 ? 4 : p < 0.85 ? 5 : 8;
 const ENERGY_DESC = ['Le corps demande du repos, vas-y tout doux.', 'Peu de réserve ce matin, garde de la marge.', 'Juste assez pour avancer, sans forcer.', 'Une énergie correcte pour ta journée.', 'De quoi faire de belles choses aujourd’hui.', 'Batterie à fond, profite de l’élan.'];
 const DREAM_VAL = { aucun: 3.5, oublies: 3.5, beaux: 6, bizarres: 2, recurrent: 2.6, cauchemars: 1 };
@@ -1366,17 +1310,30 @@ function askBar(s) {
 }
 const cap1 = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 function sleepLabel(v) { const x = SLEEP.find((s) => s[1] === v); return x ? x[0] : SLEEP_OLD[v] || ''; }
+// Une seule taille d'avatar sur tous les écrans du check : la plus grande qui laisse la place à 9 cases et un peu d'air
+let SAFE = null;
+function roomy() { // hauteur libre sous le titre, encoche et barre du bas déduites
+  if (SAFE == null) { const d = document.createElement('div'); d.style.cssText = 'position:fixed;visibility:hidden;height:calc(env(safe-area-inset-top) + env(safe-area-inset-bottom))'; document.body.appendChild(d); SAFE = d.offsetHeight; d.remove(); }
+  return innerHeight - SAFE - (innerHeight <= 700 ? 216 : 254);
+}
+const avSize = () => Math.round(Math.max(84, Math.min(150, roomy() * 0.285)));
+const tileW = () => Math.round(Math.max(210, roomy() - avSize() - 60));
 function heroAv(size, idx) { return '<span class="ci-av" id="ci-av" data-i="' + idx + '">' + avatarHTML(size, null, idx).replace('class="avatar"', 'class="avatar nobg"') + '</span>'; }
 // état « vivant » de l'étape : couleur du fond, expression de l'avatar, mot qualifiant
 function ciState() {
   const s = steps()[ci.step];
   if (s === 'night') return { col: ci.sleep != null ? sleepCol(ci.sleep) : null, av: animOfSleep(ci.sleep), pill: ci.sleep != null ? sleepLabel(ci.sleep) : '' };
-  if (s === 'charge') return { col: ci.charge != null ? moodColor(7 - ci.charge) : null, av: ci.charge == null ? 4 : [6, 5, 4, 3, 1, 2][ci.charge - 1], pill: '' };
-  if (s === 'dreams') return { col: ci.dream ? moodColor(DREAM_VAL[ci.dream] || 3.5) : ci.sleep != null ? sleepCol(ci.sleep) : null, av: ci.dream === 'cauchemars' ? 1 : ci.dream === 'beaux' ? 6 : animOfSleep(ci.sleep), pill: '' };
+  if (s === 'charge') return { col: ci.charge != null ? moodColor(7 - ci.charge) : null, av: 4, pill: '' };
+  if (s === 'dreams') return { col: ci.dream ? moodColor(DREAM_VAL[ci.dream] || 3.5) : ci.sleep != null ? sleepCol(ci.sleep) : null, av: ci.dream ? DREAM_AV[ci.dream] : 4, pill: '' };
   if (s === 'energy') return { col: ci.energyPct != null ? energyColor(ci.energyPct) : null, av: animOfEnergy(ci.energyPct), pill: ci.energy ? ENERGY[ci.energy - 1] : '' };
-  if (s === 'tension' || s === 'irrit' || s === 'rotating') { const a = askOf(s), v = ci[a.key]; return { col: v ? askCol(a, v) : null, av: v ? (s === 'rotating' ? animOfMood(a.good ? v : 7 - v) : [6, 5, 4, 3, 1, 1][v - 1]) : 4, pill: '' }; }
+  if (s === 'tension' || s === 'irrit' || s === 'rotating') { const a = askOf(s), v = ci[a.key]; return { col: v ? askCol(a, v) : null, av: v ? (s === 'rotating' ? ROT_AV[ci.rot] : s === 'tension' ? [16, 5, 4, 11, 10, 15] : [6, 5, 4, 3, 12, 1])[v - 1] : 4, pill: '' }; }
   if (s === 'recap') { const t = recapTone(); return { col: moodColor(t), av: animOfMood(t), pill: '' }; }
-  return { col: ci.mood != null ? moodColor(ci.mood) : null, av: animOfMood(ci.mood), pill: ci.mood != null ? (ci.word && ci.fmt !== 'cloud' && ci.fmt !== 'duel' ? ci.word : WORDS[Math.max(1, Math.min(6, Math.round(ci.mood))) - 1]) : '' };
+  if (s === 'period' || s === 'body' || s === 'day') { // le fond garde l'humeur, l'avatar réagit au dernier choix
+    const av = s === 'body' ? lastAv(ci.body, 4) : s === 'day' ? lastAv([...ci.tags, ...ci.food], 5) : ci.periodAns === false ? 16 : !ci.periodAns ? 11 : ci.ppain != null ? [5, 3, 12, 0][ci.ppain] : ci.pflow >= 4 ? 10 : 4;
+    return { col: ci.mood != null ? moodColor(ci.mood) : null, av, pill: '' };
+  }
+  const mav = ci.fmt === 'cloud' ? lastAv(ci.emotions, 4) : WORD_AV[ci.word] != null && ci.fmt === 'grid' ? WORD_AV[ci.word] : animOfMood(ci.mood);
+  return { col: ci.mood != null ? moodColor(ci.mood) : null, av: mav, pill: ci.mood != null ? (ci.word && ci.fmt !== 'cloud' ? ci.word : WORDS[Math.max(1, Math.min(6, Math.round(ci.mood))) - 1]) : '' };
 }
 // version plus soutenue d'une couleur : même teinte, un peu plus vive et un peu plus foncée (sans virer au kaki)
 function deepen(col, dl, ds) {
@@ -1393,9 +1350,9 @@ function ciFit() {
   const h = document.querySelector('#app .ci-hero'), f = h && h.firstElementChild; if (!f) return; f.style.transform = '';
   const k = Math.min(1, h.clientHeight / Math.max(1, f.offsetHeight)); f.style.transform = k < 1 ? 'scale(' + k.toFixed(3) + ')' : '';
 }
-addEventListener('resize', () => { if (ui.screen === 'checkin') ciFit(); });
+addEventListener('resize', () => { SAFE = null; if (ui.screen === 'checkin' && !/^(INPUT)$/.test((document.activeElement || {}).tagName || '')) render(); });
 function ciLive() {
-  if (ui.screen !== 'checkin' || db.settings.mode !== 'steps') return;
+  if (ui.screen !== 'checkin') return;
   const st = ciState(); setTint(st.col);
   const p = document.getElementById('ci-pill'); if (p && st.pill !== undefined) { p.textContent = st.pill || p.dataset.hint || ''; p.classList.toggle('hint', !st.pill); }
   const gt = document.getElementById('g-t'); if (gt && ci.energy && steps()[ci.step] === 'energy') { gt.textContent = cap1(ENERGY[ci.energy - 1]); document.getElementById('g-d').textContent = ENERGY_DESC[ci.energy - 1]; }
@@ -1423,7 +1380,7 @@ function gaugeSVG(v, col, label) {
 const dialStep = () => steps()[ci.step] === 'rotating' ? 'rotating' : 'energy';
 const dialVal = () => dialStep() === 'rotating' ? ci.rotVal : ci.energy;
 const dialCol = (v) => v == null ? '#c9bff5' : dialStep() === 'rotating' ? askCol(askOf('rotating'), v) : energyColor((v - 1) / 5);
-function gaugeHero(label, av) { const v = dialVal(); return `<div class="gauge dialw" onpointerdown="dialStart(event)" onpointermove="dialMove(event)" onpointerup="dialEnd(event)" onpointercancel="dialEnd(event)" onkeydown="dialKey(event)">${gaugeSVG(v, dialCol(v), label)}<span class="gav">${heroAv(130, av)}</span></div>`; }
+function gaugeHero(label, av) { const v = dialVal(); return `<div class="gauge dialw" onpointerdown="dialStart(event)" onpointermove="dialMove(event)" onpointerup="dialEnd(event)" onpointercancel="dialEnd(event)" onkeydown="dialKey(event)">${gaugeSVG(v, dialCol(v), label)}<span class="gav">${heroAv(avSize(), av)}</span></div>`; }
 function dialSnap(v) {
   if (dialVal() !== v) {
     if (dialStep() === 'rotating') askSet('rotating', v); else { ci.energy = v; ci.energyPct = (v - 1) / 5; haptic(); snd('tick'); }
@@ -1442,15 +1399,15 @@ function checkinStep(ss, last) {
   if (s === 'mood') {
     eye = M ? 'Réveil' + (dayName ? ' · ' + dayName : '') : 'Ta journée' + (dayName ? ' · ' + dayName : '');
     q = M ? 'Comment tu te réveilles ?' : 'Comment était ta journée ?';
-    hero = heroAv(ci.fmt === 'cloud' || ci.fmt === 'grid' || ci.fmt === 'duel' ? 104 : 140, st.av);
-    hint = { slider: '', faces: '', baro: 'Ta météo intérieure', cloud: 'Touche tous les mots qui te parlent', grid: 'En haut, pleine d’énergie ; en bas, à plat', duel: 'Place-toi entre les deux' }[ci.fmt] || '';
+    hero = heroAv(avSize(), st.av);
+    hint = { slider: '', baro: 'Ta météo intérieure', cloud: 'Touche tous les mots qui te parlent', grid: 'En haut, pleine d’énergie ; en bas, à plat' }[ci.fmt] || '';
     ctl = moodBlock(true);
   } else if (s === 'night') {
-    eye = 'Nuit'; q = 'Et ta nuit, alors ?'; hero = heroAv(104, st.av); hint = 'Comment tu as dormi ?';
+    eye = 'Nuit'; q = 'Et ta nuit, alors ?'; hero = heroAv(avSize(), st.av); hint = 'Comment tu as dormi ?';
     ctl = '<div class="vlist">' + SLEEP.map(([l, v]) => `<button class="vitem${onCls(ci.sleep === v)}" onclick="setSingle('sleep',${v})">${esc(l)}</button>`).join('') + '</div>';
   } else if (s === 'dreams') {
-    eye = 'Nuit'; q = 'Des rêves cette nuit ?'; hero = heroAv(96, st.av);
-    ctl = '<div class="ptiles" style="--n:2;width:min(236px,calc((100dvh - 335px) * .62));gap:10px">' + DREAM.map(([l, v]) => `<button class="ptile coussin dtile${onCls(ci.dream === v)}" onclick="setSingle('dream',${J(v)})">${DREAM_ICO[v] || ''}<span>${esc(l.replace('rêves mais pas de souvenir', 'oubliés').replace('pas de rêve', 'aucun').replace('beaux rêves', 'beaux rêves').replace('rêves bizarres', 'bizarres'))}</span></button>`).join('') + '</div>';
+    eye = 'Nuit'; q = 'Des rêves cette nuit ?'; hero = heroAv(avSize(), st.av);
+    ctl = '<div class="ptiles" style="--n:2;width:calc((var(--tw) - 16px) * .667 + 8px)">' + DREAM.map(([l, v]) => `<button class="ptile coussin dtile${onCls(ci.dream === v)}" onclick="setSingle('dream',${J(v)})">${DREAM_ICO[v] || ''}<span>${esc(l.replace('rêves mais pas de souvenir', 'oubliés').replace('pas de rêve', 'aucun').replace('beaux rêves', 'beaux rêves').replace('rêves bizarres', 'bizarres'))}</span></button>`).join('') + '</div>';
   } else if (s === 'energy') {
     eye = 'Énergie'; q = M ? 'Ta batterie ce matin ?' : 'Ta batterie ce soir ?'; hint = 'Fais glisser le long de la jauge';
     hero = gaugeHero('Ton énergie', st.av);
@@ -1464,37 +1421,38 @@ function checkinStep(ss, last) {
   } else if (s === 'recap') {
     const t = recapTone();
     eye = 'Ce matin'; q = t <= 2.3 ? 'Un réveil tout en douceur' : t <= 3.6 ? 'Un matin à ton rythme' : t <= 4.8 ? 'Un bon petit matin' : 'Un réveil plein d’élan';
-    hero = heroAv(140, st.av);
-    const mw = ci.mood != null ? (ci.fmt === 'cloud' || ci.fmt === 'duel' ? WORDS[Math.round(ci.mood) - 1] : ci.word || WORDS[Math.round(ci.mood) - 1]) : '–';
+    hero = heroAv(avSize(), st.av);
+    const mw = ci.mood != null ? (ci.fmt === 'cloud' ? WORDS[Math.round(ci.mood) - 1] : ci.word || WORDS[Math.round(ci.mood) - 1]) : '–';
     const row = (k, v, c) => `<div class="rrow"><span>${k}</span><b class="rtag" style="background:${c}">${esc(v)}</b></div>`;
     ctl = '<div class="rlist">' + row('Humeur', mw, ci.mood != null ? pastel(moodColor(ci.mood)) : '#eee') + row('Nuit', ci.sleep != null ? sleepLabel(ci.sleep) : '–', ci.sleep != null ? pastel(sleepCol(ci.sleep)) : '#eee') + (ci.charge ? row('Charge', CHARGE[ci.charge - 1], pastel(moodColor(7 - ci.charge))) : '') + (ci.dream && ci.dream !== 'aucun' ? row('Rêves', (DREAM.find((d) => d[1] === ci.dream) || [''])[0], pastel(moodColor(DREAM_VAL[ci.dream] || 3.5))) : '') + row('Énergie', ci.energy ? ENERGY[ci.energy - 1] : '–', ci.energyPct != null ? pastel(energyColor(ci.energyPct)) : '#eee') + `</div><div class="ci-day">${esc(recapDay())}</div>`;
   } else {
     const d = dayName ? ' · ' + dayName : '';
     if (s === 'tension' || s === 'irrit' || s === 'rotating') {
       const a = askOf(s); eye = a.eye + d; q = a.q;
-      hero = s === 'rotating' ? gaugeHero(a.q, st.av) : heroAv(140, st.av);
+      hero = s === 'rotating' ? gaugeHero(a.q, st.av) : heroAv(avSize(), st.av);
       ctl = `<div class="gword"><h3 id="g-t">${esc(askWord(a, ci[a.key]))}</h3><p>${esc(a.ctx)}</p></div>` + (s === 'rotating' ? '' : askBar(s));
     } else if (s === 'period') {
       const ask = !isPeriod(ci.date), sec = (t, h) => `<div class="ci-sub">${t}</div>${h}`;
-      eye = 'Règles' + d; q = ask && !ci.periodAns ? 'Tes règles sont là ?' : 'Comment sont tes règles ?'; hero = heroAv(104, st.av);
+      eye = 'Règles' + d; q = ask && !ci.periodAns ? 'Tes règles sont là ?' : 'Comment sont tes règles ?'; hero = heroAv(avSize(), st.av);
       ctl = (ask ? `<div class="chips two"><button class="chip${onCls(ci.periodAns === true)}" onclick="setSingle('periodAns',true)">Oui</button><button class="chip${onCls(ci.periodAns === false)}" onclick="setSingle('periodAns',false)">Pas encore</button></div>` : '') +
         (ci.periodAns ? sec('Flux', single('pflow', FLOW)) + sec('Douleurs', single('ppain', PAIN)) : '');
     } else if (s === 'body') {
-      const I = BODY_ICO(); eye = 'Corps' + d; q = 'Et ton corps, il dit quoi ?'; hero = heroAv(104, st.av);
+      const I = BODY_ICO(); eye = 'Corps' + d; q = 'Et ton corps, il dit quoi ?'; hero = heroAv(avSize(), st.av);
       ctl = '<div class="ptiles">' + withOn(BODY, ci.body).map((l) => `<button class="ptile coussin sq${onCls(ci.body.includes(l))}" onclick="toggleMulti('body',${J(l)})">${I[l] || ''}<span>${esc(l)}</span></button>`).join('') + '</div>';
-    } else { eye = 'Ta journée' + d; q = 'Et à part ça ?'; hero = ci.moreTag ? '' : heroAv(84, st.av); ctl = dayTags() + (ci.moreTag ? '' : dayFood()); }
+    } else { eye = 'Ta journée' + d; q = 'Et à part ça ?'; hero = heroAv(avSize(), st.av); ctl = dayTags() + (ci.moreTag ? '' : dayFood()); }
   }
   const optional = ['body', 'dreams'].includes(s) && ci.step < last;
   const showPill = ['mood', 'night'].includes(s);
+  const more = s === 'mood' && ci.fmt === 'cloud';
   const chev = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
   const cross = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   const arrow = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-  return `<div class="ci">
+  return `<div class="ci" style="--tw:${tileW()}px">
   <div class="ci-top"><button class="ci-ic" aria-label="Retour" onclick="navBack=true;ciBack()">${chev}</button><div class="pbar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i data-w="${pct}" style="width:${prevPct}%"></i></div><button class="ci-ic" aria-label="Fermer" onclick="navBack=true;go('home')">${cross}</button></div>
   ${eye ? '<div class="ci-eye">' + esc(eye) + '</div>' : ''}${q ? '<h2 class="ci-q">' + esc(q).replace(' ?', '\u00a0?') + '</h2>' : ''}
   <div class="ci-hero${hero ? '' : ' none'}"><div class="ci-fit">${hero}${showPill ? `<div class="ci-pill${st.pill ? '' : ' hint'}" id="ci-pill" data-hint="${esc(hint)}">${esc(st.pill || hint)}</div>` : ''}</div></div>
   ${ctl ? '<div class="ci-ctl">' + ctl + '</div>' : ''}
-  <div class="ci-bot">${optional ? '<button class="skip" onclick="ciNext()">Passer</button>' : '<span></span>'}${ci.step === last ? `<button class="ci-go wide" onclick="ciFinish()">C’est noté ${ICO('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 22).replace('stroke-width="1.6"', 'stroke-width="2.2"')}</button>` : `<button class="ci-go" aria-label="Suivant" onclick="ciNext()">${arrow}</button>`}</div>
+  <div class="ci-bot">${optional ? '<button class="skip" onclick="ciNext()">Passer</button>' : more ? '<button class="skip" onclick="ci.addEmo=!ci.addEmo;ci.pendingCat=null;render()">' + (ci.addEmo ? 'Retour aux mots' : '+ Un autre mot') + '</button>' : '<span></span>'}${ci.step === last ? `<button class="ci-go wide" onclick="ciFinish()">C’est noté ${ICO('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 22).replace('stroke-width="1.6"', 'stroke-width="2.2"')}</button>` : `<button class="ci-go" aria-label="Suivant" onclick="ciNext()">${arrow}</button>`}</div>
   </div>`;
 }
 
@@ -1526,67 +1484,38 @@ document.addEventListener('click', (e) => {
 }, true);
 
 // ---------- Roue d'énergie : rouge (à plat) → vert (chargée) ----------
-function energyColor(p) { return moodColor(1 + 5 * Math.max(0, Math.min(1, p)));
-  const st = [[0, [255, 107, 107]], [0.35, [255, 170, 102]], [0.6, [255, 214, 102]], [1, [76, 201, 138]]];
-  for (let i = 1; i < st.length; i++) if (p <= st[i][0]) { const [a, ca] = st[i - 1], [b, cb] = st[i]; const k = (p - a) / (b - a); return 'rgb(' + ca.map((x, j) => Math.round(x + (cb[j] - x) * k)).join(',') + ')'; }
-  return 'rgb(76,201,138)';
-}
+function energyColor(p) { return moodColor(1 + 5 * Math.max(0, Math.min(1, p))); }
 let dialOn = false;
 function dialPct(ev) {
   const r = document.getElementById('dial').getBoundingClientRect(); const sc = r.width / 250;
   const x = ev.clientX - r.left - 125 * sc, y = ev.clientY - r.top - 115 * sc;
-  if (db.settings.mode !== 'steps') { let a = Math.atan2(x, -y) / (2 * Math.PI); if (a < 0) a += 1; return a; }
   let a = Math.atan2(y, x) * 180 / Math.PI; a = (a - 135 + 720) % 360;
   if (a > 270) a = a < 315 ? 270 : 0; return a / 270;
 }
+// aimanté : jamais entre deux crans
 function dialSet(p, drag) {
-  if (db.settings.mode === 'steps') { // aimanté : jamais entre deux crans
-    const cur = dialVal(), n = 1 + Math.round(Math.max(0, Math.min(1, p)) * 5);
-    if (drag && cur != null && Math.abs(n - cur) > 3) return; // pas de saut d'un bout à l'autre en passant par le bas
-    return dialSnap(n);
-  }
-  const prev = ci.energyPct == null ? 0 : ci.energyPct;
-  if (Math.abs(p - prev) > 0.5) p = prev > 0.5 ? 1 : 0; // pas de saut de 100 % à 0 % en passant par le haut
-  const was = ci.energy; ci.energyPct = Math.max(0, Math.min(1, p)); ci.energy = 1 + Math.round(ci.energyPct * 5);
-  if (was !== ci.energy) { haptic(); snd('tick'); }
-  const C = 2 * Math.PI * 88, col = energyColor(ci.energyPct);
-  const arc = document.getElementById('dial-arc'); arc.setAttribute('stroke-dashoffset', (C * (1 - ci.energyPct)).toFixed(1)); arc.setAttribute('stroke', col);
-  document.getElementById('dial-bolt').setAttribute('fill', col);
-  const k = document.getElementById('dial-knob'); k.setAttribute('cx', 110 + 88 * Math.sin(2 * Math.PI * ci.energyPct)); k.setAttribute('cy', 110 - 88 * Math.cos(2 * Math.PI * ci.energyPct));
-  document.getElementById('dial-txt').textContent = ENERGY[ci.energy - 1];
-  document.getElementById('dial').setAttribute('aria-valuenow', Math.round(ci.energyPct * 100));
+  const cur = dialVal(), n = 1 + Math.round(Math.max(0, Math.min(1, p)) * 5);
+  if (drag && cur != null && Math.abs(n - cur) > 3) return; // pas de saut d'un bout à l'autre en passant par le bas
+  dialSnap(n);
 }
 function dialStart(ev) { dialOn = true; try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (e) {} dialSet(dialPct(ev)); }
 function dialMove(ev) { if (dialOn) dialSet(dialPct(ev), true); }
 function dialEnd() { dialOn = false; }
-function dialKey(ev) { const d = ev.key === 'ArrowRight' || ev.key === 'ArrowUp' ? 0.2 : ev.key === 'ArrowLeft' || ev.key === 'ArrowDown' ? -0.2 : 0; if (!d) return; ev.preventDefault(); if (db.settings.mode === 'steps') return dialSnap(Math.max(1, Math.min(6, (dialVal() || 1) + Math.sign(d)))); if (ci.energyPct == null) ci.energyPct = 0; dialSet(ci.energyPct + d); }
+function dialKey(ev) { const d = ev.key === 'ArrowRight' || ev.key === 'ArrowUp' ? 0.2 : ev.key === 'ArrowLeft' || ev.key === 'ArrowDown' ? -0.2 : 0; if (!d) return; ev.preventDefault(); dialSnap(Math.max(1, Math.min(6, (dialVal() || 1) + Math.sign(d)))); }
 // règle universelle : un choix ne fait jamais avancer, seule la flèche passe à l'écran suivant
 function after() { render(); }
 function pickMood(w, v) { ci.word = w; ci.mood = v; after(); }
 function pickGrid(w, v, en) { ci.word = w; ci.mood = v; ci.energy = en; after(); }
-function duelTxt(a, b, k) { return ['très ' + a, 'plutôt ' + a, 'entre les deux', 'plutôt ' + b, 'très ' + b][k]; }
-function pickDuel(i, val) {
-  if (typeof ci.duel[i] === 'number' && ci.duel[i] > 4) ci.duel = {};
-  ci.duel[i] = val;
-  if (Object.keys(ci.duel).length === DUELS.length) {
-    const pos = Object.values(ci.duel).reduce((s, v) => s + (4 - v) / 4, 0) / DUELS.length;
-    ci.mood = Math.max(1, Math.min(6, Math.round(1 + pos * 5)));
-    ci.word = DUELS.map(([a, b], k) => duelTxt(a, b, ci.duel[k])).filter((w) => w !== 'entre les deux').join(', ') || 'entre les deux';
-  }
-  after();
-}
-function slideFace(k) { const v = [1, 2, 4, 5, 6][+k]; slideMood(v); }
 function slideMood(v) { const ch = ci.mood !== +v; ci.mood = +v; ci.word = WORDS[v - 1]; const w = document.getElementById('mw'); if (w) w.textContent = ci.word; if (ch) { haptic(); snd('tick'); } ciLive(); }
-function slideScale(k, v) { ci[k] = +v; const el = document.getElementById('sw-' + k); if (el) el.textContent = (k === 'energy' ? ENERGY : LEVELS)[v - 1]; }
-function setScale(k, v) { ci[k] = v; after(); }
 function setSingle(k, v) { ci[k] = ci[k] === v && k === 'dream' ? '' : v; after(); }
 function toggleMulti(k, v) {
-  let list = ci[k].includes(v) ? ci[k].filter((x) => x !== v) : [...ci[k], v];
+  ci.last = v; let list = ci[k].includes(v) ? ci[k].filter((x) => x !== v) : [...ci[k], v];
   if (k === 'body') list = v === 'rien de spécial' ? (list.includes(v) ? [v] : []) : list.filter((x) => x !== 'rien de spécial');
   ci[k] = list; render();
 }
 function emoValence(w) { const f = EMOTIONS.find((x) => x[0] === w); return f ? f[1] : db.tagMeta[w] || 3; }
 function toggleEmotion(w) {
+  if (w != null) ci.last = w;
   if (w != null) ci.emotions = ci.emotions.includes(w) ? ci.emotions.filter((x) => x !== w) : [...ci.emotions, w];
   if (ci.fmt === 'cloud') { ci.mood = ci.emotions.length ? Math.round(ci.emotions.reduce((a, x) => a + emoValence(x), 0) / ci.emotions.length * 10) / 10 : null; ci.word = ci.emotions.join(', '); }
   render();
@@ -1595,7 +1524,7 @@ function addCustom(id) {
   const el = document.getElementById('in-' + id); const k = el.value.trim(); if (!k) return;
   if (id === 'emo') { if (!db.customTags.includes('~' + k)) db.customTags.push('~' + k); toggleEmotion(k); }
   else { if (!db.customTags.includes(k) && !TAGS.includes(k)) db.customTags.push(k); if (!ci.tags.includes(k)) ci.tags.push(k); }
-  if (db.tagMeta[k] == null) ci.pendingCat = { id, k };
+  if (db.tagMeta[k] == null) ci.pendingCat = { id, k }; else ci.addEmo = false;
   save(); render();
 }
 // Catégoriser un mot perso en 1 toucher : positif / neutre / négatif
@@ -1604,14 +1533,13 @@ function catPrompt(id) {
   const k = ci.pendingCat.k;
   return `<div class="catq"><span class="small">« ${esc(k)} », c'est plutôt :</span><div class="chips"><button class="chip" onclick="setCat(5)">${vdot(5)}positif</button><button class="chip" onclick="setCat(3)">${vdot(3)}neutre</button><button class="chip" onclick="setCat(2)">${vdot(2)}négatif</button></div></div>`;
 }
-function setCat(v) { db.tagMeta[ci.pendingCat.k] = v; ci.pendingCat = null; if (ci.fmt === 'cloud') toggleEmotion(null); save(); render(); }
+function setCat(v) { db.tagMeta[ci.pendingCat.k] = v; ci.pendingCat = null; ci.addEmo = false; if (ci.fmt === 'cloud') toggleEmotion(null); save(); render(); }
 function coffee(d) { ci.coffee = Math.max(0, ci.coffee + d); render(); }
-function setMode(m) { db.settings.mode = m; save(); render(); }
 function ciNext() { ci.step = Math.min(steps().length - 1, ci.step + 1); render(); }
-function ciBack() { if (db.settings.mode === 'steps' && ci.step > 0) { ci.step--; render(); } else go('home'); }
+function ciBack() { if (ci.step > 0) { ci.step--; render(); } else go('home'); }
 function ciFinish() {
   const before = totalCheckins(); const e = entry(ci.date); const kind = ci.kind; const today = moment().date;
-  const rec = { t: new Date().toISOString(), late: ci.date !== today, fmt: ci.fmt, scaleStyle: ci.scaleStyle, mood: ci.mood, word: ci.word || (ci.mood ? WORDS[Math.round(ci.mood) - 1] : ''), emotions: ci.emotions, duel: ci.fmt === 'duel' ? ci.duel : undefined, cloud: ci.fmt === 'cloud' ? ci.cloud.map((c) => c[0]) : undefined };
+  const rec = { t: new Date().toISOString(), late: ci.date !== today, fmt: ci.fmt, mood: ci.mood, word: ci.word || (ci.mood ? WORDS[Math.round(ci.mood) - 1] : ''), emotions: ci.emotions, cloud: ci.fmt === 'cloud' ? ci.cloud.map((c) => c[0]) : undefined };
   if (kind === 'morning') Object.assign(rec, { sleep: ci.sleep, dream: ci.dream || null, energy: ci.energy, energyPct: ci.energyPct != null ? Math.round(ci.energyPct * 100) / 100 : null, charge: ci.charge });
   else Object.assign(rec, { energy: ci.fmt === 'grid' ? ci.energy : (e.evening && e.evening.energy) || null, tension: ci.tension, irrit: ci.irrit, vari: ci.vari, body: ci.showPeriod && ci.periodAns === true ? [] : ci.body, rot: { key: ci.rot, val: ci.rotVal }, tags: ci.tags, coffee: ci.coffee, food: ci.food });
   if (kind === 'evening' && ci.showPeriod) {
@@ -1637,7 +1565,7 @@ function done() {
   const pool = ui.mood <= 2 ? msgsLow : msgsHigh;
   return `
   <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding-top:40px">
-    <span class="ci-av">${avatarHTML(170, null, animOfMood(ui.mood))}</span>
+    ${heroAv(avSize(), ui.late ? 16 : ui.milestone ? 9 : ui.mood >= 5.5 ? 13 : animOfMood(ui.mood))}
     <h1>${ui.late ? 'Merci, c’est complété !' : ui.kind === 'morning' ? 'Merci, belle journée !' : 'Merci, bonne nuit !'}</h1>
     <div class="mute" style="font-size:16px">${esc(pool[totalCheckins() % pool.length])}</div>
     ${ui.milestone ? '<div class="card" style="align-items:center"><b>' + esc(ui.milestone) + '</b></div>' : ''}
@@ -1695,9 +1623,8 @@ function settings() {
     <div class="mute small">Cycle moyen : ${cycleLen()} jours. Débuts notés : ${db.periods.slice(-4).map((p) => parse(p).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })).join(', ') || 'aucun'}.</div>
   </div>
   <div class="card">
-    <div class="label"><span>Affichage des check-ins</span><span></span></div>
-    <div class="row"><button class="chip ${s.mode === 'steps' ? 'on' : ''}" onclick="setMode('steps')">Une question par écran</button><button class="chip ${s.mode !== 'steps' ? 'on' : ''}" onclick="setMode('one')">Tout sur 1 écran</button></div>
-    <div class="row"><button class="chip ${s.sounds !== false ? 'on' : ''}" onclick="db.settings.sounds=${'${s.sounds === false}'};save();render()">Petits sons</button><button class="chip ${s.haptics !== false ? 'on' : ''}" onclick="db.settings.haptics=${'${s.haptics === false}'};save();render()">Vibrations</button></div>
+    <div class="label"><span>Sensations</span><span></span></div>
+    <div class="row"><button class="chip ${s.sounds !== false ? 'on' : ''}" onclick="db.settings.sounds=${s.sounds === false};save();render()">Petits sons</button><button class="chip ${s.haptics !== false ? 'on' : ''}" onclick="db.settings.haptics=${s.haptics === false};save();render()">Vibrations</button></div>
   </div>
   <div class="card">
     <div class="label"><span>Rappels matin et soir</span><span></span></div>
