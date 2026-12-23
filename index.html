@@ -16,7 +16,12 @@
 *{box-sizing:border-box}
 html{touch-action:manipulation}
 button,input,label{touch-action:manipulation}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,system-ui,sans-serif;font-size:16px;line-height:1.4;-webkit-tap-highlight-color:transparent}
+@font-face{font-family:'Manrope';src:url(fonts/manrope-latin-wght-normal.woff2) format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:'Titre';src:local('Cooper Lt BT'),local('CooperLtBT-Regular'),local('Cooper BT Light');font-display:swap}
+@font-face{font-family:'Fraunces';src:url(fonts/fraunces-latin-full-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{--titre:'Titre','Fraunces',Georgia,serif}
+h1,h2,.avcard b,.cy-h b,.card > .row > b,.sheet > b{font-family:var(--titre);font-weight:400;font-variation-settings:'SOFT' 100,'WONK' 0,'opsz' 72;letter-spacing:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Manrope',-apple-system,system-ui,sans-serif;font-size:16px;line-height:1.4;-webkit-tap-highlight-color:transparent}
 #app{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 28px);min-height:100vh;display:flex;flex-direction:column;gap:14px}
 h1{margin:0;font-size:26px;line-height:1.2}
 h2{margin:0;font-size:22px;line-height:1.25}
@@ -160,7 +165,7 @@ button.wk:active{background:#f1ece3}
 <script src="lottie.min.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'V0.29'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.30'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
