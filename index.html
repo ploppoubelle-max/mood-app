@@ -62,17 +62,26 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .seg button{border:none;background:none;min-height:36px;padding:0 14px;border-radius:9px;font-size:14px}
 .seg button.on{background:#fff;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .week{display:flex;flex-direction:column}
-.wk{display:grid;grid-template-columns:62px 14px 30px 1fr 14px;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line)}
+.wk{display:grid;grid-template-columns:58px 1fr 14px;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line)}
 .wk:last-child{border-bottom:none}.wk.today{background:#f6f2fb;border-radius:10px}
 .wk-d{display:flex;flex-direction:column;font-size:14px;text-transform:capitalize}
 .wk-dots{display:flex;gap:4px}
 .catch{display:inline-block;background:var(--acc2);color:var(--ink);border-radius:12px;padding:3px 10px;font-size:13px;font-weight:600;margin-top:2px}
 button.wk{width:100%;background:none;border:none;border-bottom:1px solid var(--line);text-align:left;font:inherit;color:inherit;min-height:56px}
 button.wk:active{background:#f1ece3}
+.wk.fut{min-height:44px}
+.wk-c{display:flex;flex-direction:column;gap:3px;min-width:0}
+.wl{display:grid;grid-template-columns:40px 14px 1fr;align-items:center;gap:6px;font-size:14px}
+.wl-n{color:var(--mute);font-size:12px}.wl-w{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}
+.tag{display:inline-flex;align-items:center;gap:4px;border-radius:12px;padding:2px 10px;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--c,#ddd) 30%,#fff);color:var(--ink)}
+.tag.pr{--c:#d9465f}
+.btn.period{background:#fbe9ec;border-color:#e9a5b1}
 .wk-go{color:var(--mute);font-size:22px}
 .kv{display:flex;justify-content:space-between;gap:12px;font-size:15px;padding:2px 0}.kv span:last-child{text-align:right}
 .dot{width:12px;height:12px;border-radius:6px;background:var(--c,#fff);border:1px solid var(--c,#d6d0c4)}
 .dot.m{background:repeating-linear-gradient(45deg,#cfc8bb 0 2px,#f1ece3 2px 4px);border-color:#cfc8bb}
+.catq{display:flex;flex-direction:column;gap:6px;background:#f6f2fb;border-radius:12px;padding:10px}
 .stack{display:flex;flex-direction:column;gap:8px}.stack .chip{text-align:left;padding:0 16px}
 .skip{background:none;border:none;min-height:44px;color:var(--mute);font-size:15px;align-self:center;padding:0 16px}
 .duel{display:flex;align-items:center;gap:8px}.duel .chip{flex:1}
@@ -98,7 +107,7 @@ button.wk:active{background:#f1ece3}
 <main id="app"></main>
 <script>
 'use strict';
-const APP_VERSION = 'V0.11'; // V0.<nombre de mises à jour publiées>
+const APP_VERSION = 'V0.12'; // V0.<nombre de mises à jour publiées>
 const KEY = 'mood.v1';
 const $app = document.getElementById('app');
 const J = (v) => esc(JSON.stringify(v));
@@ -109,6 +118,22 @@ const DEFAULT = { settings: { city: '', lat: null, lon: null, cycleLen: 28, mode
 let db;
 try { db = Object.assign(structuredClone(DEFAULT), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { db = structuredClone(DEFAULT); }
 const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+db.periodDays = db.periodDays || [...db.periods];
+db.tagMeta = db.tagMeta || {};
+const isPeriod = (d) => db.periodDays.includes(d);
+// Marque ou retire un jour de règles. Un jour de règles sans règles les 3 jours d'avant ouvre un nouveau cycle.
+function setPeriod(d, on) {
+  if (on && !isPeriod(d)) {
+    db.periodDays.push(d); db.periodDays.sort();
+    const ongoing = [1, 2, 3].some((n) => isPeriod(addDays(d, -n)));
+    const prev = lastPeriod(d);
+    if (!ongoing && (!prev || diffDays(d, prev) >= 15)) { db.periods.push(d); db.periods.sort(); }
+  } else if (!on && isPeriod(d)) {
+    db.periodDays = db.periodDays.filter((x) => x !== d);
+    if (db.periods.includes(d)) { db.periods = db.periods.filter((x) => x !== d); const nxt = addDays(d, 1); if (isPeriod(nxt)) { db.periods.push(nxt); db.periods.sort(); } }
+  }
+  save();
+}
 
 const pad = (n) => String(n).padStart(2, '0');
 const iso = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
@@ -192,6 +217,9 @@ const LEVELS = ['pas du tout', 'un peu', 'moyen', 'assez', 'beaucoup', 'à fond'
 const SLEEP = [['nuit blanche', 1], ['très agitée', 2], ['courte', 3], ['hachée', 3.5], ['correcte', 4], ['bonne', 5], ['réparatrice', 6]];
 const DREAM = [['pas de rêve', 'aucun'], ['rêves mais pas de souvenir', 'oublies'], ['beaux rêves', 'beaux'], ['rêves bizarres', 'bizarres'], ['cauchemars', 'cauchemars']];
 const ENERGY = ['à plat', 'la journée va être dure', 'ce qu\u2019il faut pour finir ma journée', 'pas mal', 'en pleine forme', 'pile électrique'];
+const FLOW = [['quelques traces', 1], ['léger', 2], ['moyen', 3], ['abondant', 4], ['très abondant', 5]];
+const PAIN = [['aucune', 0], ['légères', 1], ['fortes', 2], ['très fortes', 3]];
+const PERIOD_SYM = ['crampes', 'mal de dos', 'fatigue', 'nausées', 'migraine', 'transit perturbé', 'besoin de chaud'];
 const BODY = ['rien de spécial', 'ballonnée', 'seins sensibles', 'crampes', 'mal de dos', 'mal de tête', 'fringales', 'peau qui tire', 'jambes lourdes'];
 const TAGS = ['bonne nouvelle', 'fou rire', 'sport', 'temps pour moi', 'vu des amis', 'dispute', 'stress boulot', 'angoisse', 'larmes', 'conflit'];
 const FOOD = ['grignotage', 'sucre', 'repas sauté', 'bien mangé', 'alcool'];
@@ -262,6 +290,7 @@ function moonMark(date) {
   if (a < 0.5 || a > syn - 0.5) return 'new';
   return '';
 }
+const DROP = '<svg viewBox="0 0 12 14" width="10" height="12" aria-label="règles" role="img"><path d="M6 1 C6 1 1.5 6.5 1.5 9 A4.5 4.5 0 0 0 10.5 9 C10.5 6.5 6 1 6 1Z" fill="#d9465f"/></svg>';
 const MOON_ICON = { full: '<svg viewBox="0 0 12 12" width="10" height="10" aria-label="pleine lune" role="img"><circle cx="6" cy="6" r="5" fill="#2b2540"/></svg>', new: '<svg viewBox="0 0 12 12" width="10" height="10" aria-label="nouvelle lune" role="img"><circle cx="6" cy="6" r="4.3" fill="none" stroke="#2b2540" stroke-width="1.4"/></svg>' };
 
 function missedDays(today) {
@@ -274,7 +303,7 @@ function cycleView(start, day, len, today) {
   const n = Math.max(len, day); let moons = '', cells = '';
   for (let i = 1; i <= n; i++) {
     const ds = addDays(start, i - 1); const en = db.entries[ds]; const v = dayMood(en);
-    moons += '<i>' + (MOON_ICON[moonMark(ds)] || '') + '</i>';
+    moons += '<i>' + (isPeriod(ds) ? DROP : MOON_ICON[moonMark(ds)] || '') + '</i>';
     let c = i === day ? 't ' : '';
     if (ds <= today) c += v ? moodClass(v) : (i < day ? 'm' : '');
     cells += '<i class="' + c + '"></i>';
@@ -284,23 +313,33 @@ function cycleView(start, day, len, today) {
     <div class="zones"><div style="flex:5;border-top:2px solid #b0a8c8">Règles</div><div style="flex:${n - 5 - spm}"></div><div style="flex:${spm};border-top:2px dashed #b0a8c8;text-align:right">Zone SPM probable</div></div>`;
 }
 
+function daySummary(e) {
+  const m = e.morning, ev = e.evening; const v = dayMood(e); if (!v) return null;
+  if (m && ev && ev.mood - m.mood >= 2) return ['Ça s\u2019est arrangé', 'v5'];
+  if (m && ev && m.mood - ev.mood >= 2) return ['Ça s\u2019est gâté', 'v2'];
+  if (v >= 5) return ['Belle journée', 'v6'];
+  if (v <= 2) return ['Journée difficile', 'v1'];
+  if ((ev && ev.tension >= 5) || (ev && ev.irrit >= 5)) return ['Journée tendue', 'v2'];
+  if (m && m.sleep && m.sleep <= 2) return ['Nuit difficile', 'v2'];
+  return ['Journée neutre', 'v3'];
+}
 function weekView(today) {
   const d = parse(today); const dow = (d.getDay() + 6) % 7; const monday = addDays(today, -dow);
   let rows = '';
   for (let i = 0; i < 7; i++) {
     const ds = addDays(monday, i); const e = db.entries[ds] || {}; const cd = cycleDay(ds); const future = ds > today;
-    const dot = (r) => '<span class="dot ' + (r ? moodClass(r.mood) : future || ds === today ? '' : 'm') + '"></span>';
-    const missing = !future && (!e.evening || !e.morning) && ds < today;
-    const words = [e.morning && e.morning.word, e.evening && e.evening.word].filter(Boolean).join(' → ');
+    const line = (r, name) => '<div class="wl"><span class="wl-n">' + name + '</span><span class="dot ' + (r ? moodClass(r.mood) : future || ds === today ? '' : 'm') + '"></span><span class="wl-w">' + (r ? esc(r.word || '') : '<span class="mute">' + (future || ds === today ? '' : 'oublié') + '</span>') + '</span></div>';
+    const missing = !future && ds < today && (!e.evening || !e.morning);
+    const sum = daySummary(e);
+    const tags = (sum ? '<span class="tag ' + sum[1] + '">' + sum[0] + '</span>' : '') + (isPeriod(ds) ? '<span class="tag pr">' + DROP + ' règles</span>' : '') + (missing ? '<span class="catch">' + (e.morning || e.evening ? 'Compléter' : 'Rattraper') + '</span>' : '');
+    const icons = (MOON_ICON[moonMark(ds)] || '');
     const inner = `
-      <div class="wk-d"><b>${parse(ds).toLocaleDateString('fr-FR', { weekday: 'short' })} ${parse(ds).getDate()}</b><span class="mute small">${cd ? 'J' + cd : ''}</span></div>
-      <div class="wk-m">${MOON_ICON[moonMark(ds)] || ''}</div>
-      <div class="wk-dots">${dot(e.morning)}${dot(e.evening)}</div>
-      <div class="wk-w small">${esc(words)}${missing ? '<span class="catch">' + (e.morning || e.evening ? 'Compléter' : 'Rattraper') + '</span>' : ''}</div>
+      <div class="wk-d"><b>${parse(ds).toLocaleDateString('fr-FR', { weekday: 'short' })} ${parse(ds).getDate()}</b><span class="mute small">${cd ? 'J' + cd : ''}</span><span>${icons}</span></div>
+      <div class="wk-c">${future ? '' : line(e.morning, 'Matin') + line(e.evening, 'Soir')}${tags ? '<div class="tags">' + tags + '</div>' : ''}</div>
       <div class="wk-go" aria-hidden="true">${future ? '' : '›'}</div>`;
-    rows += future ? `<div class="wk">${inner}</div>` : `<button class="wk ${ds === today ? 'today' : ''}" onclick="go('day',{date:'${ds}'})">${inner}</button>`;
+    rows += future ? `<div class="wk fut">${inner}</div>` : `<button class="wk ${ds === today ? 'today' : ''}" onclick="go('day',{date:'${ds}'})">${inner}</button>`;
   }
-  return '<div class="week">' + rows + '</div><div class="mute small">Point de gauche : matin, de droite : soir. Touche un jour pour voir le détail ou le rattraper.</div>';
+  return '<div class="week">' + rows + '</div><div class="mute small">Touche un jour pour voir le détail ou le rattraper.</div>';
 }
 
 // ---------- Fiche d'un jour ----------
@@ -316,7 +355,8 @@ function dayScreen() {
     const r = ev.rot && ROTATING.find((x) => x[0] === ev.rot.key);
     eBody = line('Humeur', ev.word) + line('Humeurs', ev.fmt !== 'cloud' && ev.emotions && ev.emotions.length ? ev.emotions.join(', ') : '') + line('Tension', lvl(ev.tension)) + line('Irritabilité', lvl(ev.irrit)) +
       line('Corps', ev.body && ev.body.length ? ev.body.join(', ') : '') + (r && ev.rot.val ? line(r[1], lvl(ev.rot.val)) : '') + line('Hauts et bas', ev.tags && ev.tags.length ? ev.tags.join(', ') : '') +
-      line('Café', ev.coffee ? ev.coffee + ' tasse' + (ev.coffee > 1 ? 's' : '') : '') + line('Bouffe', ev.food && ev.food.length ? ev.food.join(', ') : '');
+      line('Café', ev.coffee ? ev.coffee + ' tasse' + (ev.coffee > 1 ? 's' : '') : '') + line('Bouffe', ev.food && ev.food.length ? ev.food.join(', ') : '') +
+      (ev.period ? line('Flux', lbl(FLOW, ev.period.flow)) + line('Douleurs de règles', lbl(PAIN, ev.period.pain)) + line('Symptômes des règles', ev.period.symptoms && ev.period.symptoms.length ? ev.period.symptoms.join(', ') : '') : '');
   }
   const part = (kind, title, rec, body) => `<div class="card"><div class="label"><span>${title}</span><span>${rec ? '<span class="dot ' + moodClass(rec.mood) + '" style="display:inline-block;vertical-align:middle"></span>' : ''}</span></div>
     ${rec ? body : '<div class="mute">Rien de noté.</div>'}
@@ -325,6 +365,7 @@ function dayScreen() {
   <div class="top"><button class="link" onclick="go('home')">Retour</button></div>
   <h2 class="cap">${esc(parse(ds).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))}</h2>
   <div class="mute">${cd ? 'Jour ' + cd + ' du cycle · ' : ''}${esc(moonText(ds))}${e.weather ? ' · ' + esc(e.weather.label) + ', ' + e.weather.temp + ' °C' : ''}</div>
+  <button class="btn${isPeriod(ds) ? ' period' : ''}" onclick="setPeriod('${ds}', ${!isPeriod(ds)}); render()">${isPeriod(ds) ? DROP + ' Règles ce jour-là (toucher pour retirer)' : 'Marquer des règles ce jour-là'}</button>
   ${part('morning', 'Matin', m, mBody)}
   ${part('evening', 'Soir', ev, eBody)}
   ${e.events && e.events.length ? '<div class="card"><div class="label"><span>Événements</span><span></span></div><div>' + esc(e.events.join(', ')) + '</div></div>' : ''}`;
@@ -359,7 +400,7 @@ function home() {
       <span class="mute small">${notedDays} j notés · J${day}/${len}</span>
     </div>
     ${view === 'cycle' ? cycleView(start, day, len, mo.date) : weekView(mo.date)}
-    <div class="legend small mute"><span><i class="sw v1"></i>dur</span><span><i class="sw v3"></i>neutre</span><span><i class="sw v6"></i>bien</span><span>${MOON_ICON.full} pleine lune</span></div>
+    <div class="legend small mute"><span><i class="sw v1"></i>dur</span><span><i class="sw v3"></i>neutre</span><span><i class="sw v6"></i>bien</span><span>${MOON_ICON.full} pleine lune</span><span>${DROP} règles</span></div>
   </div>
   <div class="card" style="flex-direction:row;align-items:center;gap:12px">
     ${persoSVG(lastMood(), level)}
@@ -369,7 +410,7 @@ function home() {
   ${e.events && e.events.length ? '<div class="mute">Aujourd\u2019hui : ' + esc(e.events.join(', ')) + '</div>' : ''}
   <div class="grid3">
     <button class="btn" onclick="go('event',{draft:[]})">+ Événement</button>
-    <button class="btn" onclick="periodToday()">Règles</button>
+    <button class="btn${isPeriod(mo.date) ? ' period' : ''}" onclick="periodToday()">${isPeriod(mo.date) ? DROP + ' Règles' : 'Règles'}</button>
     <button class="btn" onclick="go('journal')">Journal</button>
   </div>
   <div class="mute small" style="text-align:center">Mood ${APP_VERSION}</div>`;
@@ -397,16 +438,24 @@ async function finishOnboarding() {
 
 function periodToday() {
   const d = moment().date;
-  if (db.periods.includes(d)) { db.periods = db.periods.filter((x) => x !== d); save(); go('home', { toast: 'Règles du jour retirées.' }); return; }
-  const prev = lastPeriod(d); db.periods.push(d); db.periods.sort(); save();
-  const len = prev ? diffDays(d, prev) : null;
-  go('home', { toast: 'Nouveau cycle : jour 1.' + (len ? ' Le précédent a duré ' + len + ' jours.' : '') + ' Touche encore pour annuler.' });
+  if (isPeriod(d)) { setPeriod(d, false); go('home', { toast: 'Règles du jour retirées.' }); return; }
+  const before = db.periods.length; const prev = lastPeriod(d);
+  setPeriod(d, true);
+  if (db.periods.length > before) { const len = prev ? diffDays(d, prev) : null; go('home', { toast: 'Nouveau cycle : jour 1.' + (len ? ' Le précédent a duré ' + len + ' jours.' : '') }); }
+  else go('home', { toast: 'Règles notées pour aujourd\u2019hui.' });
 }
 
 // ---------- Check-in pas à pas ----------
 let ci = null;
-const STEPS = { morning: ['mood', 'night', 'energy'], evening: ['mood', 'emotions', 'tension', 'body', 'rotating', 'day'] };
-function steps() { return STEPS[ci.kind].filter((s) => !(s === 'emotions' && ci.fmt === 'cloud')); }
+const STEPS = { morning: ['mood', 'night', 'energy'], evening: ['mood', 'period', 'emotions', 'tension', 'body', 'rotating', 'day'] };
+// On parle des règles si elles sont notées, attendues (fin de cycle) ou en cours (début de cycle)
+function periodRelevant() {
+  if (ci.kind !== 'evening') return false;
+  if (isPeriod(ci.date)) return true;
+  const cd = cycleDay(ci.date); const len = cycleLen();
+  return (cd && cd >= len - 3) || (cd && cd <= 7 && isPeriod(addDays(ci.date, -1)));
+}
+function steps() { return STEPS[ci.kind].filter((s) => !(s === 'emotions' && ci.fmt === 'cloud') && !(s === 'period' && !ci.showPeriod)); }
 
 function startCheckin(kind, date) {
   const mo = moment(); const d = date || mo.date;
@@ -420,8 +469,9 @@ function startCheckin(kind, date) {
   const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((x) => x[1]);
   const pos = shuffle(EMOTIONS.filter((x) => x[1] >= 5)).slice(0, 4), mid = shuffle(EMOTIONS.filter((x) => x[1] === 3 || x[1] === 4)).slice(0, 3), neg = shuffle(EMOTIONS.filter((x) => x[1] <= 2)).slice(0, 5);
   ci = Object.assign({ mood: null, word: '', emotions: [], energy: null, sleep: null, dream: '', tension: null, irrit: null, body: [], rotVal: null, tags: [], coffee: 0, food: [], duel: {} }, prev ? structuredClone(prev) : {});
-  Object.assign(ci, { kind, date: d, step: 0, fmt, scaleStyle, rot: prev && prev.rot ? prev.rot.key : ROTATING[db.rotIdx][0], cloud: shuffle([...pos, ...mid, ...neg]), duel: {} });
+  Object.assign(ci, { kind, date: d, step: 0, fmt, scaleStyle, periodAns: isPeriod(d) ? true : null, pflow: prev && prev.period ? prev.period.flow : null, ppain: prev && prev.period ? prev.period.pain : null, psym: prev && prev.period ? prev.period.symptoms || [] : [], rot: prev && prev.rot ? prev.rot.key : ROTATING[db.rotIdx][0], cloud: shuffle([...pos, ...mid, ...neg]), duel: {} });
   if (prev && prev.rot) ci.rotVal = prev.rot.val;
+  ci.showPeriod = periodRelevant();
   go('checkin');
 }
 
@@ -431,7 +481,7 @@ function vdot(v) { return '<i class="sw ' + moodClass(v) + '"></i>'; }
 function moodBlock() {
   const f = ci.fmt; let body = '';
   if (f === 'slider') body = `<div class="bigword" id="mw">${esc(ci.mood ? WORDS[Math.round(ci.mood) - 1] : 'Glisse le curseur')}</div><input type="range" min="1" max="6" step="1" value="${ci.mood || 4}" oninput="slideMood(this.value)" aria-label="Humeur">`;
-  if (f === 'cloud') body = '<div class="mute small">Touche tous les mots qui te parlent.</div><div class="chips">' + [...ci.cloud, ...db.customTags.filter((t) => t.startsWith('~')).map((t) => [t.slice(1), 3])].map(([w, v]) => `<button class="chip${onCls(ci.emotions.includes(w))}" onclick="toggleEmotion(${J(w)})">${vdot(v)}${esc(w)}</button>`).join('') + '</div>' + addInput('emo', '+ Autre humeur…');
+  if (f === 'cloud') body = '<div class="mute small">Touche tous les mots qui te parlent.</div><div class="chips">' + [...ci.cloud, ...db.customTags.filter((t) => t.startsWith('~')).map((t) => [t.slice(1), db.tagMeta[t.slice(1)] || 3])].map(([w, v]) => `<button class="chip${onCls(ci.emotions.includes(w))}" onclick="toggleEmotion(${J(w)})">${vdot(v)}${esc(w)}</button>`).join('') + '</div>' + addInput('emo', '+ Autre humeur…') + catPrompt('emo');
   if (f === 'baro') body = '<div class="grid3">' + BARO.map(([w, v]) => `<button class="tile${onCls(ci.word === w)}" onclick="pickMood(${J(w)},${v})">${esc(w)}</button>`).join('') + '</div>';
   if (f === 'grid') body = '<div class="gridlbl small mute"><span>désagréable</span><span>agréable</span></div><div class="grid3">' + GRID.map((row) => row.map(([w, v, en]) => `<button class="tile${onCls(ci.word === w)}" onclick="pickGrid(${J(w)},${v},${en})">${esc(w)}</button>`).join('')).join('') + '</div><div class="mute small">En haut : pleine d\u2019énergie. En bas : à plat.</div>';
   if (f === 'faces') body = '<div class="grid3">' + [1, 2, 3, 4, 5, 6].map((v) => `<button class="tile face${onCls(ci.mood === v && ci.word === WORDS[v - 1])}" aria-label="${esc(WORDS[v - 1])}" onclick="pickMood(${J(WORDS[v - 1])},${v})">${face(v, 52)}</button>`).join('') + '</div>';
@@ -446,7 +496,7 @@ function scale(key, title, lo, hi) {
   if (st === 'tiles') body = '<div class="grid3">' + LEVELS.map((l, i) => `<button class="tile${onCls(v === i + 1)}" onclick="setScale(${J(key)},${i + 1})">${esc(l)}</button>`).join('') + '</div>' + `<div class="ends small mute"><span>pas du tout = ${esc(lo)}</span><span></span></div>`;
   return `<div class="card"><div class="label"><span>${esc(title)}</span><span></span></div>${body}</div>`;
 }
-function multi(key, list, extra) { return '<div class="chips">' + list.map((l) => `<button class="chip${onCls(ci[key].includes(l))}" onclick="toggleMulti(${J(key)},${J(l)})">${esc(l)}</button>`).join('') + '</div>' + (extra || ''); }
+function multi(key, list, extra) { return '<div class="chips">' + list.map((l) => `<button class="chip${onCls(ci[key].includes(l))}" onclick="toggleMulti(${J(key)},${J(l)})">${key === 'tags' && db.tagMeta[l] ? vdot(db.tagMeta[l]) : ''}${esc(l)}</button>`).join('') + '</div>' + (extra || ''); }
 function single(key, list) { return '<div class="chips">' + list.map(([l, v]) => `<button class="chip${onCls(ci[key] === v)}" onclick="setSingle(${J(key)},${J(v)})">${esc(l)}</button>`).join('') + '</div>'; }
 function addInput(id, ph) { return `<div class="row"><label class="sr" for="in-${id}">${esc(ph)}</label><input type="text" class="dash" id="in-${id}" placeholder="${esc(ph)}" enterkeyhint="done" onkeydown="if(event.key==='Enter')addCustom('${id}')"><button class="chip" onclick="addCustom('${id}')">Ajouter</button></div>`; }
 
@@ -461,11 +511,18 @@ function stepBlock(s) {
     return `<div class="card"><div class="label"><span>Ton énergie</span><span></span></div>${body}</div>`;
   }
   if (s === 'emotions') return '<div class="card"><div class="label"><span>Les humeurs de ta journée</span><span>plusieurs possibles</span></div><div class="chips">' +
-    [...EMOTIONS, ...db.customTags.filter((t) => t.startsWith('~')).map((t) => [t.slice(1), 3])].map(([w, v]) => `<button class="chip${onCls(ci.emotions.includes(w))}" onclick="toggleEmotion(${J(w)})">${vdot(v)}${esc(w)}</button>`).join('') + '</div>' + addInput('emo', '+ Autre humeur…') + '</div>';
+    [...EMOTIONS, ...db.customTags.filter((t) => t.startsWith('~')).map((t) => [t.slice(1), db.tagMeta[t.slice(1)] || 3])].map(([w, v]) => `<button class="chip${onCls(ci.emotions.includes(w))}" onclick="toggleEmotion(${J(w)})">${vdot(v)}${esc(w)}</button>`).join('') + '</div>' + addInput('emo', '+ Autre humeur…') + catPrompt('emo') + '</div>';
   if (s === 'tension') return scale('tension', 'Tension, angoisse', 'zen', 'au bord de l\u2019explosion') + scale('irrit', 'Irritabilité', 'patience d\u2019ange', 'tout m\u2019agace');
+  if (s === 'period') {
+    const ask = !isPeriod(ci.date);
+    let h = '';
+    if (ask) h += `<div class="card"><div class="label"><span>Tes règles sont là ?</span><span></span></div><div class="chips"><button class="chip${onCls(ci.periodAns === true)}" onclick="setSingle('periodAns',true)">oui</button><button class="chip${onCls(ci.periodAns === false)}" onclick="setSingle('periodAns',false)">pas encore</button></div></div>`;
+    if (ci.periodAns) h += `<div class="card"><div class="label"><span>${DROP} Flux</span><span></span></div>${single('pflow', FLOW)}</div><div class="card"><div class="label"><span>Douleurs de règles</span><span></span></div>${single('ppain', PAIN)}</div><div class="card"><div class="label"><span>Et aussi</span><span>facultatif</span></div>${multi('psym', PERIOD_SYM)}</div>`;
+    return h;
+  }
   if (s === 'body') return `<div class="card"><div class="label"><span>Ton corps aujourd'hui</span><span>plusieurs possibles</span></div>${multi('body', BODY)}</div>`;
   if (s === 'rotating') { const r = ROTATING.find((x) => x[0] === ci.rot); return scale('rotVal', r[1], r[2], r[3]).replace('<span></span></div>', '<span>question du jour</span></div>'); }
-  if (s === 'day') return `<div class="card"><div class="label"><span>Hauts et bas du jour</span><span>facultatif</span></div>${multi('tags', [...TAGS, ...db.customTags.filter((t) => !t.startsWith('~'))], addInput('tag', '+ Autre mot-clé…'))}</div>
+  if (s === 'day') return `<div class="card"><div class="label"><span>Hauts et bas du jour</span><span>facultatif</span></div>${multi('tags', [...TAGS, ...db.customTags.filter((t) => !t.startsWith('~'))], addInput('tag', '+ Autre mot-clé…') + catPrompt('tag'))}</div>
     <div class="card"><div class="label"><span>Café et bouffe</span><span></span></div>
     <div class="row"><span style="flex:1">Cafés</span><button class="chip" aria-label="Un café de moins" onclick="coffee(-1)">−</button><b style="min-width:24px;text-align:center;font-size:20px">${ci.coffee}</b><button class="chip" aria-label="Un café de plus" onclick="coffee(1)">+</button></div>
     ${multi('food', FOOD)}</div>`;
@@ -493,6 +550,7 @@ function stepComplete() {
   const s = steps()[ci.step];
   if (s === 'mood') return ci.fmt !== 'cloud' && ci.fmt !== 'slider' && ci.mood != null && (ci.fmt !== 'duel' || Object.keys(ci.duel).length === DUELS.length);
   if (s === 'night') return ci.sleep != null && ci.dream !== '';
+  if (s === 'period') return ci.periodAns === false;
   if (s === 'energy') return ci.scaleStyle !== 'slider' && ci.energy != null;
   if (s === 'tension') return ci.scaleStyle !== 'slider' && ci.tension != null && ci.irrit != null;
   if (s === 'rotating') return ci.scaleStyle !== 'slider' && ci.rotVal != null;
@@ -515,18 +573,26 @@ function toggleMulti(k, v) {
   if (k === 'body') list = v === 'rien de spécial' ? (list.includes(v) ? [v] : []) : list.filter((x) => x !== 'rien de spécial');
   ci[k] = list; render();
 }
-function emoValence(w) { const f = EMOTIONS.find((x) => x[0] === w); return f ? f[1] : 3; }
+function emoValence(w) { const f = EMOTIONS.find((x) => x[0] === w); return f ? f[1] : db.tagMeta[w] || 3; }
 function toggleEmotion(w) {
-  ci.emotions = ci.emotions.includes(w) ? ci.emotions.filter((x) => x !== w) : [...ci.emotions, w];
+  if (w != null) ci.emotions = ci.emotions.includes(w) ? ci.emotions.filter((x) => x !== w) : [...ci.emotions, w];
   if (ci.fmt === 'cloud') { ci.mood = ci.emotions.length ? Math.round(ci.emotions.reduce((a, x) => a + emoValence(x), 0) / ci.emotions.length * 10) / 10 : null; ci.word = ci.emotions.join(', '); }
   render();
 }
 function addCustom(id) {
   const el = document.getElementById('in-' + id); const k = el.value.trim(); if (!k) return;
   if (id === 'emo') { if (!db.customTags.includes('~' + k)) db.customTags.push('~' + k); toggleEmotion(k); }
-  else { if (!db.customTags.includes(k) && !TAGS.includes(k)) db.customTags.push(k); if (!ci.tags.includes(k)) ci.tags.push(k); render(); }
-  save();
+  else { if (!db.customTags.includes(k) && !TAGS.includes(k)) db.customTags.push(k); if (!ci.tags.includes(k)) ci.tags.push(k); }
+  if (db.tagMeta[k] == null) ci.pendingCat = { id, k };
+  save(); render();
 }
+// Catégoriser un mot perso en 1 toucher : positif / neutre / négatif
+function catPrompt(id) {
+  if (!ci.pendingCat || ci.pendingCat.id !== id) return '';
+  const k = ci.pendingCat.k;
+  return `<div class="catq"><span class="small">« ${esc(k)} », c'est plutôt :</span><div class="chips"><button class="chip" onclick="setCat(5)">${vdot(5)}positif</button><button class="chip" onclick="setCat(3)">${vdot(3)}neutre</button><button class="chip" onclick="setCat(2)">${vdot(2)}négatif</button></div></div>`;
+}
+function setCat(v) { db.tagMeta[ci.pendingCat.k] = v; ci.pendingCat = null; if (ci.fmt === 'cloud') toggleEmotion(null); save(); render(); }
 function coffee(d) { ci.coffee = Math.max(0, ci.coffee + d); render(); }
 function setMode(m) { db.settings.mode = m; save(); render(); }
 function ciNext() { ci.step = Math.min(steps().length - 1, ci.step + 1); render(); }
@@ -536,6 +602,10 @@ function ciFinish() {
   const rec = { t: new Date().toISOString(), late: ci.date !== today, fmt: ci.fmt, scaleStyle: ci.scaleStyle, mood: ci.mood, word: ci.word || (ci.mood ? WORDS[Math.round(ci.mood) - 1] : ''), emotions: ci.emotions };
   if (kind === 'morning') Object.assign(rec, { sleep: ci.sleep, dream: ci.dream || null, energy: ci.energy });
   else Object.assign(rec, { energy: ci.fmt === 'grid' ? ci.energy : (e.evening && e.evening.energy) || null, tension: ci.tension, irrit: ci.irrit, body: ci.body, rot: { key: ci.rot, val: ci.rotVal }, tags: ci.tags, coffee: ci.coffee, food: ci.food });
+  if (kind === 'evening' && ci.showPeriod) {
+    if (ci.periodAns === true) { setPeriod(ci.date, true); rec.period = { flow: ci.pflow, pain: ci.ppain, symptoms: ci.psym }; }
+    else if (ci.periodAns === false) rec.period = null;
+  }
   if (weatherNow && !e.weather && ci.date === today) e.weather = weatherNow;
   e.moon = moon(ci.date);
   e[kind] = rec; save();
